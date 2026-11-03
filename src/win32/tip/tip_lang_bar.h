@@ -45,15 +45,10 @@ namespace mozc {
 namespace win32 {
 namespace tsf {
 
-class TipSystemLangBarMenu;
-
+// TODO: https://github.com/google/mozc/issues/1600 - Rename classes here.
 class TipLangBar {
  public:
-  TipLangBar()
-      : tool_button_menu_(nullptr),
-        help_menu_(nullptr),
-        help_menu_cookie_(TF_INVALID_COOKIE),
-        mode_icon_shown_(true) {}
+  TipLangBar() : mode_icon_shown_(true) {}
   TipLangBar(const TipLangBar&) = delete;
   TipLangBar& operator=(const TipLangBar&) = delete;
   ~TipLangBar() = default;
@@ -80,29 +75,16 @@ class TipLangBar {
   //     around refcount on Windows 8 release preview. b/6106437
   wil::com_ptr_nothrow<ITfLangBarItemMgr> lang_bar_item_mgr_;
 
-  // Represents the button menu in the language bar.
-  // NOTE: ImeToggleButtonMenu inherits ITfLangBarItemButton and ITfSource,
-  // which inherit IUnknown. Because of this, using CComPtr<ImeIconButtonMenu>
-  // causes a compile error due to the ambiguous overload resolution.
-  // To avoid the compile error we use CComPtr<ITfLangBarItemButton> instead.
-  wil::com_ptr_nothrow<TipLangBarToggleButton> input_button_menu_;
+  // Represents the input mode button, which is shown in the taskbar as the IME
+  // mode icon on Windows 8 and later.
   wil::com_ptr_nothrow<TipLangBarToggleButton> input_mode_button_for_win8_;
 
-  // Represents the tool button menu in the language bar.
-  wil::com_ptr_nothrow<TipLangBarMenuButton> tool_button_menu_;
-
-  // Represents the help menu in the system language bar.
-  wil::com_ptr_nothrow<TipSystemLangBarMenu> help_menu_;
-
-  // The cookie issued for installing ITfSystemLangBarItemSink of help_menu_.
-  DWORD help_menu_cookie_;
-
-  // Whether input_button_menu_ and input_mode_button_for_win8_ are currently
-  // shown, i.e. whether their TF_LBI_STATUS_HIDDEN bit is clear. Both items
-  // stay registered with lang_bar_item_mgr_ for the whole Init/Uninit cycle;
-  // only the status bit moves. true matches the state of a freshly
-  // constructed TipLangBarButton (status_ == 0), which is what InitLangBar()
-  // creates and what UninitLangBar() drops back to.
+  // Whether input_mode_button_for_win8_ is currently shown, i.e. whether its
+  // TF_LBI_STATUS_HIDDEN bit is clear. The item stays registered with
+  // lang_bar_item_mgr_ for the whole Init/Uninit cycle; only the status bit
+  // moves. true matches the state of a freshly constructed TipLangBarButton
+  // (status_ == 0), which is what InitLangBar() creates and what
+  // UninitLangBar() drops back to.
   bool mode_icon_shown_;
 };
 
