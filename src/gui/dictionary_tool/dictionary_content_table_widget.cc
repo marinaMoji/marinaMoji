@@ -76,11 +76,11 @@ void DictionaryContentTableWidget::mouseDoubleClickEvent(QMouseEvent *event) {
   QTableView::mouseDoubleClickEvent(event);
 
   // When empty area is double-clicked, emit a signal
-#ifdef __APPLE__
-  if (itemAt(event->pos()) == nullptr) {
-    emit emptyAreaClicked();
+  if constexpr (port::IsAppleBase()) {
+    if (itemAt(event->pos()) == nullptr) {
+      emit emptyAreaClicked();
+    }
   }
-#endif  // __APPLE__
 }
 
 void DictionaryContentTableWidget::focusInEvent(QFocusEvent *event) {
