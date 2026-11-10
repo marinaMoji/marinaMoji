@@ -83,6 +83,7 @@ mozc_cc_qt_library(
     deps = [
         "//base:const",
         "//base:file_util",
+        "//base:port",
         "//base:system_util",
         "//base:util",
         "//client",

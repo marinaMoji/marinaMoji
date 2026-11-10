@@ -33,6 +33,8 @@
 #include <QPaintEvent>
 #include <QtGui>
 
+#include "base/port.h"
+
 namespace mozc::gui {
 
 DictionaryContentTableWidget::DictionaryContentTableWidget(QWidget *parent)

@@ -97,7 +97,9 @@
 #include "absl/time/time.h"
 #include "base/config_file_stream.h"
 #include "base/file_util.h"
+#include "base/port.h"
 #include "base/process.h"
+#include "base/run_level.h"
 #include "client/client.h"
 #include "config/config_handler.h"
 #include "gui/base/preferences_page_request.h"
@@ -121,7 +123,6 @@
 #include <QGuiApplication>
 // clang-format on
 
-#include "base/run_level.h"
 #include "base/system_util.h"
 #include "gui/base/win_util.h"
 #endif  // _WIN32
@@ -378,12 +379,12 @@ ConfigDialog::ConfigDialog()
 
   inputModeComboBox->addItem(tr("Romaji"));
   inputModeComboBox->addItem(tr("Kana"));
-#ifdef _WIN32
-  // These options changing the preedit method by a hot key are only
-  // supported by Windows.
-  inputModeComboBox->addItem(tr("Romaji (switchable)"));
-  inputModeComboBox->addItem(tr("Kana (switchable)"));
-#endif  // _WIN32
+  if constexpr (port::IsWindows()) {
+    // These options changing the preedit method by a hot key are only
+    // supported by Windows.
+    inputModeComboBox->addItem(tr("Romaji (switchable)"));
+    inputModeComboBox->addItem(tr("Kana (switchable)"));
+  }
 
   spaceCharacterFormComboBox->addItem(tr("Follow input mode"));
   spaceCharacterFormComboBox->addItem(tr("Fullwidth"));
@@ -441,10 +442,10 @@ ConfigDialog::ConfigDialog()
   useJapaneseLayout->hide();
 #endif  // !__APPLE__
 
-#ifndef _WIN32
-  // Mode indicator is available only on Windows.
-  useModeIndicator->hide();
-#endif  // !_WIN32
+  if constexpr (!port::IsWindows()) {
+    // Mode indicator is available only on Windows.
+    useModeIndicator->hide();
+  }
 
   // Preferences auto-saves; the stock button box is hidden by the shell.
   configDialogButtonBox->hide();
@@ -514,21 +515,10 @@ ConfigDialog::ConfigDialog()
   usageStatsMessage->installEventFilter(this);
   incognitoModeMessage->installEventFilter(this);
 
-#ifndef _WIN32
-  checkDefaultCheckBox->setVisible(false);
-  checkDefaultLine->setVisible(false);
-  checkDefaultLabel->setVisible(false);
-#endif  // !_WIN32
-
-#ifdef _WIN32
-  launchAdministrationDialogButton->setEnabled(true);
-  // if the current application is not elevated by UAC,
-  // add a shield icon
-  if (!mozc::RunLevel::IsElevatedByUAC()) {
-    const QIcon& vista_shield_icon =
-        QApplication::style()->standardIcon(QStyle::SP_VistaShield);
-    launchAdministrationDialogButton->setIcon(vista_shield_icon);
-    launchAdministrationDialogButtonForUsageStats->setIcon(vista_shield_icon);
+  if constexpr (!port::IsWindows()) {
+    checkDefaultCheckBox->setVisible(false);
+    checkDefaultLine->setVisible(false);
+    checkDefaultLabel->setVisible(false);
   }
 #else   // _WIN32
   launchAdministrationDialogButton->setEnabled(false);
@@ -3028,10 +3018,10 @@ void ConfigDialog::SetSendStatsCheckBox() {
 #endif  // GOOGLE_JAPANESE_INPUT_BUILD
   // On windows, usage_stats flag is managed by
   // administration_dialog. http://b/2889759
-#ifndef _WIN32
-  const bool val = StatsConfigUtil::IsEnabled();
-  usageStatsCheckBox->setChecked(val);
-#endif  // _WIN32
+  if constexpr (!port::IsWindows()) {
+    const bool val = StatsConfigUtil::IsEnabled();
+    usageStatsCheckBox->setChecked(val);
+  }
 }
 
 void ConfigDialog::GetSendStatsCheckBox() const {
@@ -3040,10 +3030,10 @@ void ConfigDialog::GetSendStatsCheckBox() const {
 #endif  // GOOGLE_JAPANESE_INPUT_BUILD
   // On windows, usage_stats flag is managed by
   // administration_dialog. http://b/2889759
-#ifndef _WIN32
-  const bool val = usageStatsCheckBox->isChecked();
-  StatsConfigUtil::SetEnabled(val);
-#endif  // _WIN32
+  if constexpr (!port::IsWindows()) {
+    const bool val = usageStatsCheckBox->isChecked();
+    StatsConfigUtil::SetEnabled(val);
+  }
 }
 
 #if defined(__linux__)
@@ -3120,11 +3110,11 @@ static constexpr int kMaxCandidateWindowFontSize = 36;
 void SetComboboxForPreeditMethod(const config::Config& config,
                                  QComboBox* combobox) {
   int index = static_cast<int>(config.preedit_method());
-#ifdef _WIN32
-  if (config.use_keyboard_to_change_preedit_method()) {
-    index += kPreeditMethodSize;
+  if constexpr (port::IsWindows()) {
+    if (config.use_keyboard_to_change_preedit_method()) {
+      index += kPreeditMethodSize;
+    }
   }
-#endif  // _WIN32
   combobox->setCurrentIndex(index);
 }
 
@@ -3601,9 +3591,9 @@ void ConfigDialog::ResetToDefaults() {
 }
 
 void ConfigDialog::LaunchAdministrationDialog() {
-#ifdef _WIN32
-  client_->LaunchTool("administration_dialog", "");
-#endif  // _WIN32
+  if constexpr (port::IsWindows()) {
+    client_->LaunchTool("administration_dialog", "");
+  }
 }
 
 void ConfigDialog::EnableApplyButton() {

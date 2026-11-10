@@ -54,6 +54,7 @@
 #include "absl/time/time.h"
 #include "base/const.h"
 #include "base/file_util.h"
+#include "base/port.h"
 #include "base/system_util.h"
 #include "client/client.h"
 #include "client/user_dictionary/user_dictionary_storage.h"
@@ -495,13 +496,13 @@ WordRegisterDialog::ErrorCode WordRegisterDialog::SaveEntry() {
     return SAVE_SUCCESS;
   }
 
-#ifndef __APPLE__
-  // Update server version if need be.
-  if (!client_->CheckVersionOrRestartServer()) {
-    LOG(ERROR) << "CheckVersionOrRestartServer failed";
-    return SAVE_SUCCESS;
+  if constexpr (!port::IsAppleBase()) {
+    // Update server version if need be.
+    if (!client_->CheckVersionOrRestartServer()) {
+      LOG(ERROR) << "CheckVersionOrRestartServer failed";
+      return SAVE_SUCCESS;
+    }
   }
-#endif  // __APPLE__
 
   if (!client_->Reload()) {
     LOG(ERROR) << "Reload command failed";
