@@ -296,6 +296,7 @@ mozc_cc_qt_library(
         "//base:version",
         "//base:vlog",
         "//base/container:flat_map",
+        "//base/port:reversed_view",
         "//client",
         "//client:client_interface",
         "//composer:kaeriten_table_util",
