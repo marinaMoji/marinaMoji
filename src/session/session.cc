@@ -56,6 +56,7 @@
 #include "base/font_coverage.h"
 #include "base/japanese_util.h"
 #include "base/port.h"
+#include "base/strings/unicode.h"
 #include "base/system_util.h"
 #include "base/util.h"
 #include "config/config_handler.h"
@@ -1966,12 +1967,12 @@ bool Session::ConvertReverse(commands::Command* command) {
   const std::string& composition = command->input().command().text();
 
   // Validate before requesting reverse conversion
-  if (!Util::IsValidUtf8(composition)) {
+  if (!strings::IsValidUtf8(composition)) {
     DLOG(INFO) << "Input is not valid text as utf8";
     return DoNothing(command);
   }
-  for (ConstChar32Iterator iter(composition); !iter.Done(); iter.Next()) {
-    if (!Util::IsAcceptableCharacterAsCandidate(iter.Get())) {
+  for (const char32_t codepoint : Utf8AsChars32(composition)) {
+    if (!Util::IsAcceptableCharacterAsCandidate(codepoint)) {
       DLOG(INFO)
           << "Input contains characters not suitable for reverse conversion";
       return DoNothing(command);

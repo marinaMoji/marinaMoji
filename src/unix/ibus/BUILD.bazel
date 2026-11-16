@@ -354,6 +354,7 @@ mozc_cc_library(
         "//base:util",
         "//base:vlog",
         "//base/container:flat_map",
+        "//base/strings:unicode",
         "//client",
         "//client:marina_setup_wizard",
         "//composer:kaeriten_table_util",
