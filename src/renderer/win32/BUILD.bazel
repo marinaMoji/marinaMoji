@@ -377,6 +377,7 @@ mozc_cc_library(
     tags = MOZC_TAGS.WIN_ONLY,
     target_compatible_with = ["@platforms//os:windows"],
     deps = [
+        ":text_renderer",
         ":window_manager",
         "//base:vlog",
         "//protocol:renderer_cc_proto",
@@ -425,6 +426,7 @@ mozc_cc_library(
         ":shortcuts_window",
         ":symbols_palette_window",
         ":sync_overlay_window",
+        ":text_renderer",
         ":toolbar_window",
         ":win32_dpi_util",
         ":win32_renderer_util",
