@@ -119,15 +119,15 @@ NINJA_WIN_ARM64 = ArchiveInfo(
 )
 
 LLVM_WIN = ArchiveInfo(
-    url='https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/clang+llvm-22.1.8-x86_64-pc-windows-msvc.tar.xz',
-    size=862053924,
-    sha256='d96c2cc1736f4eb7fa43cb9bbdf56d93551a9ae0a9aadb9c99c3c3b2b712a234',
+    url='https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.6/clang+llvm-23.1.6-x86_64-pc-windows-msvc.tar.xz',
+    size=901284676,
+    sha256='16af05919cf36958dfb4ddaa4fc4d9d4ff577f5daeb76bc112ea49cd8ced82b2',
 )
 
 LLVM_WIN_ARM64 = ArchiveInfo(
-    url='https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/clang+llvm-22.1.8-aarch64-pc-windows-msvc.tar.xz',
-    size=737955068,
-    sha256='de718c58ebbc5f61d58c17b90457fcf42983bc2c4a4aba3e010d108713bfd7f1',
+    url='https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.6/clang+llvm-23.1.6-aarch64-pc-windows-msvc.tar.xz',
+    size=760067264,
+    sha256='fa5a25df6a1405fdfb9942f4d5cc73bfc3b8b31cfd43ee2fbd43bd2e3168be01',
 )
 
 MSYS2 = ArchiveInfo(
