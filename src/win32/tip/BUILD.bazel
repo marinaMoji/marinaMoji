@@ -141,7 +141,7 @@ genrule(
     srcs = [
         "//base:mozc_version_txt",
     ],
-    outs = ["marinamoji_tip64x.dll" if BRANDING == "marinaMoji" else "mozc_tip64x.dll" if BRANDING == "Mozc" else "GoogleIMEJaTIP64X.msi"],
+    outs = ["marinamoji_tip64x.dll" if BRANDING == "marinaMoji" else "mozc_tip64x.dll" if BRANDING == "Mozc" else "GoogleIMEJaTIP64X.dll"],
     cmd = " ".join([
         "$(location :build_tip_forwarder_dll)",
         "--output=$@",
