@@ -444,8 +444,6 @@ mozc_cc_library(
         "//bazel/win32:user32",
         "//renderer/win32:win32_image_util",
         "//win32/base:tsf_profile",
-        "@com_google_absl//absl/base",
-        "@com_google_absl//absl/base:core_headers",
         "@com_google_absl//absl/strings",
         "@com_microsoft_wil//:wil",
     ],

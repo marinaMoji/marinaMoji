@@ -64,8 +64,8 @@ class TipLangBar {
   bool IsInitialized() const;
 
  private:
-  // Shows or hides the two input-mode items so that their visibility matches
-  // the current toolbar visibility preference. Safe to call at any time; a
+  // Shows or hides the input-mode item so that its visibility matches the
+  // current toolbar visibility preference. Safe to call at any time; a
   // no-op when the state already matches.
   void SyncModeIconVisibility();
 
@@ -77,7 +77,7 @@ class TipLangBar {
 
   // Represents the input mode button, which is shown in the taskbar as the IME
   // mode icon on Windows 8 and later.
-  wil::com_ptr_nothrow<TipLangBarToggleButton> input_mode_button_for_win8_;
+  wil::com_ptr_nothrow<TipLangBarButton> input_mode_button_for_win8_;
 
   // Whether input_mode_button_for_win8_ is currently shown, i.e. whether its
   // TF_LBI_STATUS_HIDDEN bit is clear. The item stays registered with
