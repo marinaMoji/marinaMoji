@@ -99,6 +99,7 @@
 #include "base/file_util.h"
 #include "base/process.h"
 #include "client/client.h"
+#include "client/client_impl.h"
 #include "config/config_handler.h"
 #include "gui/base/preferences_page_request.h"
 #include "gui/base/stats_config_util.h"
@@ -596,7 +597,7 @@ ConfigDialog::ConfigDialog()
   shortcuts_tab_->ConnectEditKaeritenButton(this, SLOT(EditKaeritenTable()));
 
   sync_tab_ = std::make_unique<ConfigDialogSyncTab>(
-      static_cast<client::Client*>(client_.get()), this);
+      static_cast<client::ClientImpl*>(client_.get()), this);
   sync_tab_->AddToTabWidget(configDialogTabWidget);
   sync_tab_->ConnectChanged(this, SLOT(EnableApplyButton()));
 

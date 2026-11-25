@@ -291,6 +291,7 @@ mozc_cc_library(
         "//base:init_mozc",
         "//base:run_level",
         "//client",
+        "//client:client_impl",
         "//protocol:commands_cc_proto",
         "@com_google_absl//absl/strings",
     ] + mozc_select(

@@ -98,11 +98,22 @@ mozc_cc_library(
 
 mozc_cc_library(
     name = "client",
+    srcs = ["client.cc"],
+    hdrs = ["client.h"],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":client_impl",
+        ":client_interface",
+    ],
+)
+
+mozc_cc_library(
+    name = "client_impl",
     srcs = [
-        "client.cc",
+        "client_impl.cc",
     ],
     hdrs = [
-        "client.h",
+        "client_impl.h",
     ],
     local_defines = mozc_select(
         linux = ["MOZC_USE_SVS_JAPANESE"],
@@ -144,12 +155,12 @@ mozc_cc_library(
 )
 
 mozc_cc_test(
-    name = "client_test",
+    name = "client_impl_test",
     size = "small",
-    srcs = ["client_test.cc"],
+    srcs = ["client_impl_test.cc"],
     deps = [
         ":character_renderability",
-        ":client",
+        ":client_impl",
         ":client_interface",
         ":server_launcher",
         "//base:number_util",

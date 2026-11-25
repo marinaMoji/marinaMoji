@@ -10,7 +10,7 @@
 #include "absl/time/time.h"
 #include "base/init_mozc.h"
 #include "base/run_level.h"
-#include "client/client.h"
+#include "client/client_impl.h"
 #include "sync/sync_config.h"
 #include "sync/sync_poll.h"
 #include "sync/sync_runner.h"
@@ -61,7 +61,7 @@ int RunOnce(bool force) {
     WriteStartupError("marinaMojiSync cannot run at this privilege level");
     return 1;
   }
-  client::Client client;
+  client::ClientImpl client;
   client.set_timeout(absl::Minutes(5));
   RunSyncOptions options;
   options.force = force;
@@ -119,7 +119,7 @@ int RunDaemon() {
           std::max(1, config.auto_sync_interval_minutes() * 60);
       if (config.enabled() && config.has_sync_key() &&
           HandleIntervalPoll(config)) {
-        client::Client client;
+        client::ClientImpl client;
         client.set_timeout(absl::Minutes(5));
         if (CanAutoSync(&client, config.sync_cooldown_seconds())) {
           RunSyncOptions options;
