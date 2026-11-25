@@ -75,6 +75,7 @@
 #include "base/util.h"
 #include "base/vlog.h"
 #include "client/client.h"
+#include "client/client_impl.h"
 #include "client/user_dictionary/user_dictionary_importer.h"
 #include "client/user_dictionary/user_dictionary_storage.h"
 #include "dictionary/user_dictionary_util.h"
@@ -1268,7 +1269,7 @@ void DictionaryTool::SyncNow() {
     }
     if (status_or->state == "done") {
       reload_dictionary_view();
-      client::Client* client = static_cast<client::Client*>(client_.get());
+      client::ClientImpl* client = static_cast<client::ClientImpl*>(client_.get());
       client->CheckVersionOrRestartServer();
       client->Reload();
       QMessageBox::information(this, window_title_, tr("Sync completed."));

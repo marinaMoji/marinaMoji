@@ -24,7 +24,7 @@
 namespace mozc {
 namespace gui {
 
-ConfigDialogSyncTab::ConfigDialogSyncTab(client::Client* client,
+ConfigDialogSyncTab::ConfigDialogSyncTab(client::ClientImpl* client,
                                          QWidget* parent)
     : client_(client), tab_(new QWidget(parent)) {
   auto* layout = new QVBoxLayout(tab_);

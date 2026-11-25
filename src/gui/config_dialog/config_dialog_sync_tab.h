@@ -13,7 +13,7 @@
 #include <QTabWidget>
 #include <QWidget>
 
-#include "client/client.h"
+#include "client/client_impl.h"
 #include "protocol/commands.pb.h"
 
 namespace mozc {
@@ -21,7 +21,7 @@ namespace gui {
 
 class ConfigDialogSyncTab {
  public:
-  explicit ConfigDialogSyncTab(client::Client* client, QWidget* parent);
+  explicit ConfigDialogSyncTab(client::ClientImpl* client, QWidget* parent);
 
   void AddToTabWidget(QTabWidget* tab_widget);
   QWidget* page() const { return tab_; }
@@ -41,7 +41,7 @@ class ConfigDialogSyncTab {
   void OnEnterKey();
   void OnSyncNow();
 
-  client::Client* client_;
+  client::ClientImpl* client_;
   QWidget* tab_;
   QCheckBox* enabled_;
   QLineEdit* file_path_;
