@@ -47,6 +47,7 @@
 #include "base/init_mozc.h"
 #include "base/run_level.h"
 #include "client/client.h"
+#include "client/client_interface.h"
 
 namespace {
 
@@ -502,7 +503,8 @@ int main(int argc, char *argv[]) {
   // Start the converter server at this time explicitly to prevent the
   // slow-down of the response for initial key event.
   {
-    std::unique_ptr<mozc::client::Client> client(new mozc::client::Client);
+    std::unique_ptr<mozc::client::ClientInterface> client =
+        mozc::client::ClientFactory::NewClient();
     client->PingServer();
   }
   mozc::mac::SyncOverlayStartWatcher();
