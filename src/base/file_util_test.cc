@@ -57,6 +57,7 @@
 #undef CreateDirectory
 #undef RemoveDirectory
 #undef CopyFile
+#undef CreateHardLink
 
 namespace mozc {
 namespace {
