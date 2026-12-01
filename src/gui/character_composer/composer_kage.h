@@ -171,6 +171,14 @@ std::optional<std::vector<Contour>> NamedGlyphOutlines(
 std::optional<std::vector<Contour>> NamedGlyphOutlinesFromBuhin(
     std::string_view name, const kage::Buhin &buhin, int view_box = 1000);
 
+// A drawing of encoded character |ch| for when no installed font has it:
+// GlyphWiki's glyph from |resources| (no network), else the first of
+// |decompositions| (IDS strings, as IdsTable::FindDecompositions gives them)
+// that composes. nullopt when neither works.
+std::optional<std::vector<Contour>> CharacterOutlines(
+    std::string_view ch, const std::vector<std::string> &decompositions,
+    const KageResources &resources, int view_box = 1000);
+
 // "M x,y L x,y ... Z" for the outlines.
 std::string OutlinesToPathData(const std::vector<Contour> &outlines);
 

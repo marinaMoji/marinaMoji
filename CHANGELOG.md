@@ -8,6 +8,29 @@ that touch more than one file or aren't obvious from a commit subject line.
 Format: newest entry first, grouped by date. Each entry should say what
 changed and, where it isn't obvious, why.
 
+## Unreleased (2026-12-01)
+
+Character composer fixes. Written on Linux source only: not yet rebuilt,
+installed or run, so neither fix is confirmed.
+
+### Character composer
+
+- **Minimise button**: the window is now a normal top-level window with the
+  minimise and maximise hints set (`Qt::Window` with
+  `Qt::WindowMinMaxButtonsHint`, no longer a dialog). On X11 Qt only tells the
+  window manager that a window can be minimised when those hints are set, so
+  GNOME drew a minimise button that did nothing. A second launch restores a
+  minimised composer (`showNormal`).
+- **Component search results with no installed font**: these results were listed
+  (and counted) but their tiles came out blank. Each is now painted as an
+  amber tile showing its drawing (GlyphWiki's glyph from the bundled data, else
+  the character composed from its IDS), or its code point when no drawing is
+  available.
+- **Stroke counts**: a character Unihan has no count for gets the sum of its
+  components' counts, so search results no longer fall into a "?" group.
+- **Drawing data**: `extra_chars.txt` lists the extra characters whose glyphs
+  are added to `kage_glyphs.tsv`; both were regenerated.
+
 ## v0.0.21 (2026-11-23)
 
 The stable release after v0.0.20. Its release candidates (rc1 to rc15)

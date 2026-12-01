@@ -599,5 +599,21 @@
         <source>Copy all variants</source>
         <translation>異体字をすべてコピー</translation>
     </message>
+    <message>
+        <source>1 has no installed font (amber).</source>
+        <translation>1 字は対応フォントがありません（琥珀色）。</translation>
+    </message>
+    <message>
+        <source>%1 have no installed font (amber).</source>
+        <translation>%1 字は対応フォントがありません（琥珀色）。</translation>
+    </message>
+    <message>
+        <source>No installed font can draw this character.</source>
+        <translation>この文字を表示できるフォントがインストールされていません。</translation>
+    </message>
+    <message>
+        <source>Stroke count worked out from its components.</source>
+        <translation>画数は構成要素から算出したものです。</translation>
+    </message>
 </context>
 </TS>

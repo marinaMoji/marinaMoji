@@ -46,7 +46,16 @@ hiragana, katakana, CJK Extension A, the Unified Ideographs or the compatibility
 ideographs — including positional variants such as `u6728-01` (木 on the left)
 and `u5fc3-04` (心 at the bottom) — plus every glyph those place, recursively.
 A leaf outside these blocks has no strokes here, and the composer draws that
-structure from the components as text instead. The `@N` render parameter on a
+structure from the components as text instead.
+
+Also in it: the glyph of each character listed in `extra_chars.txt`, with
+every glyph it places. These are the characters of the IDS table, outside the
+blocks above, that the composer could not otherwise draw from their components
+(7,779, mostly in Extensions B to J). A search result that no installed font
+can show is drawn from this data, so it is never just a code point. The list
+is what `//gui/character_composer:character_composer_real_data_test` writes
+to `undrawn.txt` (in its test outputs); after a data update, run that test,
+copy the file here, rebuild, and run the test again. The `@N` render parameter on a
 reference is dropped: the default form is drawn.
 
 ## Rebuild
@@ -57,11 +66,16 @@ Needs a GlyphWiki dump (`dump_newest_only.txt` from
 ```bash
 python3 build_kage_data.py --glyphs dump_newest_only.txt --out kage_glyphs.tsv \
     --layout-out kage_layout.tsv --subtrees-out kage_subtrees.tsv \
-    --ids ../character_composer/ids_table.tsv
+    --ids ../character_composer/ids_table.tsv --extra-chars extra_chars.txt
 ```
 
+The extra characters only add glyphs: the layout and subtree tables are
+learned from the block glyphs alone.
+
 The checked-in file was built from the 2026-09-23 dump through the Grognard
-editor's `kageCore.json`, which is the same data in JSON.
+editor's `kageCore.json`, which is the same data in JSON. The extra characters
+were added on 2026-12-01 from that same file, so the glyphs already there are
+unchanged.
 
 ## Related data
 

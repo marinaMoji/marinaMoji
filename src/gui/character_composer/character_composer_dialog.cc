@@ -46,6 +46,8 @@
 #include <QSizePolicy>
 #include <QStackedWidget>
 #include <QStyle>
+#include <QStyleOptionViewItem>
+#include <QStyledItemDelegate>
 #include <QTimer>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -87,6 +89,8 @@ constexpr int kStructureIcon = 20;
 // The Construct column keeps this width; the other two share the rest.
 constexpr int kConstructWidth = 236;
 constexpr int kPreviewLogical = 152;
+// A drawing in a 42 px cell of the results grid.
+constexpr int kResultDrawingLogical = 32;
 constexpr int kDefaultWidth = 960;
 constexpr int kDefaultHeight = 530;
 constexpr int kMinimumWidth = 860;
@@ -339,6 +343,8 @@ QString LeadingStrokeGlyph(int stroke_class) {
 // Marks a stroke-count heading in the results list.
 constexpr int kHeadingRole = Qt::UserRole + 1;
 constexpr int kSpecimenKindRole = Qt::UserRole + 2;
+// A drawing (QPixmap) of a result no installed font can draw.
+constexpr int kTileDrawingRole = Qt::UserRole + 3;
 
 SlotPath Child(const SlotPath &path, int index) {
   SlotPath child = path;
@@ -394,8 +400,8 @@ QPixmap DrawingPreview(const std::vector<PlacedGlyph> &glyphs, const QColor &ink
 }
 
 QPixmap OutlinePreview(const std::vector<Contour> &outlines, const QColor &ink,
-                       qreal device_pixel_ratio) {
-  const int kSize = kPreviewLogical;
+                       qreal device_pixel_ratio, int size = kPreviewLogical) {
+  const int kSize = size;
   QPixmap pixmap(static_cast<int>(kSize * device_pixel_ratio),
                  static_cast<int>(kSize * device_pixel_ratio));
   pixmap.setDevicePixelRatio(device_pixel_ratio);
@@ -592,6 +598,58 @@ QColor PlateInkColor(bool dark) {
   specimen_kind::PlateInkRgb(dark, &r, &g, &b);
   return QColor(r, g, b);
 }
+
+// Paints the amber plate of a result no installed font can draw, with its
+// drawing (or its code point when there is none). The stylesheet's ::item rule replaces
+// an item's BackgroundRole, so the plate is never painted otherwise, and the
+// font's empty glyph left a blank gap in the grid. Other tiles (characters,
+// stroke-count headings) are left to the style.
+class ResultTileDelegate : public QStyledItemDelegate {
+ public:
+  using QStyledItemDelegate::QStyledItemDelegate;
+
+  void paint(QPainter *painter, const QStyleOptionViewItem &option,
+             const QModelIndex &index) const override {
+    const bool missing_font =
+        index.data(kSpecimenKindRole).toString() ==
+        QLatin1String(specimen_kind::kMissingFontName);
+    if (!missing_font) {
+      QStyledItemDelegate::paint(painter, option, index);
+      return;
+    }
+    const bool dark = theme::IsDark();
+    const theme::Palette colors = theme::Colors(dark);
+    const QRectF tile = QRectF(option.rect).adjusted(1.5, 1.5, -1.5, -1.5);
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing);
+    painter->setRenderHint(QPainter::TextAntialiasing);
+    const bool selected = option.state & QStyle::State_Selected;
+    painter->setPen(selected ? QPen(colors.accent, 1.5) : Qt::NoPen);
+    painter->setBrush(PlateColor(specimen_kind::Kind::kMissingFont, dark));
+    painter->drawRoundedRect(tile, 2, 2);
+    const QPixmap drawing = index.data(kTileDrawingRole).value<QPixmap>();
+    if (!drawing.isNull()) {
+      const QSizeF size = QSizeF(drawing.size()) / drawing.devicePixelRatio();
+      painter->drawPixmap(
+          QPointF(tile.center().x() - size.width() / 2,
+                  tile.center().y() - size.height() / 2),
+          drawing);
+    } else {
+      // Nothing to draw it with: its code point, on two lines.
+      const QList<uint> cps = index.data(Qt::DisplayRole).toString().toUcs4();
+      const QString hex =
+          cps.isEmpty() ? QStringLiteral("?")
+                        : QString::number(cps.first(), 16).toUpper();
+      QFont small = option.font;
+      small.setPixelSize(std::max(7, static_cast<int>(tile.height() * 0.24)));
+      small.setWeight(QFont::Normal);
+      painter->setFont(small);
+      painter->setPen(PlateInkColor(dark));
+      painter->drawText(tile, Qt::AlignCenter, QStringLiteral("U+\n") + hex);
+    }
+    painter->restore();
+  }
+};
 
 QString ComposerStylesheet(bool dark) {
   const theme::Palette palette = theme::Colors(dark);
@@ -1850,8 +1908,13 @@ void CharacterComposerDialog::changeEvent(QEvent *event) {
 void CharacterComposerDialog::BuildUi(const QString &data_directory) {
   setObjectName(QStringLiteral("CharacterComposerDialog"));
   setWindowTitle(Tr("Character composer"));
-  setWindowFlags(Qt::WindowSystemMenuHint | Qt::WindowCloseButtonHint |
-                 Qt::WindowTitleHint | Qt::WindowStaysOnTopHint);
+  // A normal window, not a dialog: on X11 Qt only advertises minimise and
+  // maximise to the window manager (_MOTIF_WM_HINTS) when the min/max hints
+  // are set, so without them GNOME drew a minimise button that did nothing.
+  // A second launch restores a minimised window (showNormal in libmain).
+  setWindowFlags(Qt::Window | Qt::WindowSystemMenuHint |
+                 Qt::WindowTitleHint | Qt::WindowMinMaxButtonsHint |
+                 Qt::WindowCloseButtonHint | Qt::WindowStaysOnTopHint);
   setMinimumSize(composer_dialog_metrics::kMinimumWidth,
                  composer_dialog_metrics::kMinimumHeight);
   resize(composer_dialog_metrics::kDefaultWidth,
@@ -2281,6 +2344,7 @@ void CharacterComposerDialog::BuildUi(const QString &data_directory) {
   QFont results_font = results_list_->font();
   results_font.setPointSize(results_font.pointSize() + 7);
   results_list_->setFont(WideCoverageFirst(results_font));
+  results_list_->setItemDelegate(new ResultTileDelegate(results_list_));
   connect(results_list_, &QListWidget::itemClicked, this,
           &CharacterComposerDialog::OnContainingPicked);
   connect(results_list_, &QListWidget::itemActivated, this,
@@ -3089,6 +3153,18 @@ void CharacterComposerDialog::OnFindContaining() {
     return;
   }
   GlyphCoverage &coverage = Coverage();
+  // A small drawing for a result no installed font can draw: GlyphWiki's
+  // glyph from the bundled data (never the network here: a search lists
+  // hundreds), else the character composed from its IDS.
+  const QColor tile_ink = PlateInkColor(theme::IsDark());
+  auto missing_font_drawing = [&](const std::string &ch) -> QPixmap {
+    if (kage_ == nullptr) return QPixmap();
+    const auto outlines =
+        CharacterOutlines(ch, table_->FindDecompositions(ch), *kage_);
+    if (!outlines) return QPixmap();
+    return OutlinePreview(*outlines, tile_ink, devicePixelRatioF(),
+                          composer_dialog_metrics::kResultDrawingLogical);
+  };
   size_t missing_font = 0;
   for (const std::string &ch : matches) {
     if (!coverage.Drawable(FromUtf8(ch))) ++missing_font;
@@ -3154,6 +3230,8 @@ void CharacterComposerDialog::OnFindContaining() {
       item->setForeground(PlateInkColor(dark_plates));
       item->setData(kSpecimenKindRole,
                     QString::fromUtf8(specimen_kind::kMissingFontName));
+      const QPixmap drawing = missing_font_drawing(matches[i]);
+      if (!drawing.isNull()) item->setData(kTileDrawingRole, drawing);
     } else {
       item->setData(kSpecimenKindRole,
                     QString::fromUtf8(specimen_kind::kPlainName));
@@ -3164,6 +3242,11 @@ void CharacterComposerDialog::OnFindContaining() {
       tip = Tr("Strokes: %1, starts with %2").arg(*strokes).arg(leading);
     } else if (strokes) {
       tip = Tr("Strokes: %1").arg(*strokes);
+    }
+    if (strokes && table_->StrokeCountIsEstimated(matches[i])) {
+      // Unihan has no count for it: the components' counts added up.
+      tip += QStringLiteral("\n") +
+             Tr("Stroke count worked out from its components.");
     }
     if (!drawable) {
       const QString missing =

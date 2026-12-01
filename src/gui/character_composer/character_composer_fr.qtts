@@ -599,5 +599,21 @@
         <source>Copy all variants</source>
         <translation>Copier toutes les variantes</translation>
     </message>
+    <message>
+        <source>1 has no installed font (amber).</source>
+        <translation>1 n’a aucune police installée (en ambre).</translation>
+    </message>
+    <message>
+        <source>%1 have no installed font (amber).</source>
+        <translation>%1 n’ont aucune police installée (en ambre).</translation>
+    </message>
+    <message>
+        <source>No installed font can draw this character.</source>
+        <translation>Aucune police installée ne peut afficher ce caractère.</translation>
+    </message>
+    <message>
+        <source>Stroke count worked out from its components.</source>
+        <translation>Nombre de traits calculé à partir de ses composants.</translation>
+    </message>
 </context>
 </TS>

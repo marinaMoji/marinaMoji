@@ -10,7 +10,9 @@
 #include <QApplication>
 #include <QCoreApplication>
 #include <QEvent>
+#include <QColor>
 #include <QFont>
+#include <QImage>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
@@ -19,11 +21,13 @@
 #include <QString>
 #include <QStringList>
 #include <QToolButton>
+#include <cstdlib>
 #include <memory>
 #include <string>
 #include <vector>
 
 #include "base/file_util.h"
+#include "base/specimen_kind.h"
 #include "composer_ids/char_info.h"
 #include "composer_ids/ids_table.h"
 #include "gui/character_composer/glyph_coverage.h"
@@ -568,6 +572,93 @@ TEST_F(CharacterComposerDialogTest, ResultsKeepUndrawableWithMissingFont) {
   EXPECT_TRUE(status->text().contains(
       QStringLiteral("1 has no installed font (amber).")))
       << status->text().toStdString();
+}
+
+// The colour painted a few pixels inside |item|'s tile.
+QColor TileColor(QListWidget *list, QListWidgetItem *item) {
+  list->scrollToItem(item);
+  const QImage image = list->viewport()->grab().toImage();
+  const QRect rect = list->visualItemRect(item);
+  return image.pixelColor(
+      static_cast<int>((rect.left() + 4) * image.devicePixelRatio()),
+      static_cast<int>((rect.top() + 4) * image.devicePixelRatio()));
+}
+
+bool IsMissingFontPlate(const QColor &c) {
+  for (const bool dark : {false, true}) {
+    uint8_t r = 0, g = 0, b = 0;
+    specimen_kind::PlateRgb(specimen_kind::Kind::kMissingFont, dark, &r, &g, &b);
+    if (std::abs(c.red() - r) <= 2 && std::abs(c.green() - g) <= 2 &&
+        std::abs(c.blue() - b) <= 2) {
+      return true;
+    }
+  }
+  return false;
+}
+
+TEST_F(CharacterComposerDialogTest, UndrawableResultsShowAnAmberTileNotAGap) {
+  if (!GlyphCoverage(QApplication::font()).usable()) {
+    GTEST_SKIP() << "no installed font draws 木";
+  }
+  auto table = composer_ids::IdsTable::FromTsv(
+      "⿰木目\t相\n⿰木龠\t" + kUndrawable.toStdString() + "\n", "");
+  ASSERT_TRUE(table.ok());
+  auto dialog = std::make_unique<CharacterComposerDialog>(
+      std::make_unique<composer_ids::IdsTable>(*std::move(table)), QString());
+  dialog->show();
+  auto *edit = dialog->findChild<QLineEdit *>(QStringLiteral("containing_edit"));
+  auto *list = dialog->findChild<QListWidget *>(QStringLiteral("resultsList"));
+  ASSERT_NE(list, nullptr);
+  edit->setText(QStringLiteral("木"));
+  Button(dialog.get(), "Find")->click();
+  QListWidgetItem *undrawable = nullptr;
+  QListWidgetItem *drawable = nullptr;
+  for (int i = 0; i < list->count(); ++i) {
+    if (list->item(i)->text() == kUndrawable) undrawable = list->item(i);
+    if (list->item(i)->text() == QStringLiteral("相")) drawable = list->item(i);
+  }
+  ASSERT_NE(undrawable, nullptr);
+  ASSERT_NE(drawable, nullptr);
+  // The stylesheet's ::item rule used to hide the plate, leaving a blank cell.
+  const QColor plate = TileColor(list, undrawable);
+  EXPECT_TRUE(IsMissingFontPlate(plate)) << plate.name().toStdString();
+  const QColor plain = TileColor(list, drawable);
+  EXPECT_FALSE(IsMissingFontPlate(plain)) << plain.name().toStdString();
+  // Picking the tile still examines the character.
+  EXPECT_EQ(undrawable->text(), kUndrawable);
+}
+
+TEST_F(CharacterComposerDialogTest, StrokeHeadingsAreNotCharacters) {
+  auto dialog = MakeDialogWithStrokes();
+  auto *edit = dialog->findChild<QLineEdit *>(QStringLiteral("containing_edit"));
+  auto *list = dialog->findChild<QListWidget *>(QStringLiteral("resultsList"));
+  edit->setText(QStringLiteral("木"));
+  Button(dialog.get(), "Find")->click();
+  int headings = 0;
+  for (int i = 0; i < list->count(); ++i) {
+    QListWidgetItem *item = list->item(i);
+    if (!item->data(Qt::UserRole + 1).toBool()) continue;
+    ++headings;
+    EXPECT_FALSE(item->flags() & Qt::ItemIsEnabled);
+    EXPECT_FALSE(IsMissingFontPlate(TileColor(list, item)));
+  }
+  EXPECT_GT(headings, 0);
+}
+
+TEST_F(CharacterComposerDialogTest, WindowCanBeMinimisedAndMaximised) {
+  auto dialog = MakeDialog();
+  const Qt::WindowFlags flags = dialog->windowFlags();
+  // Without these, X11 window managers are told the window cannot be
+  // minimised, and GNOME's minimise button does nothing.
+  EXPECT_TRUE(flags & Qt::WindowMinimizeButtonHint);
+  EXPECT_TRUE(flags & Qt::WindowMaximizeButtonHint);
+  EXPECT_TRUE(flags & Qt::WindowCloseButtonHint);
+  EXPECT_TRUE(flags & Qt::WindowStaysOnTopHint);
+  EXPECT_EQ(dialog->windowType(), Qt::Window);
+  dialog->showMinimized();
+  EXPECT_TRUE(dialog->isMinimized());
+  dialog->showNormal();
+  EXPECT_FALSE(dialog->isMinimized());
 }
 
 TEST_F(CharacterComposerDialogTest, VariantsChipsIncludeUndrawable) {

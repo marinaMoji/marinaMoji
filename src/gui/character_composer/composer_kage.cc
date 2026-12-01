@@ -19,6 +19,7 @@
 #include "base/file_util.h"
 #include "kage/kage_data.h"
 #include "base/strings/unicode.h"
+#include "composer_ids/ids_operator.h"
 #include "composer_ids/ids_tree.h"
 #include "kage/kage_engine.h"
 
@@ -689,6 +690,24 @@ std::optional<std::vector<Contour>> NamedGlyphOutlinesFromBuhin(
 std::optional<std::vector<Contour>> NamedGlyphOutlines(
     std::string_view ch, const KageResources &resources, int view_box) {
   return NamedGlyphOutlinesFromBuhin(GlyphName(ch), resources.glyphs, view_box);
+}
+
+std::optional<std::vector<Contour>> CharacterOutlines(
+    std::string_view ch, const std::vector<std::string> &decompositions,
+    const KageResources &resources, int view_box) {
+  if (auto outlines = NamedGlyphOutlines(ch, resources, view_box)) {
+    return outlines;
+  }
+  for (const std::string &ids : decompositions) {
+    const auto parsed = composer_ids::ParseIdsToComposerTree(
+        composer_ids::ExpandIdsAbbreviations(ids));
+    if (!parsed) continue;
+    if (auto outlines = ComposerOutlines(parsed->op, parsed->parts, resources,
+                                         view_box)) {
+      return outlines;
+    }
+  }
+  return std::nullopt;
 }
 
 std::string OutlinesToPathData(const std::vector<Contour> &outlines) {

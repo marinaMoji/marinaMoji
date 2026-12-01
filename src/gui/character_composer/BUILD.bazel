@@ -108,6 +108,7 @@ mozc_cc_library(
     deps = [
         "//base:file_util",
         "//base/strings:unicode",
+        "//composer_ids:ids_operator",
         "//composer_ids:ids_tree",
         "//kage",
         "@com_google_absl//absl/status:statusor",
@@ -301,9 +302,39 @@ mozc_cc_test(
     deps = [
         ":character_composer",
         "//base:file_util",
+        "//base:specimen_kind",
         "//composer_ids:ids_table",
         "//testing:gunit_main",
         "//testing:mozctest",
+    ],
+)
+
+# Every character a component search can list, with the shipped data and the
+# fonts installed here (see the file). Manual: it needs the GPL tables, and
+# its answer depends on the machine's fonts.
+mozc_cc_test(
+    name = "character_composer_real_data_test",
+    size = "large",
+    srcs = ["character_composer_real_data_test.cc"],
+    data = [
+        "//data/character_composer:character_composer_data",
+        "//data/kage:kage_data",
+    ],
+    env = {"QT_QPA_PLATFORM": "offscreen"},
+    tags = ["manual"],
+    target_compatible_with = ["@platforms//os:linux"],
+    deps = [
+        ":character_composer",
+        ":composer_kage",
+        ":glyph_coverage",
+        "//base:file_util",
+        "//base/strings:unicode",
+        "//composer_ids:ids_table",
+        "//testing:gunit_main",
+        "//testing:mozctest",
+        "@com_google_absl//absl/container:flat_hash_set",
+        "@com_google_absl//absl/status:statusor",
+        "@com_google_absl//absl/strings",
     ],
 )
 

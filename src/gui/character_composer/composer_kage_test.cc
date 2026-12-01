@@ -282,6 +282,22 @@ TEST(ComposerKageTest, NamedGlyphOutlinesUsesRegisteredUnicodeGlyph) {
   EXPECT_FALSE(NamedGlyphOutlines("木巻", glyphs, 1000).has_value());
 }
 
+TEST(ComposerKageTest, CharacterOutlinesPrefersTheGlyphThenComposes) {
+  const KageResources glyphs = LoadGlyphs();
+  // Registered: GlyphWiki's own glyph, whatever the decompositions say.
+  EXPECT_EQ(CharacterOutlines("木", {"⿰木𠀀"}, glyphs),
+            NamedGlyphOutlines("木", glyphs, 1000));
+  // Not registered (U+2FFFD stands for one no font has): the first IDS that
+  // composes, skipping one whose component has no strokes.
+  const std::string unregistered = "\U0002FFFD";
+  EXPECT_EQ(CharacterOutlines(unregistered, {"⿰木𠀀", "⿰木巻"}, glyphs),
+            ComposerOutlines("⿰", Parts("木", "巻"), glyphs, 1000));
+  EXPECT_FALSE(
+      CharacterOutlines(unregistered, {"⿰木𠀀", "&CDP-8C4D;"}, glyphs)
+          .has_value());
+  EXPECT_FALSE(CharacterOutlines(unregistered, {}, glyphs).has_value());
+}
+
 TEST(ComposerKageTest, GlyphWikiSystematicName) {
   using composer_ids::ComposerSlot;
   EXPECT_EQ(GlyphWikiSystematicName(

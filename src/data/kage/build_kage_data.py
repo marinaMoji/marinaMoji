@@ -299,6 +299,16 @@ def main():
     ap.add_argument('--layout-only', action='store_true',
                     help='only rebuild layout/subtrees from --glyphs (no --out)')
     ap.add_argument('--ids', help='ids_table.tsv (IDS<TAB>char), needed with --layout-out')
+    ap.add_argument('--extra-chars',
+                    help='a file of characters, one per line, whose own glyph '
+                         '(u<hex>, with what it places) is kept too: the ones '
+                         'outside the blocks that the composer cannot draw '
+                         'from their components (undrawn.txt from '
+                         'character_composer_real_data_test)')
+    ap.add_argument('--fallback-glyphs',
+                    help='a second dump (same formats as --glyphs) for glyphs '
+                         'the extra characters place that --glyphs lacks '
+                         '(kageCore.json leaves out some -jv and -var forms)')
     args = ap.parse_args()
     if args.layout_only:
         if not args.ids or (not args.layout_out and not args.subtrees_out):
@@ -317,13 +327,41 @@ def main():
         if m and any(lo <= int(m.group(1), 16) <= hi for lo, hi in BLOCKS):
             wanted.add(name)
 
-    keep, stack = set(), list(wanted)
-    while stack:
-        name = stack.pop()
-        if name in keep or name not in glyphs:
-            continue
-        keep.add(name)
-        stack.extend(references(glyphs[name]))
+    def closure(seed, source):
+        kept, stack = set(), list(seed)
+        while stack:
+            name = stack.pop()
+            if name in kept or name not in source:
+                continue
+            kept.add(name)
+            stack.extend(references(source[name]))
+        return kept
+
+    keep = closure(wanted, glyphs)
+    # The layout and subtree tables are learned from the block glyphs only, so
+    # the extra characters below do not change how components are placed.
+    layout_keep = set(keep)
+    if args.extra_chars:
+        extra = set()
+        with open(args.extra_chars, encoding='utf-8') as f:
+            for line in f:
+                ch = line.strip()
+                if len(ch) == 1:
+                    extra.add(f'u{ord(ch):x}')
+        source = glyphs
+        if args.fallback_glyphs:
+            # Only for the extra characters: the block glyphs stay as they were.
+            source = dict(read_glyphs(args.fallback_glyphs))
+            source.update(glyphs)
+        missing = sorted(n for n in extra if n not in source)
+        wanted |= extra
+        added = closure(extra, source)
+        for name in added:
+            glyphs.setdefault(name, source[name])
+        keep |= added
+        if missing:
+            print(f'{len(missing)} extra characters are not in the dump: '
+                  f'{" ".join(missing[:20])}', file=sys.stderr)
 
     if not args.layout_only:
         with open(args.out, 'w', encoding='utf-8', newline='\n') as out:
@@ -336,7 +374,7 @@ def main():
         if not args.ids:
             ap.error('--layout-out needs --ids')
         # With --layout-only, the input table is already the closed set.
-        hold = keep if not args.layout_only else set(glyphs)
+        hold = layout_keep if not args.layout_only else set(glyphs)
         layout = learn_layout(glyphs, read_ids(args.ids))
         n_global = n_ctx = 0
         with open(args.layout_out, 'w', encoding='utf-8', newline='\n') as out:
@@ -361,7 +399,7 @@ def main():
     if args.subtrees_out:
         if not args.ids:
             ap.error('--subtrees-out needs --ids')
-        hold = keep if not args.layout_only else set(glyphs)
+        hold = layout_keep if not args.layout_only else set(glyphs)
         subtrees = learn_subtrees(glyphs, read_all_ids(args.ids))
         n = 0
         with open(args.subtrees_out, 'w', encoding='utf-8', newline='\n') as out:

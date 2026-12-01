@@ -268,6 +268,43 @@ TEST(IdsTableTest, StrokeCountIsTheFirstRecordedOne) {
   EXPECT_EQ(table.StrokeCount("某"), std::nullopt);
 }
 
+TEST(IdsTableTest, MissingStrokeCountsAreSummedFromComponents) {
+  // 𱍐 and 𱍑 stand for characters Unihan has no count for (newer
+  // extensions): their counts are their components' added up, nested too.
+  auto table = IdsTable::FromTsv(
+      "⿰木目\t相\n⿰土相\t𱍐\n⿱⻖𱍐\t𱍑\n⿰土&CDP-8C4D;\t𱍒\n"
+      "⿰㐁㐂\t㐀\n⿰㐀丁\t㐁\n⿱丶丶\t⺀\n",
+      "");
+  ASSERT_TRUE(table.ok());
+  table->LoadStrokeCounts("木\t4\n目\t5\n土\t3\n丁\t2\n");
+  EXPECT_EQ(table->StrokeCount("相"), 9);
+  EXPECT_TRUE(table->StrokeCountIsEstimated("相"));
+  EXPECT_EQ(table->StrokeCount("𱍐"), 12);
+  // ⻖ is a radical form Unihan does not count: 3 from the built-in list.
+  EXPECT_EQ(table->StrokeCount("𱍑"), 15);
+  EXPECT_FALSE(table->StrokeCountIsEstimated("木"));
+  EXPECT_FALSE(table->StrokeCount("⻖").has_value())
+      << "a radical form is not listed itself";
+  // Unless the table decomposes it, so that a search can list it.
+  EXPECT_EQ(table->StrokeCount("⺀"), 2);
+  EXPECT_FALSE(table->StrokeCountIsEstimated("⺀"));
+  // A placeholder part or a cycle in the data: no guess.
+  EXPECT_FALSE(table->StrokeCount("𱍒").has_value());
+  EXPECT_FALSE(table->StrokeCount("㐀").has_value());
+  EXPECT_FALSE(table->StrokeCount("㐁").has_value());
+  // The stroke filter finds estimated counts too.
+  const LookupQuery query = ParseLookupQuery("土12");
+  EXPECT_THAT(table->FindContaining(query.components, query.strokes),
+              ElementsAre("𱍐"));
+}
+
+TEST(IdsTableTest, NoStrokeCountsAreGuessedWithoutStrokeData) {
+  IdsTable table = LoadFixture();
+  table.LoadStrokeCounts("");
+  EXPECT_FALSE(table.has_stroke_counts());
+  EXPECT_FALSE(table.StrokeCount("謀").has_value());
+}
+
 TEST(IdsTableTest, LeadingStrokeFromTheTableAndDecompositions) {
   IdsTable table = LoadFixture();
   // Strokes, radical forms and common components are in the built-in table.

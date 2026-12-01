@@ -11,7 +11,7 @@ and is under the **Unicode License v3**, whose text is in `LICENSE.Unicode`.
 |------|----------|
 | `ids_table.tsv` | 101,298 `IDS<TAB>character` pairs: an ideographic description sequence and the encoded character it describes (`⿰言某` → 謀). |
 | `radical_forms.tsv` | 25 radical families (人 亻 ⺅ 𠆢, 言 訁 …), tab-separated, base form first, then 34 `@` lines (`@ 手 ⿰0 扌`): the form a radical takes at a position, from `radical_auto.json`. |
-| `stroke_counts.tsv` | 93,837 `character<TAB>count[,count...]` lines: total stroke counts from the Unicode Unihan database (`kTotalStrokes`; Unicode License v3, see `LICENSE.Unicode`), used by the stroke filter of "Find characters containing…". A character with several regional counts lists them all. Optional: the composer works without it. Rebuild with `build_stroke_counts.py --unihan Unihan_IRGSources.txt --out stroke_counts.tsv`. |
+| `stroke_counts.tsv` | 102,999 `character<TAB>count[,count...]` lines: total stroke counts from the Unicode Unihan database (Unicode 18.0, `kTotalStrokes`; Unicode License v3, see `LICENSE.Unicode`), used by the stroke filter of "Find characters containing…". A character with several regional counts lists them all. A character it has no count for gets the sum of its components' counts (IdsTable::StrokeCount). Optional: the composer works without it. Rebuild with `build_stroke_counts.py --unihan Unihan_IRGSources.txt --out stroke_counts.tsv`. |
 | `cjkvi-ids-README.md` | Upstream README (conventions and licence statement). |
 | `LICENSE.GPL-2.0` | GPL version 2, for `ids_table.tsv` and `radical_forms.tsv`. |
 | `LICENSE.Unicode` | Unicode License v3 (from <https://www.unicode.org/license.txt>), for `stroke_counts.tsv`. |

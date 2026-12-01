@@ -35,6 +35,22 @@ constexpr std::string_view kIdsFile = "ids_table.tsv";
 constexpr std::string_view kRadicalFormsFile = "radical_forms.tsv";
 constexpr std::string_view kStrokeCountsFile = "stroke_counts.tsv";
 
+// Stroke counts of component forms that Unihan does not count (it covers
+// ideographs only): CJK radical supplement forms and a few other shapes the
+// IDS data uses. Used to sum the counts of the characters built from them
+// (see IdsTable::EstimateMissingStrokeCounts), and as the form's own count
+// only when the table decomposes it (a search can then list it).
+struct FormStrokes {
+  const char *form;
+  int strokes;
+};
+constexpr FormStrokes kFormStrokes[] = {
+    {"⺀", 2}, {"⺃", 1}, {"⺄", 1}, {"⺆", 2}, {"⺈", 2}, {"⺉", 2},
+    {"⺊", 2}, {"⺌", 3}, {"⺍", 3}, {"⺗", 4}, {"⺘", 3}, {"⺧", 4},
+    {"⺨", 3}, {"⺫", 5}, {"⺮", 6}, {"⺼", 4}, {"⻃", 6}, {"⻏", 3},
+    {"⻖", 3}, {"ク", 2}, {"∟", 1},
+};
+
 // The class of the first stroke (see IdsTable::LeadingStroke) of the strokes,
 // radical forms and common components that decompositions bottom out in.
 // Written by hand for marinaMoji (BSD-3-Clause, like this file), following
@@ -202,6 +218,79 @@ void IdsTable::LoadStrokeCounts(std::string_view tsv) {
       stroke_counts_[std::string(line.substr(0, tab))] = std::move(counts);
     }
   }
+  EstimateMissingStrokeCounts();
+}
+
+void IdsTable::EstimateMissingStrokeCounts() {
+  estimated_strokes_.clear();
+  no_stroke_estimate_.clear();
+  // Without recorded counts there is nothing to sum from, and the stroke
+  // filter stays off (has_stroke_counts).
+  if (stroke_counts_.empty()) return;
+  // A form the table decomposes can be listed by a search: give it its count.
+  for (const FormStrokes &form : kFormStrokes) {
+    if (by_char_.contains(form.form)) {
+      stroke_counts_.try_emplace(form.form, std::vector<int>{form.strokes});
+    }
+  }
+  absl::flat_hash_set<std::string> walking;
+  for (const auto &entry : by_char_) {
+    if (!stroke_counts_.contains(entry.first)) {
+      EstimateStrokes(entry.first, &walking);
+    }
+  }
+  no_stroke_estimate_.clear();
+}
+
+std::optional<int> IdsTable::EstimateStrokes(
+    std::string_view ch, absl::flat_hash_set<std::string> *walking) {
+  if (const auto it = stroke_counts_.find(ch);
+      it != stroke_counts_.end() && !it->second.empty()) {
+    return it->second.front();
+  }
+  for (const FormStrokes &form : kFormStrokes) {
+    if (ch == form.form) return form.strokes;
+  }
+  // A CJK stroke (U+31C0..U+31E5) is one stroke.
+  if (const std::u32string cps = strings::Utf8ToUtf32(ch);
+      cps.size() == 1 && cps[0] >= 0x31C0 && cps[0] <= 0x31E5 &&
+      !IsIdsOperator(ch)) {
+    return 1;
+  }
+  if (no_stroke_estimate_.contains(ch)) return std::nullopt;
+  const auto decompositions = by_char_.find(ch);
+  if (decompositions == by_char_.end() || !walking->insert(std::string(ch)).second) {
+    // Atomic with no count, or a cycle in the data.
+    return std::nullopt;
+  }
+  std::optional<int> result;
+  for (const std::string &ids : decompositions->second) {
+    int sum = 0;
+    bool complete = true;
+    for (const std::string_view part : Utf8AsChars(ids)) {
+      if (IsIdsOperator(part)) continue;
+      // ASCII marks a placeholder ("&CDP-8C4D;", "?"): an unknown part.
+      const std::optional<int> n =
+          part.size() > 1 ? EstimateStrokes(part, walking) : std::nullopt;
+      if (!n.has_value()) {
+        complete = false;
+        break;
+      }
+      sum += *n;
+    }
+    if (complete && sum > 0) {
+      result = sum;
+      break;
+    }
+  }
+  walking->erase(std::string(ch));
+  if (result.has_value()) {
+    stroke_counts_[std::string(ch)] = {*result};
+    estimated_strokes_.insert(std::string(ch));
+  } else {
+    no_stroke_estimate_.insert(std::string(ch));
+  }
+  return result;
 }
 
 std::string IdsTable::DefaultDirectory() {

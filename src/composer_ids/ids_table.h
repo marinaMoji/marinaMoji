@@ -111,8 +111,17 @@ class IdsTable {
   bool has_stroke_counts() const { return !stroke_counts_.empty(); }
 
   // The first recorded total stroke count of |ch| (Unihan lists the main
-  // count first), or nullopt when there is none.
+  // count first), or nullopt when there is none. A character Unihan has no
+  // count for (newer extensions, radical forms) gets one worked out by
+  // LoadStrokeCounts from its decomposition: see StrokeCountIsEstimated.
   std::optional<int> StrokeCount(std::string_view ch) const;
+
+  // True when StrokeCount(ch) is the sum of its components' counts rather
+  // than a recorded count. Such a sum is usually right but can be one or two
+  // off, where components share or change a stroke.
+  bool StrokeCountIsEstimated(std::string_view ch) const {
+    return estimated_strokes_.contains(ch);
+  }
 
   // Overrides the built-in leading strokes: "character<TAB>class" per line,
   // class 1-5; "#" lines and bad lines are skipped. Not read from the data
@@ -157,6 +166,9 @@ class IdsTable {
   void BuildContainingIndex() const;
   int LeadingStrokeOfIds(std::string_view ids, int depth) const;
   int LeadingStrokeAt(std::string_view ch, int depth) const;
+  void EstimateMissingStrokeCounts();
+  std::optional<int> EstimateStrokes(std::string_view ch,
+                                     absl::flat_hash_set<std::string> *walking);
 
   absl::flat_hash_map<std::string, std::string> by_ids_;
   // Reduced (base-radical) IDS -> character; empty string when ambiguous.
@@ -168,6 +180,10 @@ class IdsTable {
   // Any form of a radical -> the base form of its (first) family.
   absl::flat_hash_map<std::string, std::string> base_form_;
   absl::flat_hash_map<std::string, std::vector<int>> stroke_counts_;
+  // Characters whose count in |stroke_counts_| was summed from components.
+  absl::flat_hash_set<std::string> estimated_strokes_;
+  // Characters EstimateStrokes found no sum for.
+  absl::flat_hash_set<std::string> no_stroke_estimate_;
   absl::flat_hash_map<std::string, int> leading_strokes_;
   // LeadingStroke results, including the ones worked out from decompositions.
   mutable absl::flat_hash_map<std::string, int> leading_cache_;

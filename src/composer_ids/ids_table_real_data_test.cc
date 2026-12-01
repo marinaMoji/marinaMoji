@@ -4,11 +4,16 @@
 // Checks the shipped GPL table (data/character_composer). Tagged "manual" so
 // the ordinary unit tests do not depend on that data.
 
+#include <iostream>
 #include <memory>
 #include <string>
 #include <utility>
 #include <vector>
 
+#include "absl/container/flat_hash_set.h"
+#include "absl/status/statusor.h"
+#include "absl/strings/str_join.h"
+#include "absl/strings/str_split.h"
 #include "base/file_util.h"
 #include "composer_ids/ids_table.h"
 #include "testing/gmock.h"
@@ -104,6 +109,41 @@ TEST(IdsTableRealDataTest, LeadingStrokesOnTheFullTable) {
     const int b = table.StrokeCount(found[i]).value_or(1000);
     EXPECT_LE(a, b) << found[i - 1] << " before " << found[i];
   }
+}
+
+// Every character a component search can list (one with a decomposition)
+// has a stroke count, from Unihan or summed from its components, so the
+// results never fall into a "?" group. Prints the ones that do not.
+TEST(IdsTableRealDataTest, EverySearchableCharacterHasAStrokeCount) {
+  const IdsTable table = LoadRealTable();
+  ASSERT_TRUE(table.has_stroke_counts());
+  const std::string path = testing::GetSourceFileOrDie(
+      {"data", "character_composer", "ids_table.tsv"});
+  const absl::StatusOr<std::string> tsv = FileUtil::GetContents(path);
+  ASSERT_TRUE(tsv.ok()) << tsv.status();
+  size_t searchable = 0;
+  size_t estimated = 0;
+  std::vector<std::string> missing;
+  absl::flat_hash_set<std::string> seen;
+  for (const std::string_view line : absl::StrSplit(*tsv, '\n')) {
+    const std::vector<std::string_view> f = absl::StrSplit(line, '\t');
+    if (f.size() != 2 || f[0] == f[1] || !seen.insert(std::string(f[1])).second) {
+      continue;
+    }
+    ++searchable;
+    if (!table.StrokeCount(f[1]).has_value()) {
+      missing.emplace_back(f[1]);
+    } else if (table.StrokeCountIsEstimated(f[1])) {
+      ++estimated;
+    }
+  }
+  std::cout << searchable << " searchable characters, " << estimated
+            << " with summed counts, " << missing.size() << " without:";
+  for (const std::string &ch : missing) {
+    std::cout << " " << ch << " " << absl::StrJoin(table.FindDecompositions(ch), "/");
+  }
+  std::cout << std::endl;
+  EXPECT_THAT(missing, ::testing::IsEmpty());
 }
 
 TEST(IdsTableRealDataTest, NoStrayTagsRemain) {
