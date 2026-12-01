@@ -668,8 +668,7 @@ bool UserDictionary::Load(
     const user_dictionary::UserDictionaryStorage& storage) {
   // proto-based loading is mainly for unittesting, so not optimized.
   std::stringstream ifs;
-  storage.SerializeToOstream(&ifs);
-  return Load(ifs);
+  return storage.SerializeToOstream(&ifs) && Load(ifs);
 }
 
 bool UserDictionary::Load(std::istream& ifs) {
