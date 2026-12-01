@@ -247,11 +247,11 @@ mozc_cc_test(
     tags = ["manual"],
     deps = [
         ":ids_table",
-        "@com_google_absl//absl/container:flat_hash_set",
-        "@com_google_absl//absl/status:statusor",
-        "@com_google_absl//absl/strings",
         "//base:file_util",
         "//testing:gunit_main",
         "//testing:mozctest",
+        "@com_google_absl//absl/container:flat_hash_set",
+        "@com_google_absl//absl/status:statusor",
+        "@com_google_absl//absl/strings",
     ],
 )
