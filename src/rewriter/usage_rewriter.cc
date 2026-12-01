@@ -55,6 +55,16 @@ namespace mozc {
 
 using ::mozc::dictionary::DictionaryInterface;
 
+namespace {
+
+// Returns the |index|-th string, or an empty string if |index| is out of range
+// (the data may be malformed).
+absl::string_view SafeAt(const SerializedStringArray& array, size_t index) {
+  return index < array.size() ? array[index] : absl::string_view();
+}
+
+}  // namespace
+
 UsageRewriter::UsageRewriter(absl::string_view base_conjugation_suffix_data,
                              absl::string_view conjugation_suffix_data,
                              absl::string_view conjugation_index_data,
@@ -94,16 +104,16 @@ UsageRewriter::UsageRewriter(absl::string_view base_conjugation_suffix_data,
     if (suffix_begin > suffix_end || suffix_end > num_conj_suffix) {
       continue;
     }
-    const absl::string_view key = string_array_[token.key_index];
-    const absl::string_view value = string_array_[token.value_index];
+    const absl::string_view key = SafeAt(string_array_, token.key_index);
+    const absl::string_view value = SafeAt(string_array_, token.value_index);
     for (size_t i = suffix_begin; i < suffix_end; ++i) {
       const size_t suffix_offset = 2 * i * sizeof(uint32_t);
       const uint32_t value_suffix_idx = LoadUnaligned<uint32_t>(
           conjugation_suffix_data.data() + suffix_offset);
       const uint32_t key_suffix_idx = LoadUnaligned<uint32_t>(
           conjugation_suffix_data.data() + suffix_offset + sizeof(uint32_t));
-      const absl::string_view key_suffix = string_array_[key_suffix_idx];
-      const absl::string_view value_suffix = string_array_[value_suffix_idx];
+      const absl::string_view key_suffix = SafeAt(string_array_, key_suffix_idx);
+      const absl::string_view value_suffix = SafeAt(string_array_, value_suffix_idx);
       const StrPair key_value1(absl::StrCat(key, key_suffix),
                                absl::StrCat(value, value_suffix));
       key_value_usageitem_map_[key_value1] = &token;
@@ -173,7 +183,8 @@ UsageRewriter::LookupUnmatchedUsageHeuristically(
     return nullptr;
   }
   // Check result key part is a prefix of the content_key.
-  const absl::string_view key = string_array_[itr->second->key_index];
+  const absl::string_view key =
+      SafeAt(string_array_, itr->second->key_index);
   if (candidate.content_key.starts_with(key)) {
     return itr->second;
   }
@@ -250,22 +261,21 @@ bool UsageRewriter::Rewrite(const ConversionRequest& request,
             base_conjugation_suffix_data_.size()) {
           const uint32_t suffix_idx = LoadUnaligned<uint32_t>(
               base_conjugation_suffix_data_.data() + base_suffix_offset);
-          value_suffix = string_array_[suffix_idx];
+          value_suffix = SafeAt(string_array_, suffix_idx);
         }
-        candidate->usage_title.assign(string_array_[token->value_index].data(),
-                                      string_array_[token->value_index].size());
+        const absl::string_view value =
+            SafeAt(string_array_, token->value_index);
+        const absl::string_view meaning =
+            SafeAt(string_array_, token->meaning_index);
+        candidate->usage_title.assign(value.data(), value.size());
         candidate->usage_title.append(value_suffix.data(), value_suffix.size());
 
-        candidate->usage_description.assign(
-            string_array_[token->meaning_index].data(),
-            string_array_[token->meaning_index].size());
+        candidate->usage_description.assign(meaning.data(), meaning.size());
 
         MOZC_VLOG(2) << i << ":" << j << ":" << candidate->content_key << ":"
                      << candidate->content_value << ":"
-                     << string_array_[token->key_index] << ":"
-                     << string_array_[token->value_index] << ":"
-                     << token->conjugation_id << ":"
-                     << string_array_[token->meaning_index];
+                     << SafeAt(string_array_, token->key_index) << ":" << value
+                     << ":" << token->conjugation_id << ":" << meaning;
         modified = true;
       }
     }
