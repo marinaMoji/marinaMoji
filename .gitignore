@@ -94,3 +94,7 @@ MODULE.bazel.lock
 
 # Cloudflare wrangler local state
 .wrangler/
+
+# Editor/tool state
+.idea/
+.obsidian/
