@@ -615,5 +615,108 @@
         <source>Stroke count worked out from its components.</source>
         <translation>画数は構成要素から算出したものです。</translation>
     </message>
+    <message>
+        <source>Adjust layout…</source>
+        <translation>配置を調整…</translation>
+    </message>
+    <message>
+        <source>Move and resize the components of this drawing by hand</source>
+        <translation>この図形の部品を手動で移動・拡大縮小します</translation>
+    </message>
+    <message>
+        <source>Adjusted by hand</source>
+        <translation>手動で調整済み</translation>
+    </message>
+    <message>
+        <source>Old form</source>
+        <translation>旧字体</translation>
+    </message>
+    <message>
+        <source>New form</source>
+        <translation>新字体</translation>
+    </message>
+    <message>
+        <source>1 variant has no installed font that can draw it.</source>
+        <translation>異体字 1 字は、表示できるフォントがインストールされていません。</translation>
+    </message>
+    <message>
+        <source>%1 variants have no installed font that can draw them.</source>
+        <translation>異体字 %1 字は、表示できるフォントがインストールされていません。</translation>
+    </message>
+    <message>
+        <source>GlyphWiki drawings</source>
+        <translation>GlyphWikiの字形</translation>
+    </message>
+    <message>
+        <source>&quot;Prefer GlyphWiki drawings&quot; needs the curl program to download drawings, but curl was not found. Install curl to fetch drawings that are not already bundled or cached; the composer draws them locally meanwhile.</source>
+        <translation>「GlyphWikiの字形を優先する」で字形をダウンロードするには curl が必要ですが、curl が見つかりませんでした。同梱データやキャッシュにない字形を取得するには、curl をインストールしてください。それまでは字形をローカルで描画します。</translation>
+    </message>
+</context>
+<context>
+    <name>mozc::gui::LayoutAdjustDialog</name>
+    <message>
+        <source>Adjust layout</source>
+        <translation>配置の調整</translation>
+    </message>
+    <message>
+        <source>Layout drawing</source>
+        <translation>配置の図</translation>
+    </message>
+    <message>
+        <source>Drag a component to move it, drag its handles to resize it, or use the arrow keys. Shift makes arrow steps larger.</source>
+        <translation>部品をドラッグすると移動し、ハンドルをドラッグすると大きさが変わります。矢印キーも使えます。Shift を押すと矢印キーの移動幅が大きくなります。</translation>
+    </message>
+    <message>
+        <source>This structure cannot be drawn from GlyphWiki strokes.</source>
+        <translation>この構造は GlyphWiki の筆画からは描けません。</translation>
+    </message>
+    <message>
+        <source>Components</source>
+        <translation>部品</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation>左</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>上</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation>幅</translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation>高さ</translation>
+    </message>
+    <message>
+        <source>Snap to guides</source>
+        <translation>ガイドに合わせる</translation>
+    </message>
+    <message>
+        <source>Centre across</source>
+        <translation>左右中央に揃える</translation>
+    </message>
+    <message>
+        <source>Centre down</source>
+        <translation>上下中央に揃える</translation>
+    </message>
+    <message>
+        <source>Reset component</source>
+        <translation>部品をリセット</translation>
+    </message>
+    <message>
+        <source>Reset all</source>
+        <translation>すべてリセット</translation>
+    </message>
+    <message>
+        <source>Drag a box to move it and its handles to resize it (Shift on a corner keeps the shape). Arrow keys nudge by 1, Shift+arrows by 10; + and - grow and shrink; Tab picks the next component; Delete resets it.</source>
+        <translation>枠をドラッグすると移動し、ハンドルをドラッグすると大きさが変わります（角で Shift を押すと縦横比を保ちます）。矢印キーで 1、Shift+矢印キーで 10 ずつ動きます。+ と - で拡大・縮小、Tab で次の部品を選択、Delete でリセットします。</translation>
+    </message>
+    <message>
+        <source>(nested layout)</source>
+        <translation>（入れ子の配置）</translation>
+    </message>
 </context>
 </TS>

@@ -615,5 +615,108 @@
         <source>Stroke count worked out from its components.</source>
         <translation>Nombre de traits calculé à partir de ses composants.</translation>
     </message>
+    <message>
+        <source>Adjust layout…</source>
+        <translation>Ajuster la disposition…</translation>
+    </message>
+    <message>
+        <source>Move and resize the components of this drawing by hand</source>
+        <translation>Déplacer et redimensionner à la main les composants de ce dessin</translation>
+    </message>
+    <message>
+        <source>Adjusted by hand</source>
+        <translation>Ajusté à la main</translation>
+    </message>
+    <message>
+        <source>Old form</source>
+        <translation>Ancienne forme</translation>
+    </message>
+    <message>
+        <source>New form</source>
+        <translation>Forme nouvelle</translation>
+    </message>
+    <message>
+        <source>1 variant has no installed font that can draw it.</source>
+        <translation>1 variante n’a aucune police installée capable de l’afficher.</translation>
+    </message>
+    <message>
+        <source>%1 variants have no installed font that can draw them.</source>
+        <translation>%1 variantes n’ont aucune police installée capable de les afficher.</translation>
+    </message>
+    <message>
+        <source>GlyphWiki drawings</source>
+        <translation>Dessins GlyphWiki</translation>
+    </message>
+    <message>
+        <source>&quot;Prefer GlyphWiki drawings&quot; needs the curl program to download drawings, but curl was not found. Install curl to fetch drawings that are not already bundled or cached; the composer draws them locally meanwhile.</source>
+        <translation>« Préférer les dessins GlyphWiki » a besoin du programme curl pour télécharger les dessins, mais curl est introuvable. Installez curl pour récupérer les dessins qui ne sont pas déjà inclus ou en cache ; en attendant, le compositeur les dessine localement.</translation>
+    </message>
+</context>
+<context>
+    <name>mozc::gui::LayoutAdjustDialog</name>
+    <message>
+        <source>Adjust layout</source>
+        <translation>Ajuster la disposition</translation>
+    </message>
+    <message>
+        <source>Layout drawing</source>
+        <translation>Dessin de la disposition</translation>
+    </message>
+    <message>
+        <source>Drag a component to move it, drag its handles to resize it, or use the arrow keys. Shift makes arrow steps larger.</source>
+        <translation>Faites glisser un composant pour le déplacer, faites glisser ses poignées pour le redimensionner, ou utilisez les touches fléchées. Maj agrandit le pas des flèches.</translation>
+    </message>
+    <message>
+        <source>This structure cannot be drawn from GlyphWiki strokes.</source>
+        <translation>Cette structure ne peut pas être dessinée à partir des traits de GlyphWiki.</translation>
+    </message>
+    <message>
+        <source>Components</source>
+        <translation>Composants</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation>Gauche</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>Haut</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation>Largeur</translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation>Hauteur</translation>
+    </message>
+    <message>
+        <source>Snap to guides</source>
+        <translation>Aligner sur les repères</translation>
+    </message>
+    <message>
+        <source>Centre across</source>
+        <translation>Centrer horizontalement</translation>
+    </message>
+    <message>
+        <source>Centre down</source>
+        <translation>Centrer verticalement</translation>
+    </message>
+    <message>
+        <source>Reset component</source>
+        <translation>Réinitialiser le composant</translation>
+    </message>
+    <message>
+        <source>Reset all</source>
+        <translation>Tout réinitialiser</translation>
+    </message>
+    <message>
+        <source>Drag a box to move it and its handles to resize it (Shift on a corner keeps the shape). Arrow keys nudge by 1, Shift+arrows by 10; + and - grow and shrink; Tab picks the next component; Delete resets it.</source>
+        <translation>Faites glisser une case pour la déplacer, et ses poignées pour la redimensionner (Maj sur un coin conserve les proportions). Les flèches déplacent de 1, Maj+flèches de 10 ; + et - agrandissent et réduisent ; Tab passe au composant suivant ; Suppr le réinitialise.</translation>
+    </message>
+    <message>
+        <source>(nested layout)</source>
+        <translation>(disposition imbriquée)</translation>
+    </message>
 </context>
 </TS>

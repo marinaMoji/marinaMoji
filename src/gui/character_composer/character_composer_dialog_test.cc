@@ -17,10 +17,12 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QLocale>
 #include <QPushButton>
 #include <QString>
 #include <QStringList>
 #include <QToolButton>
+#include <QTranslator>
 #include <cstdlib>
 #include <memory>
 #include <string>
@@ -33,6 +35,10 @@
 #include "gui/character_composer/glyph_coverage.h"
 #include "testing/gunit.h"
 #include "testing/mozctest.h"
+
+// The composer's .qm catalogs live in its qrc; outside any namespace, as
+// Q_INIT_RESOURCE requires.
+static void InitComposerResources() { Q_INIT_RESOURCE(qrc_character_composer); }
 
 namespace mozc {
 namespace gui {
@@ -116,6 +122,32 @@ class CharacterComposerDialogTest : public ::testing::Test {
 };
 
 QApplication *CharacterComposerDialogTest::app_ = nullptr;
+
+// Installs the composer's shipped catalog for |language| from the qrc, the
+// way GuiUtil::InstallTranslator does, for as long as it lives.
+class ScopedComposerTranslator {
+ public:
+  explicit ScopedComposerTranslator(const QString &language) {
+    static const bool resources = [] {
+      InitComposerResources();
+      return true;
+    }();
+    (void)resources;
+    loaded_ = translator_.load(QLocale(language),
+                               QStringLiteral("character_composer"),
+                               QStringLiteral("_"), QStringLiteral(":/"),
+                               QStringLiteral(".qm"));
+    if (loaded_) QCoreApplication::installTranslator(&translator_);
+  }
+  ~ScopedComposerTranslator() {
+    if (loaded_) QCoreApplication::removeTranslator(&translator_);
+  }
+  bool loaded() const { return loaded_; }
+
+ private:
+  QTranslator translator_;
+  bool loaded_ = false;
+};
 
 TEST_F(CharacterComposerDialogTest, StartsWithTwoEmptyBoxesAndInsertDisabled) {
   auto dialog = MakeDialog();
@@ -643,6 +675,34 @@ TEST_F(CharacterComposerDialogTest, StrokeHeadingsAreNotCharacters) {
     EXPECT_FALSE(IsMissingFontPlate(TileColor(list, item)));
   }
   EXPECT_GT(headings, 0);
+}
+
+// "Adjust layout…" (bottom row, next to Clear) and the dialog it opens were
+// left out of the catalogs, so a French system showed them in English.
+TEST_F(CharacterComposerDialogTest, AdjustLayoutIsTranslated) {
+  struct Case {
+    const char *language;
+    const char *button;
+    const char *title;
+  };
+  for (const Case &c :
+       {Case{"fr", "Ajuster la disposition…", "Ajuster la disposition"},
+        Case{"ja", "配置を調整…", "配置の調整"}}) {
+    SCOPED_TRACE(c.language);
+    ScopedComposerTranslator translator(QString::fromLatin1(c.language));
+    ASSERT_TRUE(translator.loaded());
+    auto dialog = MakeDialog();
+    QStringList texts;
+    for (QPushButton *b : dialog->findChildren<QPushButton *>()) {
+      texts << b->text();
+    }
+    EXPECT_TRUE(texts.contains(QString::fromUtf8(c.button)))
+        << texts.join(QStringLiteral(" | ")).toStdString();
+    EXPECT_FALSE(texts.contains(QString::fromUtf8("Adjust layout…")));
+    EXPECT_EQ(QCoreApplication::translate("mozc::gui::LayoutAdjustDialog",
+                                          "Adjust layout"),
+              QString::fromUtf8(c.title));
+  }
 }
 
 TEST_F(CharacterComposerDialogTest, WindowCanBeMinimisedAndMaximised) {

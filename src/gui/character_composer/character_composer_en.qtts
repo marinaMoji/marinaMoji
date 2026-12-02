@@ -599,5 +599,124 @@
         <source>Copy all variants</source>
         <translation>Copy all variants</translation>
     </message>
+    <message>
+        <source>Adjust layout…</source>
+        <translation>Adjust layout…</translation>
+    </message>
+    <message>
+        <source>Move and resize the components of this drawing by hand</source>
+        <translation>Move and resize the components of this drawing by hand</translation>
+    </message>
+    <message>
+        <source>Adjusted by hand</source>
+        <translation>Adjusted by hand</translation>
+    </message>
+    <message>
+        <source>Old form</source>
+        <translation>Old form</translation>
+    </message>
+    <message>
+        <source>New form</source>
+        <translation>New form</translation>
+    </message>
+    <message>
+        <source>1 variant has no installed font that can draw it.</source>
+        <translation>1 variant has no installed font that can draw it.</translation>
+    </message>
+    <message>
+        <source>%1 variants have no installed font that can draw them.</source>
+        <translation>%1 variants have no installed font that can draw them.</translation>
+    </message>
+    <message>
+        <source>GlyphWiki drawings</source>
+        <translation>GlyphWiki drawings</translation>
+    </message>
+    <message>
+        <source>&quot;Prefer GlyphWiki drawings&quot; needs the curl program to download drawings, but curl was not found. Install curl to fetch drawings that are not already bundled or cached; the composer draws them locally meanwhile.</source>
+        <translation>&quot;Prefer GlyphWiki drawings&quot; needs the curl program to download drawings, but curl was not found. Install curl to fetch drawings that are not already bundled or cached; the composer draws them locally meanwhile.</translation>
+    </message>
+    <message>
+        <source>1 has no installed font (amber).</source>
+        <translation>1 has no installed font (amber).</translation>
+    </message>
+    <message>
+        <source>%1 have no installed font (amber).</source>
+        <translation>%1 have no installed font (amber).</translation>
+    </message>
+    <message>
+        <source>No installed font can draw this character.</source>
+        <translation>No installed font can draw this character.</translation>
+    </message>
+    <message>
+        <source>Stroke count worked out from its components.</source>
+        <translation>Stroke count worked out from its components.</translation>
+    </message>
+</context>
+<context>
+    <name>mozc::gui::LayoutAdjustDialog</name>
+    <message>
+        <source>Adjust layout</source>
+        <translation>Adjust layout</translation>
+    </message>
+    <message>
+        <source>Layout drawing</source>
+        <translation>Layout drawing</translation>
+    </message>
+    <message>
+        <source>Drag a component to move it, drag its handles to resize it, or use the arrow keys. Shift makes arrow steps larger.</source>
+        <translation>Drag a component to move it, drag its handles to resize it, or use the arrow keys. Shift makes arrow steps larger.</translation>
+    </message>
+    <message>
+        <source>This structure cannot be drawn from GlyphWiki strokes.</source>
+        <translation>This structure cannot be drawn from GlyphWiki strokes.</translation>
+    </message>
+    <message>
+        <source>Components</source>
+        <translation>Components</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation>Left</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>Top</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation>Width</translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation>Height</translation>
+    </message>
+    <message>
+        <source>Snap to guides</source>
+        <translation>Snap to guides</translation>
+    </message>
+    <message>
+        <source>Centre across</source>
+        <translation>Centre across</translation>
+    </message>
+    <message>
+        <source>Centre down</source>
+        <translation>Centre down</translation>
+    </message>
+    <message>
+        <source>Reset component</source>
+        <translation>Reset component</translation>
+    </message>
+    <message>
+        <source>Reset all</source>
+        <translation>Reset all</translation>
+    </message>
+    <message>
+        <source>Drag a box to move it and its handles to resize it (Shift on a corner keeps the shape). Arrow keys nudge by 1, Shift+arrows by 10; + and - grow and shrink; Tab picks the next component; Delete resets it.</source>
+        <translation>Drag a box to move it and its handles to resize it (Shift on a corner keeps the shape). Arrow keys nudge by 1, Shift+arrows by 10; + and - grow and shrink; Tab picks the next component; Delete resets it.</translation>
+    </message>
+    <message>
+        <source>(nested layout)</source>
+        <translation>(nested layout)</translation>
+    </message>
 </context>
 </TS>

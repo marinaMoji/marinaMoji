@@ -30,6 +30,16 @@ installed or run, so neither fix is confirmed.
   components' counts, so search results no longer fall into a "?" group.
 - **Drawing data**: `extra_chars.txt` lists the extra characters whose glyphs
   are added to `kage_glyphs.tsv`; both were regenerated.
+- **Translations**: "Adjust layout…" (bottom row, next to Clear), its
+  tooltip, and the whole Adjust layout dialog it opens (title, field labels,
+  buttons, help text) were missing from the catalogs, so they stayed in
+  English on French and Japanese systems. Also added: the "Old form" / "New
+  form" chips, "Adjusted by hand", the undrawable-variants note and the
+  "curl not found" warning. `character_composer_{en,fr,ja}.qtts` now cover
+  every string in the composer and `LayoutAdjustDialog` (new context), and
+  the `.qm` files were regenerated. New test `AdjustLayoutIsTranslated`
+  loads the shipped French and Japanese catalogs and checks the button and
+  dialog title.
 
 ## v0.0.21 (2026-11-23)
 
