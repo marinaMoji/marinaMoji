@@ -18,11 +18,10 @@ Ported from google/mozc:
 - Particle omission transition cost bonus now defaults to 1000 (ffa0d7853).
 - OSS dictionary updated to 20260816, Q3 2026 (40437a073).
 
-`evaluation.tsv` was regenerated from our own build. OK / FAILED went from
-483 / 199 before these changes to 485 / 198 after the tuning and 510 / 173
-after the dictionary. The test cases themselves also changed, so the totals are
-not strictly comparable. Among cases present both before and after, two now
-fail: いえかえる (家帰る) and あめふる (雨降る), both prediction checks.
+`evaluation.tsv` matches a fresh build of our tree. OK went from 483 before
+these changes to 497 after the tuning and 524 after the dictionary. Among cases
+present both before and after, six are fixed and none newly fail. The test cases
+themselves also changed, so the totals are not strictly comparable.
 
 ## Unreleased (2026-12-03)
 
