@@ -94,10 +94,10 @@ struct UserDictionaryEntryData {
 
 void ConvertUserDictionaryEntry(const UserDictionaryEntryData& input,
                                 UserDictionary::Entry* output) {
-  output->set_key(input.key);
-  output->set_value(input.value);
+  output->set_key(std::string(input.key));
+  output->set_value(std::string(input.value));
   output->set_pos(input.pos);
-  output->set_comment(input.comment);
+  output->set_comment(std::string(input.comment));
 }
 
 TEST(UserDictionaryUtilTest, TestSanitizeEntry) {

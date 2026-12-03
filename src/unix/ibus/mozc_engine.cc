@@ -835,7 +835,7 @@ bool MozcEngine::ProcessKeyEventInternal(IbusEngineWrapper* engine,
     return false;
   }
 
-  MOZC_VLOG(2) << key;
+  MOZC_VLOG(2) << key.ShortDebugString();
   MaybeLogIbusDebug(
       "engine.key",
       "translated keyval=%u keycode=%u modifiers=0x%x has_key_code=%d "
@@ -962,7 +962,7 @@ bool MozcEngine::ProcessKeyEventInternal(IbusEngineWrapper* engine,
     return false;
   }
 
-  MOZC_VLOG(2) << output;
+  MOZC_VLOG(2) << output.ShortDebugString();
   MaybeLogIbusDebug("engine.key",
                     "server_output consumed=%d has_preedit=%d has_result=%d "
                     "has_candidates=%d error=%d",
@@ -1508,7 +1508,7 @@ void MozcEngine::SyncData(bool force) {
 
 bool MozcEngine::LaunchTool(const commands::Output& output) const {
   if (!client_->LaunchToolWithProtoBuf(output)) {
-    MOZC_VLOG(2) << output << " Launch Failed";
+    MOZC_VLOG(2) << output.ShortDebugString() << " Launch Failed";
     return false;
   }
 

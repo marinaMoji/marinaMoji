@@ -53,7 +53,7 @@ namespace {
       return ::testing::AssertionFailure()
              << "Key doesn't exist in RHS: key = " << key;
     }
-    if (absl::StrCat(event) != absl::StrCat(iter->second)) {
+    if (event.DebugString() != iter->second.DebugString()) {
       return ::testing::AssertionFailure()
              << "Value mismatch for key = " << key;
     }

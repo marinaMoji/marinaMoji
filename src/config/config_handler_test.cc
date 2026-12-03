@@ -93,8 +93,8 @@ TEST_F(ConfigHandlerTest, SetConfig) {
   input.clear_general_config();
   output.clear_general_config();
   output2.clear_general_config();
-  EXPECT_EQ(absl::StrCat(output), absl::StrCat(input));
-  EXPECT_EQ(absl::StrCat(output2), absl::StrCat(input));
+  EXPECT_EQ(output.DebugString(), input.DebugString());
+  EXPECT_EQ(output2.DebugString(), input.DebugString());
 
   ConfigHandler::GetDefaultConfig(&input);
   input.set_incognito_mode(false);
@@ -108,8 +108,8 @@ TEST_F(ConfigHandlerTest, SetConfig) {
   input.clear_general_config();
   output.clear_general_config();
   output2.clear_general_config();
-  EXPECT_EQ(absl::StrCat(output), absl::StrCat(input));
-  EXPECT_EQ(absl::StrCat(output2), absl::StrCat(input));
+  EXPECT_EQ(output.DebugString(), input.DebugString());
+  EXPECT_EQ(output2.DebugString(), input.DebugString());
 
 #if defined(__ANDROID__) && defined(CHANNEL_DEV)
   input.Clear();
@@ -147,8 +147,8 @@ TEST_F(ConfigHandlerTest, SetMetadata) {
     const Config input3 = make_Config_with_clock(1001, false);
 
     // Don't update the config as long as the content is the same.
-    EXPECT_EQ(absl::StrCat(input1), absl::StrCat(input2));
-    EXPECT_EQ(absl::StrCat(input2), absl::StrCat(input3));
+    EXPECT_EQ(input1.DebugString(), input2.DebugString());
+    EXPECT_EQ(input2.DebugString(), input3.DebugString());
   }
 
   {
@@ -195,7 +195,7 @@ TEST_F(ConfigHandlerTest, SetConfig_IdentityCheck) {
   // As SetConfig() is called twice with the same config,
   // GetSharedConfig() must return the identical (including metadata!) config.
   // This also means no actual storage write access happened.
-  EXPECT_EQ(absl::StrCat(*output1), absl::StrCat(*output2));
+  EXPECT_EQ(output1->DebugString(), output2->DebugString());
   Clock::SetClockForUnitTest(nullptr);
 }
 
@@ -305,7 +305,7 @@ TEST_F(ConfigHandlerTest, GetDefaultConfig) {
 TEST_F(ConfigHandlerTest, DefaultConfig) {
   Config config;
   ConfigHandler::GetDefaultConfig(&config);
-  EXPECT_EQ(absl::StrCat(ConfigHandler::DefaultConfig()), absl::StrCat(config));
+  EXPECT_EQ(ConfigHandler::DefaultConfig().DebugString(), config.DebugString());
 }
 
 // Returns concatenated serialized data of |Config::character_form_rules|.

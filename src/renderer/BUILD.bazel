@@ -51,14 +51,7 @@ mozc_cc_library(
     name = "renderer_client",
     srcs = ["renderer_client.cc"],
     hdrs = ["renderer_client.h"],
-    visibility = [
-        "//gui:__subpackages__",
-        "//mac:__pkg__",
-        "//renderer:__subpackages__",
-        "//unix:__subpackages__",
-        "//visibility:public",
-        "//win32:__subpackages__",
-    ],
+    visibility = ["//visibility:public"],
     deps = [
         ":renderer_interface",
         "//base:clock",
@@ -242,12 +235,7 @@ mozc_cc_test(
 mozc_cc_library(
     name = "renderer_interface",
     hdrs = ["renderer_interface.h"],
-    visibility = [
-        "//mac:__pkg__",
-        "//renderer:__subpackages__",
-        "//unix:__subpackages__",
-        "//visibility:public",
-    ],
+    visibility = ["//visibility:public"],
     deps = [
         "//client:client_interface",
         "//protocol:renderer_cc_proto",
@@ -258,10 +246,7 @@ mozc_cc_library(
     name = "renderer_mock",
     testonly = True,
     hdrs = ["renderer_mock.h"],
-    visibility = [
-        "//unix:__subpackages__",
-        "//visibility:public",
-    ],
+    visibility = ["//visibility:public"],
     deps = [
         ":renderer_interface",
         "//client:client_interface",

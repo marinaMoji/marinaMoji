@@ -271,15 +271,15 @@ class UserDictionaryTest : public testing::TestWithTempUserProfile {
       EXPECT_GE(fields.size(), 3) << line;
       user_dictionary::UserDictionary::Entry* entry = dic->add_entries();
       CHECK(entry);
-      entry->set_key(fields[0]);
-      entry->set_value(fields[1]);
+      entry->set_key(std::string(fields[0]));
+      entry->set_value(std::string(fields[1]));
       if (fields[2] == "verb") {
         entry->set_pos(user_dictionary::UserDictionary::WA_GROUP1_VERB);
       } else if (fields[2] == "noun") {
         entry->set_pos(user_dictionary::UserDictionary::NOUN);
       }
       if (fields.size() >= 4 && !fields[3].empty()) {
-        entry->set_comment(fields[3]);
+        entry->set_comment(std::string(fields[3]));
       }
     }
   }

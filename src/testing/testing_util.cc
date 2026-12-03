@@ -200,8 +200,8 @@ bool EqualsProtoInternal(const Message& message1, const Message& message2,
   return ::testing::AssertionFailure()
          << "EXPECT_PROTO_" << (is_partial ? "P" : "") << "EQ(" << expect_string
          << ", " << actual_string << ")" << " evaluates to false, where\n"
-         << expect_string << " evaluates to " << absl::StrCat(expect) << "\n"
-         << actual_string << " evaluates to " << absl::StrCat(actual);
+         << expect_string << " evaluates to " << expect.DebugString() << "\n"
+         << actual_string << " evaluates to " << actual.DebugString();
 }
 
 }  // namespace internal
@@ -218,7 +218,7 @@ namespace {
   std::unique_ptr<Message> expect_message(actual.New());
   TextFormat::Parser parser;
   parser.AllowPartialMessage(is_partial);
-  CHECK(parser.ParseFromString(expect, expect_message.get()))
+  CHECK(parser.ParseFromString(std::string(expect), expect_message.get()))
       << "Failed to parse message: " << expect;
 
   return internal::EqualsProtoFormat(expect_string, actual_string,

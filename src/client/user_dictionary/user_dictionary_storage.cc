@@ -337,7 +337,7 @@ absl::StatusOr<uint64_t> UserDictionaryStorage::CreateDictionary(
 
   const uint64_t new_dictionary_id = CreateNewDictionaryId();
   dictionary->set_id(new_dictionary_id);
-  dictionary->set_name(dictionary_name);
+  dictionary->set_name(std::string(dictionary_name));
 
   return new_dictionary_id;
 }
@@ -359,7 +359,7 @@ absl::Status UserDictionaryStorage::RenameDictionary(
     return status;
   }
 
-  dictionary->set_name(dictionary_name);
+  dictionary->set_name(std::string(dictionary_name));
 
   return absl::OkStatus();
 }

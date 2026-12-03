@@ -249,7 +249,7 @@ void Client::DumpHistorySnapshot(const absl::string_view filename,
   output << "---- Start history snapshot for " << label << std::endl;
   output << "Version " << Version::GetMozcVersion() << std::endl;
   for (size_t i = 0; i < history_inputs_.size(); ++i) {
-    output << absl::StrCat(history_inputs_[i]);
+    output << history_inputs_[i].ShortDebugString();
   }
   output << "---- End history snapshot for " << label << std::endl;
 }
@@ -265,7 +265,8 @@ void Client::PlaybackHistory() {
   for (size_t i = 0; i < history_inputs_.size(); ++i) {
     history_inputs_[i].set_id(id_);
     if (!Call(history_inputs_[i], &output)) {
-      LOG(ERROR) << "playback history failed: " << history_inputs_[i];
+      LOG(ERROR) << "playback history failed: "
+                 << history_inputs_[i].ShortDebugString();
       break;
     }
   }
@@ -712,7 +713,7 @@ bool Client::CallAndCheckVersion(const commands::Input& input,
 }
 
 bool Client::Call(const commands::Input& input, commands::Output* output) {
-  MOZC_VLOG(2) << "commands::Input: " << std::endl << input;
+  MOZC_VLOG(2) << "commands::Input: " << std::endl << input.ShortDebugString();
 
   // don't repeat Call() if the status is either
   // SERVER_FATAL, SERVER_TIMEOUT, or SERVER_BROKEN_MESSAGE
@@ -773,7 +774,7 @@ bool Client::Call(const commands::Input& input, commands::Output* output) {
   }
 
   if (!client->Call(request, &response_, timeout_)) {
-    LOG(ERROR) << "Call failure" << input.DebugString();
+    LOG(ERROR) << "Call failure" << input.ShortDebugString();
     if (client->GetLastIPCError() == IPC_TIMEOUT_ERROR) {
       server_status_ = SERVER_TIMEOUT;
     } else {
@@ -785,7 +786,7 @@ bool Client::Call(const commands::Input& input, commands::Output* output) {
 
   if (!output->ParseFromString(response_)) {
     LOG(ERROR) << "Parse failure of the result of the request:"
-               << input.DebugString();
+               << input.ShortDebugString();
     server_status_ = SERVER_BROKEN_MESSAGE;
     return false;
   }
@@ -796,7 +797,8 @@ bool Client::Call(const commands::Input& input, commands::Output* output) {
          server_status_ == SERVER_UNKNOWN /* during StartServer() */)
       << " " << server_status_;
 
-  MOZC_VLOG(2) << "commands::Output: " << std::endl << *output;
+  MOZC_VLOG(2) << "commands::Output: " << std::endl
+               << output->ShortDebugString();
 
   return true;
 }

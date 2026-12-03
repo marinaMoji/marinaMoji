@@ -49,7 +49,7 @@ namespace {
 
 void SetEntry(absl::string_view name, uint64_t offset, uint64_t size,
               DataSetMetadata::Entry* entry) {
-  entry->set_name(name);
+  entry->set_name(std::string(name));
   entry->set_offset(offset);
   entry->set_size(size);
 }

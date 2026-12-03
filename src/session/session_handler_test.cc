@@ -140,20 +140,20 @@ class SessionHandlerTest : public SessionHandlerTestBase {
     const std::string mock_path =
         testing::GetSourcePath({"data_manager", "testing", "mock_mozc.data"});
     mock_request_.set_file_path(mock_path);
-    mock_request_.set_magic_number(kMockMagicNumber);
+    mock_request_.set_magic_number(std::string(kMockMagicNumber));
 
     const std::string oss_path =
         testing::GetSourcePath({"data_manager", "oss", "mozc.data"});
     oss_request_.set_file_path(oss_path);
-    oss_request_.set_magic_number(kOssMagicNumber);
+    oss_request_.set_magic_number(std::string(kOssMagicNumber));
 
     const std::string invalid_path =
         testing::GetSourcePath({"data_manager", "invalid", "mozc.data"});
     invalid_path_request_.set_file_path(invalid_path);
-    invalid_path_request_.set_magic_number(kOssMagicNumber);
+    invalid_path_request_.set_magic_number(std::string(kOssMagicNumber));
 
     invalid_data_request_.set_file_path(mock_path);
-    invalid_data_request_.set_magic_number(kOssMagicNumber);
+    invalid_data_request_.set_magic_number(std::string(kOssMagicNumber));
 
     mock_version_ = DataManager::CreateFromFile(mock_request_.file_path(),
                                                 mock_request_.magic_number())

@@ -112,7 +112,7 @@ void SetSendKeyCommandWithKeyString(const absl::string_view key_string,
   command->Clear();
   command->mutable_input()->set_type(commands::Input::SEND_KEY);
   commands::KeyEvent* key = command->mutable_input()->mutable_key();
-  key->set_key_string(key_string);
+  key->set_key_string(std::string(key_string));
 }
 
 bool SetSendKeyCommand(const absl::string_view key,
@@ -210,7 +210,7 @@ bool InsertCharacterCodeAndString(const char key_code,
   command->Clear();
   commands::KeyEvent* key_event = command->mutable_input()->mutable_key();
   key_event->set_key_code(key_code);
-  key_event->set_key_string(key_string);
+  key_event->set_key_string(std::string(key_string));
   return session->InsertCharacter(command);
 }
 
@@ -476,7 +476,7 @@ class SessionTest : public testing::TestWithTempUserProfile {
       commands::KeyEvent* key_event = command->mutable_input()->mutable_key();
       key_event->set_key_code(*chars_it++);
       key_event->set_modifiers(kNoModifiers);
-      key_event->set_key_string(key);
+      key_event->set_key_string(std::string(key));
       session->SendKey(command);
     }
   }
@@ -636,7 +636,7 @@ class SessionTest : public testing::TestWithTempUserProfile {
     input->set_type(commands::Input::SEND_COMMAND);
     input->mutable_command()->set_type(
         commands::SessionCommand::CONVERT_REVERSE);
-    input->mutable_command()->set_text(text);
+    input->mutable_command()->set_text(std::string(text));
   }
 
   void SetupZeroQuerySuggestionReady(bool enable, Session* session,
@@ -5820,7 +5820,7 @@ TEST_F(SessionTest, InsertSpaceWithCompositionMode) {
         "Precomposition\tSpace\tInsertSpace\n"
         "Composition\tSpace\tInsertSpace\n";
     config.set_session_keymap(config::Config::CUSTOM);
-    config.set_custom_keymap_table(kCustomKeymapTable);
+    config.set_custom_keymap_table(std::string(kCustomKeymapTable));
   }
   {
     Session session(engine);
@@ -5870,7 +5870,7 @@ TEST_F(SessionTest, InsertSpaceWithCompositionMode) {
         "Precomposition\tSpace\tInsertAlternateSpace\n"
         "Composition\tSpace\tInsertAlternateSpace\n";
     config.set_session_keymap(config::Config::CUSTOM);
-    config.set_custom_keymap_table(kCustomKeymapTable);
+    config.set_custom_keymap_table(std::string(kCustomKeymapTable));
   }
   {
     Session session(engine);
@@ -5922,7 +5922,7 @@ TEST_F(SessionTest, InsertSpaceWithCompositionMode) {
         "Precomposition\tSpace\tInsertSpace\n"
         "Composition\tSpace\tInsertSpace\n";
     config.set_session_keymap(config::Config::CUSTOM);
-    config.set_custom_keymap_table(kCustomKeymapTable);
+    config.set_custom_keymap_table(std::string(kCustomKeymapTable));
 
     config.set_space_character_form(config::Config::FUNDAMENTAL_FULL_WIDTH);
   }
@@ -5978,7 +5978,7 @@ TEST_F(SessionTest, InsertSpaceWithCompositionMode) {
         "Precomposition\tSpace\tInsertSpace\n"
         "Composition\tSpace\tInsertSpace\n";
     config.set_session_keymap(config::Config::CUSTOM);
-    config.set_custom_keymap_table(kCustomKeymapTable);
+    config.set_custom_keymap_table(std::string(kCustomKeymapTable));
 
     config.set_space_character_form(config::Config::FUNDAMENTAL_HALF_WIDTH);
   }
@@ -6032,7 +6032,7 @@ TEST_F(SessionTest, InsertSpaceWithCustomKeyBinding) {
       "Precomposition\tSpace\tInsertSpace\n"
       "Precomposition\tShift Space\tInsertSpace\n";
   config.set_session_keymap(config::Config::CUSTOM);
-  config.set_custom_keymap_table(kCustomKeymapTable);
+  config.set_custom_keymap_table(std::string(kCustomKeymapTable));
   config.set_space_character_form(config::Config::FUNDAMENTAL_HALF_WIDTH);
 
   MockEngine engine;
@@ -6079,7 +6079,7 @@ TEST_F(SessionTest, InsertAlternateSpaceWithCustomKeyBinding) {
       "Precomposition\tSpace\tInsertAlternateSpace\n"
       "Precomposition\tShift Space\tInsertAlternateSpace\n";
   config.set_session_keymap(config::Config::CUSTOM);
-  config.set_custom_keymap_table(kCustomKeymapTable);
+  config.set_custom_keymap_table(std::string(kCustomKeymapTable));
   config.set_space_character_form(config::Config::FUNDAMENTAL_FULL_WIDTH);
 
   MockEngine engine;
@@ -6126,7 +6126,7 @@ TEST_F(SessionTest, InsertSpaceHalfWidthWithCustomKeyBinding) {
       "Precomposition\tSpace\tInsertHalfSpace\n"
       "Precomposition\tShift Space\tInsertHalfSpace\n";
   config.set_session_keymap(config::Config::CUSTOM);
-  config.set_custom_keymap_table(kCustomKeymapTable);
+  config.set_custom_keymap_table(std::string(kCustomKeymapTable));
 
   MockEngine engine;
   std::shared_ptr<MockConverter> converter = CreateEngineConverterMock(&engine);
@@ -6173,7 +6173,7 @@ TEST_F(SessionTest, InsertSpaceFullWidthWithCustomKeyBinding) {
       "Precomposition\tSpace\tInsertFullSpace\n"
       "Precomposition\tShift Space\tInsertFullSpace\n";
   config.set_session_keymap(config::Config::CUSTOM);
-  config.set_custom_keymap_table(kCustomKeymapTable);
+  config.set_custom_keymap_table(std::string(kCustomKeymapTable));
 
   MockEngine engine;
   std::shared_ptr<MockConverter> converter = CreateEngineConverterMock(&engine);
@@ -6223,7 +6223,7 @@ TEST_F(SessionTest, InsertSpaceInDirectMode) {
       "Direct\tCtrl c\tInsertHalfSpace\n"
       "Direct\tCtrl d\tInsertFullSpace\n";
   config.set_session_keymap(config::Config::CUSTOM);
-  config.set_custom_keymap_table(kCustomKeymapTable);
+  config.set_custom_keymap_table(std::string(kCustomKeymapTable));
 
   MockEngine engine;
   std::shared_ptr<MockConverter> converter = CreateEngineConverterMock(&engine);
@@ -6287,7 +6287,7 @@ TEST_F(SessionTest, InsertSpaceInCompositionMode) {
       "Composition\tCtrl c\tInsertHalfSpace\n"
       "Composition\tCtrl d\tInsertFullSpace\n";
   config.set_session_keymap(config::Config::CUSTOM);
-  config.set_custom_keymap_table(kCustomKeymapTable);
+  config.set_custom_keymap_table(std::string(kCustomKeymapTable));
   config.set_space_character_form(config::Config::FUNDAMENTAL_FULL_WIDTH);
 
   MockEngine engine;
@@ -6339,7 +6339,7 @@ TEST_F(SessionTest, InsertSpaceInConversionMode) {
       "Conversion\tCtrl c\tInsertHalfSpace\n"
       "Conversion\tCtrl d\tInsertFullSpace\n";
   config.set_session_keymap(config::Config::CUSTOM);
-  config.set_custom_keymap_table(kCustomKeymapTable);
+  config.set_custom_keymap_table(std::string(kCustomKeymapTable));
   config.set_space_character_form(config::Config::FUNDAMENTAL_FULL_WIDTH);
 
   MockEngine engine;
@@ -7438,7 +7438,7 @@ TEST_F(SessionTest, SendKeyDirectInputStateTest) {
       "status\tkey\tcommand\n"
       "DirectInput\tHiragana\tInputModeHiragana\n";
   config.set_session_keymap(config::Config::CUSTOM);
-  config.set_custom_keymap_table(kCustomKeymapTable);
+  config.set_custom_keymap_table(std::string(kCustomKeymapTable));
 
   MockEngine engine;
   std::shared_ptr<MockConverter> converter = CreateEngineConverterMock(&engine);
@@ -10259,7 +10259,7 @@ TEST_F(SessionTest, CursorKeysInPasswordMode) {
   EXPECT_EQ(command.output().result().type(), commands::Result::STRING);
   EXPECT_EQ(command.output().result().value(), "m");
   EXPECT_EQ(GetComposition(command), "");
-  MOZC_VLOG(0) << command;
+  MOZC_VLOG(0) << command.DebugString();
   EXPECT_EQ(command.output().preedit().cursor(), 0);
   EXPECT_TRUE(command.output().consumed());
 
@@ -10420,7 +10420,7 @@ TEST_F(SessionTest, EditCancelAndIMEOff) {
         "Composition\thankaku/zenkaku\tCancelAndIMEOff\n"
         "Conversion\thankaku/zenkaku\tCancelAndIMEOff\n";
     config.set_session_keymap(config::Config::CUSTOM);
-    config.set_custom_keymap_table(kCustomKeymapTable);
+    config.set_custom_keymap_table(std::string(kCustomKeymapTable));
   }
 
   Segments segments_mo;
@@ -10574,7 +10574,7 @@ TEST_F(SessionTest, CancelInPasswordModeIssue5955618) {
         "Composition\tESC\tCancel\n"
         "Conversion\tESC\tCancel\n";
     config.set_session_keymap(config::Config::CUSTOM);
-    config.set_custom_keymap_table(kCustomKeymapTable);
+    config.set_custom_keymap_table(std::string(kCustomKeymapTable));
   }
   Segments segments_mo;
   {
@@ -10696,7 +10696,7 @@ TEST_F(SessionTest, CancelAndIMEOffInPasswordModeIssue5955618) {
         "Composition\thankaku/zenkaku\tCancelAndIMEOff\n"
         "Conversion\thankaku/zenkaku\tCancelAndIMEOff\n";
     config.set_session_keymap(config::Config::CUSTOM);
-    config.set_custom_keymap_table(kCustomKeymapTable);
+    config.set_custom_keymap_table(std::string(kCustomKeymapTable));
   }
   Segments segments_mo;
   {

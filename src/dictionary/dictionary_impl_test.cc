@@ -232,8 +232,8 @@ TEST_F(DictionaryImplTest, WordSuppressionTest) {
   {
     user_dictionary::UserDictionaryStorage storage;
     UserEntry* entry = storage.add_dictionaries()->add_entries();
-    entry->set_key(kKey);
-    entry->set_value(kValue);
+    entry->set_key(std::string(kKey));
+    entry->set_value(std::string(kValue));
     entry->set_pos(user_dictionary::UserDictionary::SUPPRESSION_WORD);
     data->user_dictionary->Load(storage);
     EXPECT_TRUE(data->user_dictionary->HasSuppressedEntries());

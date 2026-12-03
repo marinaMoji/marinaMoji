@@ -518,7 +518,7 @@ bool SessionHandler::GetServerVersion(mozc::commands::Command* command) const {
   commands::Output::VersionInfo* version_info =
       command->mutable_output()->mutable_server_version();
   version_info->set_mozc_version(Version::GetMozcVersion());
-  version_info->set_data_version(engine_->GetDataVersion());
+  version_info->set_data_version(std::string(engine_->GetDataVersion()));
   return true;
 }
 

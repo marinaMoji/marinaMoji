@@ -88,7 +88,7 @@ bool SessionServer::Process(absl::string_view request, std::string* response) {
   }
 
   commands::Command command;
-  if (!command.mutable_input()->ParseFromString(request)) {
+  if (!command.mutable_input()->ParseFromString(std::string(request))) {
     LOG(WARNING) << "Invalid request";
     response->clear();
     return true;
@@ -107,7 +107,7 @@ bool SessionServer::Process(absl::string_view request, std::string* response) {
   }
 
   // debug message
-  MOZC_VLOG(2) << command;
+  MOZC_VLOG(2) << command.ShortDebugString();
 
   return true;
 }

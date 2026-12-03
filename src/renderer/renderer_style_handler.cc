@@ -99,8 +99,8 @@ RendererStyle RendererStyleHandler::GetRendererStyle() {
 
 RendererStyle RendererStyleHandler::GetRendererStyle(ColorTheme theme) {
   RendererStyle style;
-  CHECK(mozc::protobuf::TextFormat::ParseFromString(GetStyleTextProto(theme),
-                                                    &style));
+  CHECK(mozc::protobuf::TextFormat::ParseFromString(
+      std::string(GetStyleTextProto(theme)), &style));
 
   // The macOS dark theme relies on the window's own dark background showing
   // through unselected candidate rows; only the light theme wants an

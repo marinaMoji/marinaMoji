@@ -244,7 +244,7 @@ absl::Status DataManager::InitFromReader(const DataSetReader& reader) {
       return absl::NotFoundError("Cannot find a segmenter size info");
     }
     converter::SegmenterDataSizeInfo sizeinfo;
-    if (!sizeinfo.ParseFromString(memblock)) {
+    if (!sizeinfo.ParseFromString(std::string(memblock))) {
       return absl::DataLossError("Failed to parse SegmenterDataSizeInfo");
     }
     segmenter_compressed_lsize_ = sizeinfo.compressed_lsize();

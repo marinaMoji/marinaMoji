@@ -282,7 +282,7 @@ bool RendererServer::ExecCommandInternal(
     return false;
   }
 
-  MOZC_VLOG(2) << command;
+  MOZC_VLOG(2) << command.ShortDebugString();
 
   // Check process info if update mode
   if (command.type() == commands::RendererCommand::UPDATE) {

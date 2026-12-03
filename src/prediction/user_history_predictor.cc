@@ -598,8 +598,8 @@ bool UserHistoryPredictor::AddHistoryEntry(absl::string_view key,
     return false;
   }
 
-  entry->set_key(key);
-  entry->set_value(value);
+  entry->set_key(std::string(key));
+  entry->set_value(std::string(value));
   entry->set_removed(false);
   entry->set_suggestion_freq(entry->suggestion_freq() + 1);
 
@@ -2045,8 +2045,8 @@ void UserHistoryPredictor::Insert(
     entry->Clear();
   }
 
-  entry->set_key(key);
-  entry->set_value(value);
+  entry->set_key(std::string(key));
+  entry->set_value(std::string(value));
   entry->set_removed(false);
   entry->clear_attributes();
   if (entry_flags != 0) {
@@ -2058,7 +2058,7 @@ void UserHistoryPredictor::Insert(
   if (description.empty()) {
     entry->clear_description();
   } else {
-    entry->set_description(description);
+    entry->set_description(std::string(description));
   }
 
   MaybePopulateInnerSegmentBoundary(request, inner_segment_boundary, *entry);
@@ -2074,7 +2074,7 @@ void UserHistoryPredictor::Insert(
   }
 
   MOZC_VLOG(2) << entry->key() << " " << entry->value()
-               << " has been inserted: " << *entry;
+               << " has been inserted: " << entry->ShortDebugString();
 }
 
 void UserHistoryPredictor::MaybeRemoveUnselectedHistory(
@@ -2907,8 +2907,8 @@ void UserHistoryPredictor::MaybeProcessPartialRevertEntry(
 
       if (!ckey_prefix.empty() && !cvalue_prefix.empty()) {
         Entry prefix_entry = committed_entry;
-        prefix_entry.set_key(ckey_prefix);
-        prefix_entry.set_value(cvalue_prefix);
+        prefix_entry.set_key(std::string(ckey_prefix));
+        prefix_entry.set_value(std::string(cvalue_prefix));
         force_insert_entry(prefix_entry);
         update_chain(key_begin, prefix_entry);
       }

@@ -119,11 +119,11 @@ std::string NormalizeLayout(absl::string_view layout) {
 
 bool ParseConfig(absl::string_view data, ibus::Config& config) {
   const bool success =
-      mozc::protobuf::TextFormat::ParseFromString(data, &config);
+      mozc::protobuf::TextFormat::ParseFromString(std::string(data), &config);
   if (!success) {
     // Failed to parse the data, fallback to the default setting.
-    if (!mozc::protobuf::TextFormat::ParseFromString(kIbusConfigTextProto,
-                                                     &config)) {
+    if (!mozc::protobuf::TextFormat::ParseFromString(
+            std::string(kIbusConfigTextProto), &config)) {
       LOG(ERROR) << "Failed to parse the default config.";
       return false;
     };

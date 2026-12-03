@@ -206,7 +206,7 @@ class ClientTest : public testing::TestWithTempUserProfile {
   }
 
   void GetGeneratedInput(commands::Input* input) {
-    input->ParseFromString(client_factory_->GetGeneratedRequest());
+    input->ParseFromString(std::string(client_factory_->GetGeneratedRequest()));
     if (input->type() != commands::Input::CREATE_SESSION) {
       ASSERT_TRUE(input->has_id());
     }

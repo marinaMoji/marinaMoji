@@ -677,7 +677,7 @@ TEST_F(TableTest, AutomaticCaseSensitiveDetection) {
   {
     Table table;
     config::Config config(config::ConfigHandler::DefaultConfig());
-    config.set_custom_roman_table(kCaseSensitiveRomanTable);
+    config.set_custom_roman_table(std::string(kCaseSensitiveRomanTable));
     EXPECT_FALSE(table.case_sensitive())
         << "case-sensitive mode should be desabled by default.";
     // Load a custom config with case-sensitive custom roman table.
@@ -694,7 +694,7 @@ TEST_F(TableTest, AutomaticCaseSensitiveDetection) {
     Table table;
     // Load a custom config with case-insensitive custom roman table.
     config::Config config(config::ConfigHandler::DefaultConfig());
-    config.set_custom_roman_table(kCaseInsensitiveRomanTable);
+    config.set_custom_roman_table(std::string(kCaseInsensitiveRomanTable));
     ASSERT_TRUE(table.InitializeWithRequestAndConfig(request, config));
 
     EXPECT_FALSE(table.case_sensitive())
@@ -1079,7 +1079,7 @@ TEST_F(TableTest, TableManager) {
     config.set_preedit_method(Config::ROMAN);
     config.set_punctuation_method(Config::TOUTEN_KUTEN);
     config.set_symbol_method(Config::CORNER_BRACKET_MIDDLE_DOT);
-    config.set_custom_roman_table(kRule);
+    config.set_custom_roman_table(std::string(kRule));
     std::shared_ptr<const Table> table =
         table_manager.GetTable(request, config);
     EXPECT_NE(table, nullptr);
@@ -1090,7 +1090,7 @@ TEST_F(TableTest, TableManager) {
     constexpr absl::string_view kRule2 =
         "a\t[A]\n"       // 2 entry rule
         "kk\t[X]\tk\n";  // 3 entry rule
-    config.set_custom_roman_table(kRule2);
+    config.set_custom_roman_table(std::string(kRule2));
     std::shared_ptr<const Table> table2 =
         table_manager.GetTable(request, config);
     EXPECT_NE(table2, nullptr);

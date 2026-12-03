@@ -83,7 +83,7 @@ class TestRendererServer : public RendererServer {
   // Not async for testing
   bool AsyncExecCommand(absl::string_view proto_message) override {
     commands::RendererCommand command;
-    command.ParseFromString(proto_message);
+    command.ParseFromString(std::string(proto_message));
     return ExecCommandInternal(command);
   }
 };

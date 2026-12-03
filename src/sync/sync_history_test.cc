@@ -31,8 +31,8 @@ CharacterFormManager* Forms() {
 Entry MakeEntry(absl::string_view key, absl::string_view value,
                 uint32_t suggestion_freq, uint32_t entry_flags) {
   Entry entry;
-  entry.set_key(key);
-  entry.set_value(value);
+  entry.set_key(std::string(key));
+  entry.set_value(std::string(value));
   entry.set_suggestion_freq(suggestion_freq);
   entry.set_entry_flags(entry_flags);
   return entry;

@@ -428,8 +428,8 @@ class UserHistoryPredictorTest : public testing::TestWithTempUserProfile {
       absl::string_view value) {
     const uint64_t fp = UserHistoryStorage::Fingerprint(key, value);
     auto e = UserHistoryPredictorTestPeer(*predictor).storage_().Insert(fp);
-    e->set_key(key);
-    e->set_value(value);
+    e->set_key(std::string(key));
+    e->set_value(std::string(value));
     e->set_removed(false);
     e->set_suggestion_freq(1);
     e->set_last_access_time(1);
@@ -580,7 +580,7 @@ class UserHistoryPredictorTest : public testing::TestWithTempUserProfile {
         key.set_key_code(codepoint);
       } else {
         key.set_key_code('?');
-        key.set_key_string(ch.utf8());
+        key.set_key_string(std::string(ch.utf8()));
       }
       composer->InsertCharacterKeyEvent(key);
     }
@@ -2973,7 +2973,7 @@ TEST_F(UserHistoryPredictorTest, ExpandedLookupRoman) {
 
   // with expanded
   for (size_t i = 0; i < std::size(kTests1); ++i) {
-    entry.set_key(kTests1[i].entry_key);
+    entry.set_key(std::string(kTests1[i].entry_key));
     EXPECT_EQ(predictor_peer.LookupEntry(convreq, "あｋ", "あ", expanded.get(),
                                          entry, nullptr, false, results),
               kTests1[i].expect_result)
@@ -2992,7 +2992,7 @@ TEST_F(UserHistoryPredictorTest, ExpandedLookupRoman) {
   };
 
   for (size_t i = 0; i < std::size(kTests2); ++i) {
-    entry.set_key(kTests2[i].entry_key);
+    entry.set_key(std::string(kTests2[i].entry_key));
     EXPECT_EQ(predictor_peer.LookupEntry(convreq, "", "", expanded.get(), entry,
                                          nullptr, false, results),
               kTests2[i].expect_result)
@@ -3027,7 +3027,7 @@ TEST_F(UserHistoryPredictorTest, ExpandedLookupKana) {
 
   // with expanded
   for (size_t i = 0; i < std::size(kTests1); ++i) {
-    entry.set_key(kTests1[i].entry_key);
+    entry.set_key(std::string(kTests1[i].entry_key));
     EXPECT_EQ(predictor_peer.LookupEntry(convreq, "あし", "あ", expanded.get(),
                                          entry, nullptr, false, results),
               kTests1[i].expect_result)
@@ -3045,7 +3045,7 @@ TEST_F(UserHistoryPredictorTest, ExpandedLookupKana) {
   };
 
   for (size_t i = 0; i < std::size(kTests2); ++i) {
-    entry.set_key(kTests2[i].entry_key);
+    entry.set_key(std::string(kTests2[i].entry_key));
     EXPECT_EQ(predictor_peer.LookupEntry(convreq, "し", "", expanded.get(),
                                          entry, nullptr, false, results),
               kTests2[i].expect_result)
@@ -3068,7 +3068,7 @@ TEST_F(UserHistoryPredictorTest, ExpandedLookupExact) {
   constexpr bool kExactMatchOnly = true;
 
   for (absl::string_view entry_key : kTestData) {
-    entry.set_key(entry_key);
+    entry.set_key(std::string(entry_key));
     for (absl::string_view query_key : kTestData) {
       const bool expecetd = absl::StartsWith(entry_key, query_key);
       EXPECT_EQ(
@@ -3080,7 +3080,7 @@ TEST_F(UserHistoryPredictorTest, ExpandedLookupExact) {
 
   // Exact match
   for (absl::string_view entry_key : kTestData) {
-    entry.set_key(entry_key);
+    entry.set_key(std::string(entry_key));
     for (absl::string_view query_key : kTestData) {
       const bool expecetd = entry_key == query_key;
       EXPECT_EQ(
@@ -5646,7 +5646,7 @@ TEST_F(UserHistoryPredictorTest, PartialRevert) {
   // Continue to type with the key and left_context.
   auto suggest_with_context = [&](absl::string_view key,
                                   absl::string_view left_context) {
-    context_.set_preceding_text(left_context);
+    context_.set_preceding_text(std::string(left_context));
     SegmentsProxy segments_proxy;
     const ConversionRequest convreq =
         SetUpInputForSuggestion(key, &composer_, &segments_proxy);

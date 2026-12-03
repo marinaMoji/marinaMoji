@@ -390,7 +390,7 @@ TEST_F(ZeroQueryDecoderTest, WeekdayZeroQuerySuggestion) {
     commands::Context context;
     Result history;
     if (tc.use_preceding_text) {
-      context.set_preceding_text(tc.input);
+      context.set_preceding_text(std::string(tc.input));
       builder.SetContext(context);
     } else {
       history = CreateHistoryResult(tc.input, tc.input);
@@ -652,7 +652,7 @@ TEST_F(ZeroQueryDecoderTest, WeekdayZeroQuerySlidingWindowAndValidation) {
     };
     for (const absl::string_view invalid_input : kInvalidInputs) {
       commands::Context context;
-      context.set_preceding_text(invalid_input);
+      context.set_preceding_text(std::string(invalid_input));
       const ConversionRequest request = ConversionRequestBuilder()
                                             .SetContext(context)
                                             .SetRequest(request_proto)

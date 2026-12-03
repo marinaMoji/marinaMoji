@@ -617,7 +617,7 @@ bool Session::SendCommand(commands::Command* command) {
       result = InsertSymbolText(command);
       break;
     default:
-      LOG(WARNING) << "Unknown command" << *command;
+      LOG(WARNING) << "Unknown command" << command->ShortDebugString();
       result = DoNothing(command);
       break;
   }
@@ -2261,7 +2261,7 @@ absl::Time Session::last_command_time() const {
 
 bool Session::InsertCharacter(commands::Command* command) {
   if (!command->input().has_key()) {
-    LOG(ERROR) << "No key event: " << command->input();
+    LOG(ERROR) << "No key event: " << command->input().ShortDebugString();
     return false;
   }
 

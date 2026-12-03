@@ -142,7 +142,7 @@ void QtServer::InitColorThemeWatcher() {
 }
 
 bool QtServer::ExecCommandInternal(const commands::RendererCommand& command) {
-  MOZC_VLOG(2) << command;
+  MOZC_VLOG(2) << command.ShortDebugString();
 
   return renderer_.ExecCommand(command);
 }

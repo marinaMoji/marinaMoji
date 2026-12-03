@@ -62,13 +62,13 @@ class DataLoaderTest : public testing::TestWithTempUserProfile {
     const std::string mock_path =
         testing::GetSourcePath({"data_manager", "testing", "mock_mozc.data"});
     mock_request_.set_file_path(mock_path);
-    mock_request_.set_magic_number(kMockMagicNumber);
+    mock_request_.set_magic_number(std::string(kMockMagicNumber));
     mock_request_.set_priority(50);
 
     const std::string oss_path =
         testing::GetSourcePath({"data_manager", "oss", "mozc.data"});
     oss_request_.set_file_path(oss_path);
-    oss_request_.set_magic_number(kOssMagicNumber);
+    oss_request_.set_magic_number(std::string(kOssMagicNumber));
     oss_request_.set_priority(50);
   }
 
@@ -82,7 +82,7 @@ class DataLoaderTest : public testing::TestWithTempUserProfile {
 
 TEST_F(DataLoaderTest, AsyncBuild) {
   request_.set_file_path(mock_data_path_);
-  request_.set_magic_number(kMockMagicNumber);
+  request_.set_magic_number(std::string(kMockMagicNumber));
 
   std::unique_ptr<const DataManager> data_manager =
       DataManager::CreateFromFile(mock_data_path_, kMockMagicNumber).value();
@@ -182,7 +182,7 @@ TEST_F(DataLoaderTest, FailureCaseDataBroken) {
   // Test the case where input file is invalid.
   request_.set_file_path(
       testing::GetSourceFileOrDie({"engine", "data_loader_test.cc"}));
-  request_.set_magic_number(kMockMagicNumber);
+  request_.set_magic_number(std::string(kMockMagicNumber));
 
   DataLoader loader;
   loader.NotifyHighPriorityDataRegisteredForTesting();
@@ -195,7 +195,7 @@ TEST_F(DataLoaderTest, FailureCaseDataBroken) {
 TEST_F(DataLoaderTest, FailureCaseFileDoesNotExist) {
   // Test the case where input file doesn't exist.
   request_.set_file_path("file_does_not_exist");
-  request_.set_magic_number(kMockMagicNumber);
+  request_.set_magic_number(std::string(kMockMagicNumber));
 
   DataLoader loader;
   loader.NotifyHighPriorityDataRegisteredForTesting();

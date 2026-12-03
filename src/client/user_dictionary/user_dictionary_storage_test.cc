@@ -225,7 +225,7 @@ TEST_F(UserDictionaryStorageTest, ExportTest) {
   dic2.set_id(id);
   dic2.set_name("test");
 
-  EXPECT_EQ(absl::StrCat(*dic), absl::StrCat(dic2));
+  EXPECT_EQ(dic->DebugString(), dic2.DebugString());
 }
 
 TEST_F(UserDictionaryStorageTest, SerializeTest) {
@@ -266,8 +266,8 @@ TEST_F(UserDictionaryStorageTest, SerializeTest) {
     UserDictionaryStorage storage2(GetUserDictionaryFile());
     EXPECT_OK(storage2.Load()) << "n = " << n;
 
-    EXPECT_EQ(absl::StrCat(storage2.GetProto()),
-              absl::StrCat(storage1.GetProto()))
+    EXPECT_EQ(storage2.GetProto().DebugString(),
+              storage1.GetProto().DebugString())
         << "n = " << n;
   }
 }

@@ -414,7 +414,7 @@ TEST_F(UserHistoryStorageTest, UserHistoryStorageContainingInvalidEntries) {
        }) {
     auto* entry = history.add_entries();
     entry->set_key("key");
-    entry->set_value(value);
+    entry->set_value(std::string(value));
   }
 
   TempFile file(testing::MakeTempFileOrDie());

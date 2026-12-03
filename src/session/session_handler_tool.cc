@@ -86,7 +86,12 @@ using ::mozc::protobuf::TextFormat;
 using ::mozc::session::SessionHandlerTool;
 
 std::string ToTextFormat(const Message& proto) {
-  return ::mozc::protobuf::Utf8Format(proto);
+  // TextFormat::Printer works with both old and new protobuf releases.
+  TextFormat::Printer printer;
+  printer.SetUseUtf8StringEscaping(true);
+  std::string output;
+  printer.PrintToString(proto, &output);
+  return output;
 }
 
 }  // namespace
@@ -261,7 +266,7 @@ void SessionHandlerTool::SetCallbackText(const absl::string_view text) {
 
 bool SessionHandlerTool::ReloadSupplementalModel(absl::string_view model_path) {
   commands::Input input;
-  input.mutable_engine_reload_request()->set_file_path(model_path);
+  input.mutable_engine_reload_request()->set_file_path(std::string(model_path));
   input.set_type(commands::Input::RELOAD_SUPPLEMENTAL_MODEL);
   commands::Output output;
   return EvalCommand(&input, &output);
@@ -438,7 +443,7 @@ bool SetOrAddFieldValueFromString(const absl::string_view name,
                                   const absl::string_view value,
                                   Message* message) {
   const FieldDescriptor* field =
-      message->GetDescriptor()->FindFieldByName(name);
+      message->GetDescriptor()->FindFieldByName(std::string(name));
   if (!field) {
     LOG(ERROR) << "Unknown field name: " << name;
     return false;
@@ -449,7 +454,7 @@ bool SetOrAddFieldValueFromString(const absl::string_view name,
     LOG(ERROR) << "String type value should be quoted: " << value;
     return false;
   }
-  return TextFormat::ParseFieldValueFromString(value, field, message);
+  return TextFormat::ParseFieldValueFromString(std::string(value), field, message);
 }
 
 bool SetOrAddFieldValueFromString(const absl::Span<const std::string> names,
@@ -484,7 +489,7 @@ bool ParseProtobufFromString(const absl::string_view text, Message* message) {
   Message* msg = message;
   for (size_t i = 0; i < names.size() - 1; ++i) {
     const FieldDescriptor* field =
-        msg->GetDescriptor()->FindFieldByName(names[i]);
+        msg->GetDescriptor()->FindFieldByName(std::string(names[i]));
     if (!field) {
       LOG(ERROR) << "Unknown field name: " << names[i];
       return false;
@@ -711,7 +716,7 @@ absl::Status SessionHandlerInterpreter::Eval(
           << "Invalid DecoderExperimentParams: " << textproto;
       request_->mutable_decoder_experiment_params()->MergeFrom(params);
       LOG(INFO) << "DecoderExperimentParams was set:\n"
-                << request_->decoder_experiment_params();
+                << request_->decoder_experiment_params().ShortDebugString();
       MOZC_ASSERT_TRUE(client_->SetRequest(*request_, last_output_.get()));
     }
   } else if (command == "SET_SELECTION_TEXT") {

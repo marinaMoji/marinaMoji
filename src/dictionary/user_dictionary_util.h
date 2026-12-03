@@ -38,6 +38,7 @@
 #include <memory>
 #include <string>
 
+#include "absl/status/status.h"
 #include "absl/strings/string_view.h"
 #include "protocol/user_dictionary_storage.pb.h"
 
