@@ -10,6 +10,14 @@ changed and, where it isn't obvious, why.
 
 ## Unreleased (2026-12-04)
 
+### Data file hardening
+
+Ported from google/mozc: bounds checks for `SerializedStringArray`, the LOUDS
+trie, bit vector arrays and the POS data (730bbb0b6, b773df90a, f115eded7,
+add20269d, 022575cac, 2a6797fe8), with the refactors they build on (83060ddfc,
+ad93aee6a, 099318442, 3cf2d3855, 1d24fbc1d). We keep the
+`SPELLING_CORRECTION` name; upstream's rename is not ported.
+
 ### Conversion
 
 Ported from google/mozc:
