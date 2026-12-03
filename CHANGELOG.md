@@ -8,6 +8,22 @@ that touch more than one file or aren't obvious from a commit subject line.
 Format: newest entry first, grouped by date. Each entry should say what
 changed and, where it isn't obvious, why.
 
+## Unreleased (2026-12-04)
+
+### Conversion
+
+Ported from google/mozc:
+
+- Bunsetsu boundary tuning (cee5de56d, d9363ae65).
+- Particle omission transition cost bonus now defaults to 1000 (ffa0d7853).
+- OSS dictionary updated to 20260816, Q3 2026 (40437a073).
+
+`evaluation.tsv` was regenerated from our own build. OK / FAILED went from
+483 / 199 before these changes to 485 / 198 after the tuning and 510 / 173
+after the dictionary. The test cases themselves also changed, so the totals are
+not strictly comparable. Among cases present both before and after, two now
+fail: いえかえる (家帰る) and あめふる (雨降る), both prediction checks.
+
 ## Unreleased (2026-12-03)
 
 ### Upstream fixes
