@@ -10,6 +10,13 @@ changed and, where it isn't obvious, why.
 
 ## Unreleased (2026-12-03)
 
+### Upstream fixes
+
+Ported from google/mozc, to stop two out-of-bounds reads:
+
+- A key event with no key code and a non-Shift modifier (abd476f3f).
+- Truncated UTF-8 in `Util::AppendUtf8Chars` and its callers (893e0c60b).
+
 ### Licensing
 
 - The marinaMoji artwork is now declared CC BY 4.0.
