@@ -22,7 +22,7 @@ filegroup(
     srcs = [
         "UNICODE_NOTICE.txt",
         "char_info.tsv",
-        # CC BY-SA 2.1 Japan (IPA); see README.md, "MJ links".
+        # CC BY-SA 4.0 (IPA data); see README.md, "MJ links".
         "char_info_mj.tsv",
     ],
 )

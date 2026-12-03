@@ -168,7 +168,7 @@ To improve KAGE drawings, rebuild `../kage/` from a GlyphWiki dump (see
 `../kage/README.kage.md`). That pipeline is separate on purpose: different
 licence, different consumers, and much larger files.
 
-## MJ links (separate file, CC BY-SA 2.1 Japan)
+## MJ links (separate file, CC BY-SA 4.0)
 
 `char_info_mj.tsv` holds variant → standard-form links from IPA's
 [MJ縮退マップ 1.2.0](https://moji.or.jp/mojikiban/map/) (SHA-256 of
@@ -176,8 +176,9 @@ licence, different consumers, and much larger files.
 `f109f64aaf357d9d44b8eff39c1c633bc7e5b3f526efc812951732f4ca92014c`) and
 [MJ文字情報一覧表 006.02](https://moji.or.jp/mojikiban/mjlist/) (`mji.00602.xlsx`
 `f79075bf006b66c5e57a6df60503c5a01679cabbcea2f124eb3758593cf6fd3f`).
-Copyright IPA, licensed CC BY-SA 2.1 Japan. The file is a derived work, so it
-**stays a separate file** under that licence and is **never merged into
+Copyright IPA, licensed CC BY-SA 2.1 Japan. The file is a derived work, which
+article 5(2) of that licence allows to be released under a newer version: it is
+under **CC BY-SA 4.0**. It **stays a separate file** under that licence and is **never merged into
 `char_info.tsv`**. Columns: `variant`, `standard`, `kind`
 (`koseki` 戸籍統一文字情報 親字・正字, `tsutatsu` 民一2842号通達別表,
 `tsuchi` 民二5202号通知別表, `jis` JIS包摂規準・UCS統合規則). 4,711 links between

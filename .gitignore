@@ -98,3 +98,8 @@ MODULE.bazel.lock
 # Editor/tool state
 .idea/
 .obsidian/
+
+# Local build output and downloaded binaries; do not commit.
+/build/
+/bazelisk.exe
+*.deb

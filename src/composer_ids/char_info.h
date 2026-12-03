@@ -61,7 +61,7 @@ class CharInfoTable {
   static void ClearDefaultForTesting();
 
   // Adds the variant -> standard links of char_info_mj.tsv (IPA MJ data, CC
-  // BY-SA 2.1 Japan): lines "variant<TAB>standard<TAB>kind", comments with #.
+  // BY-SA 4.0): lines "variant<TAB>standard<TAB>kind", comments with #.
   // They are kept apart from CharInfo::variants and are offered both ways by
   // RelatedCandidates() after the main variants. Lines that do not have two
   // characters are skipped.

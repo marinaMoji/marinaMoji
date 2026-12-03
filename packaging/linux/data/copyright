@@ -37,8 +37,7 @@ Comment:
  Character composer data: IDS (ideographic description sequence) tables
  derived from the CHISE IDS project (via github.com/cjkvi/cjkvi-ids and
  github.com/chise/ids). These files are plain data read at run time by
- mozc_tool; they are not compiled or linked into any binary, which stay
- BSD-3-Clause. See character_composer/README.md in the same directory.
+ mozc_tool; they are not compiled or linked into any binary. See character_composer/README.md in the same directory.
 
 Files: usr/lib/marinamoji/character_composer/stroke_counts.tsv
        usr/lib/marinamoji/character_composer/LICENSE.Unicode
@@ -70,7 +69,7 @@ Comment:
 
 Files: usr/lib/marinamoji/character_composer/char_info_mj.tsv
 Copyright: IPA (Information-technology Promotion Agency, Japan)
-License: CC-BY-SA-2.1-JP
+License: CC-BY-SA-4.0
 Comment:
  Variant to standard-form links from the MJ縮退マップ and MJ文字情報一覧表
  (https://moji.or.jp/mojikiban/). A derived work, so it stays a separate file
@@ -92,8 +91,24 @@ Copyright: Google LLC
 License: Apache-2.0
 Comment: Material Design icons.
 
+Files: usr/share/icons/marinamoji/mozc.*
+       usr/share/icons/marinamoji/direct.svg
+       usr/share/icons/marinamoji/hiragana.svg
+       usr/share/icons/marinamoji/alpha_*.svg
+       usr/share/icons/marinamoji/katakana_*.svg
+       usr/share/icons/hicolor/*
+       usr/share/ibus-marinamoji/product_icon.png
+       usr/share/ibus-marinamoji/logo_*.svg
+       usr/share/ibus-marinamoji/menu_*.svg
+       usr/share/ibus-marinamoji/symbols_*.svg
+       usr/share/ibus-marinamoji/toolbar_*.svg
+Copyright: 2024-2026, Marina Pandolfino and Daniel Patrick Morgan
+License: CC-BY-4.0
+Comment:
+ Original marinaMoji artwork. Logos and illustrations by the same authors that
+ are compiled into mozc_tool and mozc_renderer are under the same licence.
+
 Files: usr/lib/marinamoji/mozc_server
-       usr/lib/marinamoji/mozc_tool
        usr/lib/marinamoji/mozc_sync
        usr/lib/ibus-marinamoji/ibus-engine-marinamoji
        usr/bin/mozc_emacs_helper
@@ -118,6 +133,7 @@ Comment:
  not every license applies to every binary.
 
 Files: usr/lib/marinamoji/mozc_renderer
+       usr/lib/marinamoji/mozc_tool
 Copyright: 2000-2003, Nara Institute of Science and Technology
            Okinawa dictionary contributors
            2010-2021, Google Inc.
@@ -126,18 +142,21 @@ Copyright: 2000-2003, Nara Institute of Science and Technology
            2008-2019, Susumu Yata (darts-clone, marisa-trie)
            2011, Hiroyuki Komatsu, Shoji Ogura, Tsuyoshi Horo
            2015, THL A29 Limited, a Tencent company, and Milo Yip
+           2013-2023, Frank Denis
            1995-2022, Jean-loup Gailly and Mark Adler
            2010-2024, Carbo Kuo and OpenCC contributors
            Unicode, Inc. (CLDR emoji names and annotations)
            Japan Post Co., Ltd. (postal code data; no copyright asserted)
-           GlyphWiki contributors (KAGE stroke engine and data)
+           Kamichi Koichi and kurgm (KAGE engine)
            2024-2026, Marina Pandolfino and Daniel Patrick Morgan
-License: BSD-3-Clause and BSD-2-Clause and Apache-2.0 and MIT and Zlib and Unicode-3.0 and Japan-Post-Postal-Code-Data and IPAdic-NAIST and ICOT-Free-Software and Public-Domain and GPL-3.0-or-later
+License: BSD-3-Clause and BSD-2-Clause and Apache-2.0 and MIT and ISC and Zlib and Unicode-3.0 and Japan-Post-Postal-Code-Data and IPAdic-NAIST and ICOT-Free-Software and Public-Domain and GPL-3+
 Comment:
  Same third-party stack as the other marinaMoji binaries, plus the KAGE
- engine (GPL-3.0-or-later) used to draw GlyphWiki outlines for candidate
- rows that no installed font can display. Bundled stroke tables under
- character_composer/ remain separate run-time data (see that stanza).
+ engine (GPL-3+), which both programs link to draw characters that no
+ installed font can display. Both are therefore distributed under GPL-3+;
+ the other licences listed cover the rest of the code in them. Bundled
+ stroke tables under character_composer/ remain separate run-time data
+ (see that stanza).
  .
  Conversion data (mozc_server only): the open-source Mozc dictionary
  (IPAdic-derived vocabulary under NAIST terms, ICOT Free Software
@@ -449,14 +468,36 @@ License: GlyphWiki-Free-Data
  .
  Copyright 2009 GlyphWiki Project.
 
+License: GPL-3+
+ This program is free software; you can redistribute it and/or modify it
+ under the terms of the GNU General Public License as published by the
+ Free Software Foundation; either version 3 of the License, or (at your
+ option) any later version.
+ .
+ This program is distributed in the hope that it will be useful, but
+ WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+ Public License for more details.
+ .
+ On Debian systems the full text of the GNU General Public License
+ version 3 can be found in /usr/share/common-licenses/GPL-3.
+
+License: CC-BY-4.0
+ Creative Commons Attribution 4.0 International. You may share and adapt the
+ material for any purpose, provided you give appropriate credit, link to the
+ licence and indicate whether changes were made. The full licence text is at
+ https://creativecommons.org/licenses/by/4.0/legalcode
+
 License: CC0-1.0
  Creative Commons Zero 1.0 Universal. The person who associated this work
  with the deed has dedicated it to the public domain by waiving all rights
  to the work worldwide under copyright law, to the extent allowed by law.
  Full text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
 
-License: CC-BY-SA-2.1-JP
- Creative Commons Attribution-ShareAlike 2.1 Japan. The full licence text is
- at https://creativecommons.org/licenses/by-sa/2.1/jp/legalcode . Attribute
- IPA (Information-technology Promotion Agency, Japan); derived works must be
- distributed under the same licence.
+License: CC-BY-SA-4.0
+ Creative Commons Attribution-ShareAlike 4.0 International. The full licence
+ text is at https://creativecommons.org/licenses/by-sa/4.0/legalcode .
+ Attribute IPA (Information-technology Promotion Agency, Japan); derived works
+ must be distributed under the same licence. The source data is published under
+ CC BY-SA 2.1 Japan, whose article 5(2) permits this newer version for
+ derivative works.

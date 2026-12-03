@@ -194,12 +194,21 @@ See [src/data/dictionary_oss/README.txt](src/data/dictionary_oss/README.txt)
 Public Domain.  See the comment in
 [src/data/test/stress_test/sentences.txt](src/data/test/stress_test/sentences.txt)
 
+### Artwork
+
+The marinaMoji logos, icons and illustrations are Copyright 2024-2026 Marina
+Pandolfino and Daniel Patrick Morgan, licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Icons inherited from
+Mozc keep Mozc's licence. The file list is in
+[packaging/debian/copyright](packaging/debian/copyright).
+
 ### [src/kage/](src/kage)
 
 GPL-3.0-or-later. A C++ port of the KAGE glyph engine; the character composer
 links it to draw a structure with no Unicode character as one glyph. A program
-that links it is distributed under the GPL, which here means `mozc_tool` (and
-the standalone character composer): the input method itself does not use it.
+that links it is distributed under the GPL, which here means `mozc_tool`,
+`mozc_renderer` (the candidate window) and the standalone character composer.
+The conversion server and the IBus engine do not link it.
 See [src/kage/README.md](src/kage/README.md).
 
 ### [src/data/character_composer/](src/data/character_composer) and [src/data/kage/](src/data/kage)

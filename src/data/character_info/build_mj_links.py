@@ -4,7 +4,8 @@
 """Builds char_info_mj.tsv: variant -> standard-form links from the MJ data.
 
 The input is IPA's MJ縮退マップ (JSON) and MJ文字情報一覧表 (xlsx), both
-CC BY-SA 2.1 Japan. The output is a derived work and keeps that licence; it
+CC BY-SA 2.1 Japan. The output is a derived work, released under CC BY-SA 4.0
+as article 5(2) of the source licence permits; it
 must stay a separate file and never be merged into char_info.tsv (BSD/Unicode
 terms). See README.md.
 
@@ -110,8 +111,10 @@ def write_links(triples, chars: set[str], out: pathlib.Path) -> int:
     with out.open('w', encoding='utf-8', newline='\n') as f:
         f.write('# Variant -> standard-form links from the IPA MJ data.\n')
         f.write('# (c) IPA, Information-technology Promotion Agency, Japan.\n')
-        f.write('# Licensed CC BY-SA 2.1 Japan: '
+        f.write('# Source data: CC BY-SA 2.1 Japan: '
                 'https://creativecommons.org/licenses/by-sa/2.1/jp/\n')
+        f.write('# This derived file: CC BY-SA 4.0: '
+                'https://creativecommons.org/licenses/by-sa/4.0/\n')
         f.write('# Derived from MJ縮退マップ 1.2.0 and MJ文字情報一覧表 006.02 by '
                 'build_mj_links.py; see README.md.\n')
         f.write('#variant\tstandard\tkind\n')

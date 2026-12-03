@@ -34,6 +34,44 @@ Files: packaging/debian/*
 Copyright: 2026, Daniel Patrick Morgan
 License: BSD-3-Clause
 
+Files: src/data/images/*.svg
+       src/data/images/icon.ico
+       src/data/images/*.png
+       src/data/images/mac/*
+       src/data/images/win/candidate_window_logo_*
+       src/data/images/win/product_icon.ico
+       src/data/images/win/toolbar_icons/*
+       src/gui/base/combo_chevron.png
+       src/gui/config_dialog/*.png
+       src/gui/config_dialog/preferences_header_logo.svg
+       src/gui/setup_wizard/*.png
+       src/mac/installer/Resources/*.png
+       src/unix/ibus/toolbar_icons/*.svg
+Copyright: 2024-2026, Marina Pandolfino and Daniel Patrick Morgan
+License: CC-BY-4.0
+Comment:
+ Original marinaMoji artwork: logos, icons and illustrations.
+
+Files: src/data/images/unix/*
+Copyright: 2010-2021, Google Inc.
+License: BSD-3-Clause
+Comment: Upstream Mozc icons (the pattern above would otherwise cover them).
+
+Files: src/data/images/win/ms_*.svg
+Copyright: 2010-2021, Google Inc.
+License: BSD-3-Clause
+Comment: Upstream Mozc icons (the artwork patterns would otherwise cover them).
+
+Files: src/kage/*
+Copyright: Kamichi Koichi (original KAGE engine)
+           kurgm (kage-engine)
+           2026, marinaMoji contributors (C++ port)
+License: GPL-3+
+Comment:
+ C++ port of the KAGE glyph engine. It is linked into mozc_tool and
+ mozc_renderer, so those two binaries are distributed under GPL-3+. See
+ src/kage/README.md.
+
 Files: src/data/dictionary_oss/*
 Copyright: 2000-2003, Nara Institute of Science and Technology
            Okinawa dictionary contributors
@@ -78,8 +116,7 @@ Comment:
  Character composer data: IDS (ideographic description sequence) tables
  derived from the CHISE IDS project (via github.com/cjkvi/cjkvi-ids and
  github.com/chise/ids). These files are plain data read at run time by
- mozc_tool; they are not compiled or linked into any binary, which stay
- BSD-3-Clause. See src/data/character_composer/README.md.
+ mozc_tool; they are not compiled or linked into any binary. See src/data/character_composer/README.md.
 
 Files: src/data/character_composer/stroke_counts.tsv
        src/data/character_composer/LICENSE.Unicode
@@ -116,7 +153,7 @@ Comment:
 
 Files: src/data/character_info/char_info_mj.tsv
 Copyright: IPA (Information-technology Promotion Agency, Japan)
-License: CC-BY-SA-2.1-JP
+License: CC-BY-SA-4.0
 Comment:
  Variant to standard-form links from the MJ縮退マップ and MJ文字情報一覧表
  (https://moji.or.jp/mojikiban/), a derived work kept in its own file under the
@@ -206,6 +243,26 @@ License: BSD-3-Clause
  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+License: GPL-3+
+ This program is free software; you can redistribute it and/or modify it
+ under the terms of the GNU General Public License as published by the
+ Free Software Foundation; either version 3 of the License, or (at your
+ option) any later version.
+ .
+ This program is distributed in the hope that it will be useful, but
+ WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+ Public License for more details.
+ .
+ On Debian systems the full text of the GNU General Public License
+ version 3 can be found in /usr/share/common-licenses/GPL-3.
+
+License: CC-BY-4.0
+ Creative Commons Attribution 4.0 International. You may share and adapt the
+ material for any purpose, provided you give appropriate credit, link to the
+ licence and indicate whether changes were made. The full licence text is at
+ https://creativecommons.org/licenses/by/4.0/legalcode
 
 License: BSD-2-Clause
  Redistribution and use in source and binary forms, with or without
@@ -459,8 +516,10 @@ License: GlyphWiki-Free-Data
  .
  Copyright 2009 GlyphWiki Project.
 
-License: CC-BY-SA-2.1-JP
- Creative Commons Attribution-ShareAlike 2.1 Japan. The full licence text is
- at https://creativecommons.org/licenses/by-sa/2.1/jp/legalcode . Attribute
- IPA (Information-technology Promotion Agency, Japan); derived works must be
- distributed under the same licence.
+License: CC-BY-SA-4.0
+ Creative Commons Attribution-ShareAlike 4.0 International. The full licence
+ text is at https://creativecommons.org/licenses/by-sa/4.0/legalcode .
+ Attribute IPA (Information-technology Promotion Agency, Japan); derived works
+ must be distributed under the same licence. The source data is published under
+ CC BY-SA 2.1 Japan, whose article 5(2) permits this newer version for
+ derivative works.

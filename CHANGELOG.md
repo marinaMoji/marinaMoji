@@ -8,6 +8,17 @@ that touch more than one file or aren't obvious from a commit subject line.
 Format: newest entry first, grouped by date. Each entry should say what
 changed and, where it isn't obvious, why.
 
+## Unreleased (2026-12-03)
+
+### Licensing
+
+- The marinaMoji artwork is now declared CC BY 4.0.
+- `char_info_mj.tsv` moves from CC BY-SA 2.1 Japan to CC BY-SA 4.0, under
+  article 5(2) of the source licence, because Debian is unlikely to accept 2.1.
+- `src/kage` is now declared GPL-3+ in the copyright files and credits page,
+  and `mozc_tool` and `mozc_renderer` are listed as GPL-3+ binaries.
+- Stopped tracking `build/`, `bazelisk.exe` and a built `.deb`.
+
 ## Unreleased (2026-12-01)
 
 Character composer fixes. Written on Linux source only: not yet rebuilt,
