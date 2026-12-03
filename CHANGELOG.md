@@ -17,6 +17,11 @@ Ported from google/mozc, to stop two out-of-bounds reads:
 - A key event with no key code and a non-Shift modifier (abd476f3f).
 - Truncated UTF-8 in `Util::AppendUtf8Chars` and its callers (893e0c60b).
 
+Also ported, a conversion bug fix (9a5baf1f9): the calculator, Unicode, symbol
+and small letter rewriters no longer put a whole-sentence candidate over the
+first segment once it is fixed, or after a multi-segment conversion has been
+resized.
+
 ### Licensing
 
 - The marinaMoji artwork is now declared CC BY 4.0.
