@@ -10,6 +10,13 @@ changed and, where it isn't obvious, why.
 
 ## Unreleased (2026-12-04)
 
+### Linux: Reconversion no longer deletes the selected text
+
+On GNOME Wayland the panel menu could take focus for a moment, which cancelled
+the reconversion after the selection had already been removed. IBus now leaves
+the selection in place until you commit. On every platform, reverting a
+reconversion now puts the original text back, as Escape does.
+
 ### Windows: legacy Language Bar removed, one text renderer
 
 Ported from upstream. The extra buttons on the old floating Language Bar are
