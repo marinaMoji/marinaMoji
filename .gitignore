@@ -122,6 +122,9 @@ MODULE.bazel.lock
 /build/
 /bazelisk.exe
 *.deb
+# Crash dumps.
+/core
+core.[0-9]*
 
 # Fcitx5 Docker smoke local caches
 /packaging/linux/.fcitx5-smoke-bazel/
