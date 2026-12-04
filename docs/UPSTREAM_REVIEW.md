@@ -6,7 +6,7 @@ Upstream commits not yet in marinaMoji. Sorted from commit messages and file ove
 
 Decided 2026-12-04. Each needs the stated work first.
 
-### Windows language bar removal. We have our own toolbar. Upstream keeps the taskbar mode button; our edits to the removed legacy buttons go with them. Needs a Windows test of the mode icon, its menu and hiding it.
+### Windows language bar removal. We have our own toolbar. Upstream keeps the taskbar mode button; our edits to the removed legacy buttons go with them. Needs a Windows test of the mode icon, its menu and hiding it. Tracked in #180.
 
 - `6a4cd6294` Remove legacy LangBar support in Windows (#1599)
 - `66ebd06df` Remove legacy images used by the removed legacy LangBar.
