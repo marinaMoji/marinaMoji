@@ -1,6 +1,6 @@
 # Fcitx5 (build, install, desktop QA)
 
-**Status:** usable on a real Fcitx5 desktop. Builds and loads in Ubuntu Docker smoke; verified interactively on Debian 13 (Trixie) arm64 with KDE/X11 — conversion, number-row commands, Shift taps, Direct, Manyōshū, odoriji, and shin→kyū (OpenCC) all work. Not in the official Linux `.deb` yet (IBus remains the packaged frontend).
+**Status:** usable on a real Fcitx5 desktop. Builds and loads in Ubuntu Docker smoke; verified interactively on Debian 13 (Trixie) arm64 with KDE/X11 — conversion, number-row commands, Shift taps, Direct, Manyōshū, odoriji, and shin→kyū (OpenCC) all work. Shipped as a separate package: `//unix:fcitx5_package` → `fcitx5.zip` → `marinamoji-fcitx5` (Depends on `marinamoji` + `fcitx5`). The main `marinamoji` package is IBus-only and Suggests `marinamoji-fcitx5`.
 
 Command reference: [FCITX5_COMMANDS.md](FCITX5_COMMANDS.md).
 
@@ -108,14 +108,32 @@ Icons still use stock `fcitx_mozc*` placeholders.
 
 Sources: [`src/unix/fcitx5/`](../src/unix/fcitx5/), `@fcitx5` in [`src/MODULE.bazel`](../src/MODULE.bazel).
 
+## Package layout (`//unix:fcitx5_package` → `fcitx5.zip` → `marinamoji-fcitx5`)
+
+| In `fcitx5.zip` | After `build_deb.sh` / Arch `place_fcitx5_addon.sh` |
+|-----------------|------------------------------------------------------|
+| `usr/lib/marinamoji/fcitx5/fcitx5-marinamoji.so` | Debian: `usr/lib/<triplet>/fcitx5/…`; Arch: `usr/lib/fcitx5/…` |
+| `usr/share/fcitx5/addon/marinamoji.conf` | unchanged |
+| `usr/share/fcitx5/inputmethod/marinamoji.conf` | unchanged |
+
+OpenCC tables and `mozc_server` live in the main `marinamoji` package (`//unix:package`). `marinamoji-fcitx5` Depends on `marinamoji (= same version)` so the addon always matches the server.
+
+Build both packages:
+
+```bash
+bazelisk build //unix:package //unix:fcitx5_package --config release_build
+bash packaging/linux/build_deb.sh --zip src/bazel-bin/unix/mozc.zip \
+  --version 0.1.0 --arch amd64 --package marinamoji --output-dir dist
+bash packaging/linux/build_deb.sh --zip src/bazel-bin/unix/fcitx5.zip \
+  --version 0.1.0 --arch amd64 --package marinamoji-fcitx5 --output-dir dist
+sudo apt install ./dist/marinamoji_*.deb ./dist/marinamoji-fcitx5_*.deb
+```
+
 ## Still out of scope
 
 - Floating toolbar / Symbols Palette / Shortcuts viewer / Character Composer (IBus chrome)
-- Debian package / `//unix:package` integration (official Linux packages remain **IBus only**)
 - Fcitx4
-- CI workflow beyond Docker smoke scripts
 
 ## Suggested next step
 
-1. Fold Fcitx5 into `//unix:package` / the `.deb` (or document Bazel+install as the supported Fcitx path).
-2. Optionally design Fcitx-native chrome for toolbar/palette if keyboard + status menu are not enough.
+Optionally design Fcitx-native chrome for toolbar/palette if keyboard + status menu are not enough.

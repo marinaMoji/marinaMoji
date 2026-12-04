@@ -85,7 +85,8 @@ jobs:
       - name: Setup
         run: |
           sudo apt-get update
-          sudo apt-get install -y libibus-1.0-dev qt6-base-dev libgtk-3-dev librsvg2-dev libopencc-dev dpkg-dev unzip
+          sudo apt-get install -y libibus-1.0-dev qt6-base-dev libgtk-3-dev librsvg2-dev libopencc-dev \
+            libfcitx5core-dev libfcitx5utils-dev fcitx5-modules-dev dpkg-dev unzip
           #
           # Unset the Android NDK setting to skip the unnecessary configuration.
           echo "ANDROID_NDK_HOME=" >> $GITHUB_ENV
@@ -93,19 +94,22 @@ jobs:
       - name: bazel build
         working-directory: ./src
         run: |
-          bazelisk build package --config release_build
+          bazelisk build //unix:package //unix:fcitx5_package --config release_build
 
-      - name: Rename artifact
+      - name: Rename artifacts
         working-directory: ./src
         run: |
           cp bazel-bin/unix/mozc.zip bazel-bin/unix/marinaMoji-linux-${{ matrix.arch }}.zip
+          cp bazel-bin/unix/fcitx5.zip bazel-bin/unix/marinaMoji-fcitx5-linux-${{ matrix.arch }}.zip
 
       - name: Upload Artifacts
         if: github.event_name == 'push'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
           name: marinaMoji-linux-${{ matrix.arch }}
-          path: src/bazel-bin/unix/marinaMoji-linux-${{ matrix.arch }}.zip
+          path: |
+            src/bazel-bin/unix/marinaMoji-linux-${{ matrix.arch }}.zip
+            src/bazel-bin/unix/marinaMoji-fcitx5-linux-${{ matrix.arch }}.zip
           if-no-files-found: warn
 
       - name: Build .deb
@@ -119,6 +123,13 @@ jobs:
             --zip src/bazel-bin/unix/mozc.zip \
             --version "$VERSION" \
             --arch ${{ matrix.deb_arch }} \
+            --package marinamoji \
+            --output-dir dist
+          bash packaging/linux/build_deb.sh \
+            --zip src/bazel-bin/unix/fcitx5.zip \
+            --version "$VERSION" \
+            --arch ${{ matrix.deb_arch }} \
+            --package marinamoji-fcitx5 \
             --output-dir dist
 
       # Hard gate: fail on lintian errors and warnings. Info and pedantic
@@ -178,8 +189,11 @@ jobs:
             '${{ matrix.image }}' bash -euxo pipefail -c '
               apt-get update -qq
               # apt resolves the Depends from the distribution archive.
+              # Install both packages together so marinamoji-fcitx5 can
+              # satisfy its (= version) Depends on marinamoji.
               apt-get install -y -qq /dist/*.deb
               dpkg -s marinamoji | grep -q "^Status: install ok installed"
+              dpkg -s marinamoji-fcitx5 | grep -q "^Status: install ok installed"
               # Every shipped binary must find all its shared libraries.
               for f in /usr/lib/marinamoji/mozc_server /usr/lib/marinamoji/mozc_tool \
                        /usr/lib/marinamoji/mozc_renderer /usr/lib/marinamoji/mozc_sync \
@@ -187,8 +201,11 @@ jobs:
                        /usr/bin/mozc_emacs_helper; do
                 if ldd "$f" | grep "not found"; then echo "missing libs: $f"; exit 1; fi
               done
-              # Removal must also work.
-              apt-get purge -y -qq marinamoji
+              so="$(dpkg -L marinamoji-fcitx5 | grep "fcitx5-marinamoji\.so$" || true)"
+              test -n "$so"
+              if ldd "$so" | grep "not found"; then echo "missing libs: $so"; exit 1; fi
+              # Removal must also work (purge addon before main package).
+              apt-get purge -y -qq marinamoji-fcitx5 marinamoji
             '
 
   test:

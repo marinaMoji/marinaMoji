@@ -201,4 +201,16 @@ mozc_cc_binary(
     deps = [
         ":mozc_engine",
     ],
+    visibility = ["//unix:__pkg__"],
+)
+
+# Metadata installed next to the shared library (see unix/build_package.py).
+filegroup(
+    name = "fcitx5_data",
+    srcs = [
+        "marinamoji-addon.conf",
+        "marinamoji.conf",
+        "org.fcitx.Fcitx5.Addon.marinaMoji.metainfo.xml.in",
+    ],
+    visibility = ["//unix:__pkg__"],
 )

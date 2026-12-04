@@ -1,0 +1,36 @@
+# Maintainer: Daniel Patrick Morgan <daniel.morgan@college-de-france.fr>
+#
+# Fcitx5 frontend for marinaMoji (source build). Requires the marinamoji
+# package for mozc_server and OpenCC tables.
+
+pkgname=marinamoji-fcitx5
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Fcitx5 addon for marinaMoji'
+arch=('x86_64' 'aarch64')
+url='https://github.com/marinaMoji/marinaMoji'
+license=('BSD-3-Clause')
+depends=("marinamoji=${pkgver}" 'fcitx5')
+makedepends=('bazel' 'python' 'unzip' 'fcitx5')
+conflicts=('marinamoji-fcitx5-bin')
+source=("marinaMoji-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cd "marinaMoji-${pkgver}/src"
+  bazel build //unix:fcitx5_package --config release_build --define CHANNEL=stable
+}
+
+package() {
+  local staging="${srcdir}/install-tree"
+  mkdir -p "${staging}"
+  unzip -q "${srcdir}/marinaMoji-${pkgver}/src/bazel-bin/unix/fcitx5.zip" \
+    -d "${staging}"
+  bash "${srcdir}/marinaMoji-${pkgver}/packaging/linux/place_fcitx5_addon.sh" \
+    --root "${staging}" --style arch
+  cp -a "${staging}/usr" "${pkgdir}/usr"
+  chmod 755 "${pkgdir}/usr/lib/fcitx5/fcitx5-marinamoji.so"
+
+  install -Dm644 "${srcdir}/marinaMoji-${pkgver}/LICENSE" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

@@ -129,6 +129,23 @@ genrule(
     visibility = ["//:__pkg__"],
 )
 
+# Separate Fcitx5 frontend package (marinamoji-fcitx5 .deb). Depends at
+# runtime on the IBus/main package for mozc_server + OpenCC tables.
+genrule(
+    name = "fcitx5_package",
+    srcs = [
+        "//unix/fcitx5:fcitx5-marinamoji.so",
+        "//unix/fcitx5:fcitx5_data",
+    ],
+    outs = ["fcitx5.zip"],
+    cmd = " ".join([
+        "$(location :build_package) --inputs $(SRCS) --output $@",
+        '--mozc_dir "' + LINUX_MOZC_SERVER_DIR + '"',
+    ]),
+    tools = [":build_package"],
+    visibility = ["//:__pkg__"],
+)
+
 mozc_py_binary(
     name = "build_package",
     srcs = ["build_package.py"],

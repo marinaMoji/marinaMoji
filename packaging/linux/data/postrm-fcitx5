@@ -1,0 +1,4 @@
+#!/bin/sh
+# Fcitx5 addon remove: leave running sessions alone.
+set -e
+exit 0

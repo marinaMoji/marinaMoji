@@ -9,8 +9,9 @@ Directory for the Linux clients and packages.
 *   [ibus](ibus/): Linux client and configuration files
     for [Ibus](https://github.com/ibus/ibus) input method framework
     (official packaged frontend).
-*   [fcitx5](fcitx5/): Experimental [Fcitx5](https://fcitx-im.org/) addon
-    (`fcitx5-marinamoji.so`). Build/install notes:
+*   [fcitx5](fcitx5/): [Fcitx5](https://fcitx-im.org/) addon
+    (`fcitx5-marinamoji.so`), shipped as a separate package via
+    `//unix:fcitx5_package` → `marinamoji-fcitx5` (Depends on `marinamoji`
+    + `fcitx5`). Notes:
     [docs/FCITX5_SPIKE.md](../../docs/FCITX5_SPIKE.md),
     [docs/FCITX5_COMMANDS.md](../../docs/FCITX5_COMMANDS.md).
-    Not in the release `.deb` yet.

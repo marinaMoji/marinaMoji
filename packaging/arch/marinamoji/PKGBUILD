@@ -6,17 +6,21 @@
 # network during build(), like other Bazel-based AUR packages.
 #
 # For a prebuilt alternative, see ../marinamoji-bin.
+# For the Fcitx5 frontend, see ../marinamoji-fcitx5.
 
 pkgname=marinamoji
 pkgver=0.1.0
 pkgrel=1
-pkgdesc='Japanese input method for classical and literary Japanese (Mozc fork)'
+pkgdesc='Japanese input method for classical and literary Japanese (IBus)'
 arch=('x86_64' 'aarch64')
 url='https://github.com/marinaMoji/marinaMoji'
 license=('BSD-3-Clause')
 depends=('ibus' 'qt6-base' 'opencc' 'hicolor-icon-theme' 'wl-clipboard')
 makedepends=('bazel' 'python' 'unzip' 'librsvg' 'gtk3')
-optdepends=('ttf-jigmo: draws rare ideographs (CJK Extensions B-J) instead of falling back to GlyphWiki drawings')
+optdepends=(
+  'ttf-jigmo: draws rare ideographs (CJK Extensions B-J) instead of falling back to GlyphWiki drawings'
+  'marinamoji-fcitx5: Fcitx5 frontend'
+)
 provides=('marinamoji')
 conflicts=('marinamoji-bin')
 source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")
@@ -24,7 +28,7 @@ sha256sums=('SKIP')
 
 build() {
   cd "marinaMoji-${pkgver}/src"
-  bazel build package --config release_build --define CHANNEL=stable
+  bazel build //unix:package --config release_build --define CHANNEL=stable
 }
 
 package() {
@@ -49,9 +53,6 @@ package() {
     chmod 755 "${pkgdir}/${bin}"
   done
 
-  # .desktop entries, AppStream metainfo and hicolor icons, so the package is
-  # presentable in GNOME Software / KDE Discover and the GUI tools have menu
-  # entries. Shared with the .deb build.
   bash "${srcdir}/marinaMoji-${pkgver}/packaging/linux/install_desktop_metadata.sh" \
     --root "${pkgdir}" --version "${pkgver}"
 

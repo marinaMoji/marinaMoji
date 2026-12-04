@@ -2,10 +2,15 @@
 
 ## `.deb` packages
 
-`build_deb.sh` turns the `mozc.zip` install tree from
-`bazelisk build package` into `marinamoji_<version>_<arch>.deb`. The release
-workflow runs it for amd64 and arm64.
+Two packages ship from separate Bazel zips:
 
+| Package | Bazel target | Zip | Contents |
+| --- | --- | --- | --- |
+| `marinamoji` | `//unix:package` | `mozc.zip` | IBus engine, server, tools, OpenCC tables, Emacs helper |
+| `marinamoji-fcitx5` | `//unix:fcitx5_package` | `fcitx5.zip` | Fcitx5 addon (Depends on `marinamoji` + `fcitx5`) |
+
+`build_deb.sh --package marinamoji|marinamoji-fcitx5` wraps each zip. The
+release workflow builds both for amd64 and arm64.
 GitHub tags and the About dialog keep SemVer prereleases (`0.0.19-rc3`). The
 `.deb` **Version** uses Debian’s tilde form (`0.0.19~rc3`) via
 `debian_version.sh`, so apt treats the final `0.0.19` as newer than its
@@ -19,6 +24,8 @@ configuration if something is missing. Use apt, which resolves them:
 
 ```bash
 sudo apt install ./marinamoji_*.deb
+# Optional Fcitx5 frontend (same version as marinamoji):
+sudo apt install ./marinamoji-fcitx5_*.deb
 ```
 
 (If `dpkg -i` was already run and left the package unconfigured,
@@ -30,9 +37,9 @@ below resolves dependencies the same way.
 `data/` holds the files that make the package presentable to GNOME Software /
 Ubuntu App Center / KDE Discover and to application menus.
 `install_desktop_metadata.sh --root <tree> --version <v>` stages them into an
-install tree; `build_deb.sh` and both Arch PKGBUILDs
-(`packaging/arch/marinamoji{,-bin}`) call it, so every Linux package presents
-itself identically:
+install tree; `build_deb.sh` (for `marinamoji`) and the Arch PKGBUILDs
+(`packaging/arch/marinamoji{,-bin}`) call it, so every IBus Linux package
+presents itself identically. The Fcitx5 packages do not ship desktop entries.
 
 | Source | Installed as |
 | --- | --- |
@@ -70,6 +77,9 @@ and never fail the package if IBus is missing or the cache refresh fails.
 Users may still need `ibus restart` or a re-login before the engine appears
 in the input-source list.
 
+`data/postinst-fcitx5` / `postrm-fcitx5` only print a reminder to restart
+Fcitx5; they never restart it from the maintainer scripts.
+
 ## Install smoke checklist (packaging)
 
 Packaging-only checks after building or downloading a `.deb`. For IME
@@ -81,11 +91,13 @@ behaviour, use the project’s WP7 testing checklist.
 3. If marinaMoji is missing from input sources, run `ibus write-cache` and
    `ibus restart` (or re-login), then add **marinaMoji** in Settings.
 4. Type in a text field and confirm conversion works.
-5. Install a newer `.deb` over the old one (upgrade path).
-6. `sudo apt remove marinamoji` — engine gone after cache refresh; user
-   config under `~/.config/marinamoji/` should remain.
-7. Reinstall, then `sudo apt purge marinamoji` — same as remove for this
-   package (no purge-specific config deletion).
+5. (Optional) `sudo apt install ./marinamoji-fcitx5_*.deb`, restart Fcitx5,
+   enable marinaMoji in `fcitx5-configtool`.
+6. Install a newer `.deb` over the old one (upgrade path).
+7. `sudo apt remove marinamoji-fcitx5 marinamoji` — engines gone after cache
+   refresh; user config under `~/.config/marinamoji/` should remain.
+8. Reinstall, then `sudo apt purge …` — same as remove for these packages
+   (no purge-specific config deletion).
 
 ## Known gaps
 
@@ -94,13 +106,17 @@ signed third-party apt repo on GitHub Pages. It is **not** an official
 Debian/Ubuntu archive source package.
 
 - Build uses Bazel and needs network access for modules and some archives.
-- Linux **packages** are **IBus only** (no Fcitx/Fcitx5 in the `.deb` yet).
-- Experimental Fcitx5 addon: build/install via Bazel — see [`docs/FCITX5_SPIKE.md`](../../docs/FCITX5_SPIKE.md).
-- Maintainer scripts refresh the IBus component cache only.
+- **IBus** is the main package (`marinamoji`); **Fcitx5** is a separate
+  package (`marinamoji-fcitx5`, Suggests from `marinamoji`). The `.so` is
+  relocated to the multiarch Fcitx dir by
+  [`place_fcitx5_addon.sh`](place_fcitx5_addon.sh). Dev notes:
+  [`docs/FCITX5_SPIKE.md`](../../docs/FCITX5_SPIKE.md).
+- Maintainer scripts refresh the IBus component cache only (Fcitx5 scripts
+  only remind the user to restart).
 - Archive readiness lives in [`../debian/`](../debian/) (source package,
   offline vendor mode, QA smoke, `+ds1` / `orig-vendor` layout — see
   [`../debian/DFSG.md`](../debian/DFSG.md)). Optional follow-ups:
-  package split (#59), AppStream screenshots (#58), sponsorship (#61).
+  AppStream screenshots (#58), sponsorship (#61).
   Parent: [#161](https://github.com/marinaMoji/marinaMoji/issues/161).
 
 ## Product version (About / update checks)

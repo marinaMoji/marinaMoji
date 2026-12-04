@@ -90,6 +90,15 @@ class Packager:
         'mozc_emacs_helper': os.path.join(args.emacs_helper_dir,
                                           'mozc_emacs_helper'),
         'mozc.el': os.path.join(args.emacs_client_dir, 'mozc.el'),
+        # Fcitx5: .so stages under marinamoji/; build_deb.sh / Arch PKGBUILDs
+        # move it to the distro addon dir (Debian multiarch or /usr/lib/fcitx5).
+        'fcitx5-marinamoji.so': os.path.join(
+            args.mozc_dir, 'fcitx5', 'fcitx5-marinamoji.so'),
+        'marinamoji-addon.conf': '/usr/share/fcitx5/addon/marinamoji.conf',
+        'marinamoji.conf': '/usr/share/fcitx5/inputmethod/marinamoji.conf',
+        'org.fcitx.Fcitx5.Addon.marinaMoji.metainfo.xml.in': (
+            '/usr/share/metainfo/'
+            'org.fcitx.Fcitx5.Addon.marinaMoji.metainfo.xml'),
     }
     # Preferences > About links to this file (SystemUtil::GetDocumentDirectory).
     self.location_rules['credits_en.html'] = os.path.join(

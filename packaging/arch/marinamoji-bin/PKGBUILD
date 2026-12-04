@@ -7,12 +7,15 @@
 pkgname=marinamoji-bin
 pkgver=0.1.0
 pkgrel=1
-pkgdesc='Japanese input method for classical and literary Japanese (Mozc fork)'
+pkgdesc='Japanese input method for classical and literary Japanese (IBus)'
 arch=('x86_64' 'aarch64')
 url='https://github.com/marinaMoji/marinaMoji'
 license=('BSD-3-Clause')
 depends=('ibus' 'qt6-base' 'opencc' 'hicolor-icon-theme' 'wl-clipboard')
-optdepends=('ttf-jigmo: draws rare ideographs (CJK Extensions B-J) instead of falling back to GlyphWiki drawings')
+optdepends=(
+  'ttf-jigmo: draws rare ideographs (CJK Extensions B-J) instead of falling back to GlyphWiki drawings'
+  'marinamoji-fcitx5: Fcitx5 frontend'
+)
 provides=('marinamoji')
 conflicts=('marinamoji')
 
@@ -37,8 +40,6 @@ sha256sums_x86_64=('SKIP')
 sha256sums_aarch64=('SKIP')
 
 package() {
-  # The release zip mirrors the install tree (usr/...); tmp/ is a leftover
-  # staging artifact of the upstream packaging script.
   cp -a "${srcdir}/usr" "${pkgdir}/usr"
 
   local binaries=(
@@ -54,8 +55,6 @@ package() {
     chmod 755 "${pkgdir}/${bin}"
   done
 
-  # install_desktop_metadata.sh expects the data files in one directory named
-  # as in the repository; makepkg drops the downloads flat into ${srcdir}.
   local data_dir="${srcdir}/desktop-data"
   install -d "${data_dir}"
   install -m 644 "${srcdir}/${_appid}.desktop" \
