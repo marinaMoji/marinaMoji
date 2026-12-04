@@ -38,7 +38,7 @@ Decided 2026-12-04. Each needs the stated work first.
 
 - `0136c3578` Update the version: 3.34.6345 → 3.35.6354
 
-## Done (45)
+## Done (51)
 
 Applied and pushed 2026-12-04. Tested locally on macOS; CI passed afterwards.
 
@@ -105,19 +105,11 @@ Applied and pushed 2026-12-04. Tested locally on macOS; CI passed afterwards.
 - `80c3d406d` Modernize callables, stringification, and string helpers.
 - `c4dc76778` Migrate UTF-8 iteration to Utf8AsChars32 and Utf8AsUnicodeChar.
 
-## Take later, as one cleanup batch (7)
-
-No intended behaviour change. Many files overlap with ours, so conflicts are likely.
-
-### #ifdef to if constexpr and port predicates.
+### Cleanup stage 3. 250 tests pass on macOS (10 skipped). Linux and Windows not built before pushing; settings and dictionary windows not hand-tested.
 
 - `b62cc45c4` Replace Qt #ifdef with if constexpr in GUI components
 - `1d46afa24` Replace Qt #ifdef with if constexpr in GUI dialogs and widgets.
-- `29072a93e` Replace CHANNEL_DEV preprocessor macros with port predicates in gui.
 - `b3cd3edd0` Replace CHANNEL_DEV preprocessor macros with port predicates in engine.
-
-### C++20 modernisation and renames. Check against Debian tools.
-
 - `64c4cb9de` Rename the internal SPELLING_CORRECTION attributes to READING_CORRECTION.
 - `0ee75dd8f` Select platform IPC backends via mozc_select in ipc/BUILD.
 - `e8463bd27` Remove unused C++ header codegen modes from data generators
@@ -148,9 +140,13 @@ Build tooling; only CI or a package build can verify it.
 
 - `85866c039` Serialize local execution and raise timeout for macOS Objective-C tests.
 
-## Skip (10)
+## Skip (11)
 
 Little value for marinaMoji as far as I can tell.
+
+### Dev-channel checks in the GUI. Conflicts with our settings and statistics code; only affects dev-channel builds.
+
+- `29072a93e` Replace CHANNEL_DEV preprocessor macros with port predicates in gui.
 
 ### Flags for Google experiments (defaults unchanged).
 

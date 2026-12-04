@@ -10,6 +10,14 @@ changed and, where it isn't obvious, why.
 
 ## Unreleased (2026-12-04)
 
+### Upstream cleanup, stage 3
+
+No intended behaviour change. More platform and channel checks are `if
+constexpr` in the GUI and engine, the internal `SPELLING_CORRECTION`
+attributes are now `READING_CORRECTION`, IPC backends are selected in the
+build file, and unused C++ header code generators are gone. Where our GUI code
+differs from upstream, ours was kept. The dev-channel GUI commit was skipped.
+
 ### Windows: Reconversion (再変換) in the input method menus
 
 Reconverts the selected text, like the Reconvert key binding, matching the
