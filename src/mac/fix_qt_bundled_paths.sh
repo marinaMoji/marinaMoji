@@ -26,7 +26,7 @@ if [[ "${SIGN_IDENTITY}" == "-" ]]; then
   fi
 fi
 
-QT_FRAMEWORKS=(QtCore QtGui QtPrintSupport QtWidgets)
+QT_FRAMEWORKS=(QtCore QtGui QtWidgets)
 
 discover_qt_frameworks() {
   local fw_dir="$1"
