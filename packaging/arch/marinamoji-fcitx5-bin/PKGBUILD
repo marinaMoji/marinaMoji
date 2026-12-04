@@ -9,7 +9,7 @@ pkgdesc='Fcitx5 addon for marinaMoji'
 arch=('x86_64' 'aarch64')
 url='https://github.com/marinaMoji/marinaMoji'
 license=('BSD-3-Clause')
-depends=("marinamoji=${pkgver}" 'fcitx5')
+depends=("marinamoji=${pkgver}" 'fcitx5' 'hicolor-icon-theme')
 provides=('marinamoji-fcitx5')
 conflicts=('marinamoji-fcitx5')
 

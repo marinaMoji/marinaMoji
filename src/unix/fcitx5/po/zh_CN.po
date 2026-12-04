@@ -1,13 +1,13 @@
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the fcitx5-mozc package.
+# This file is distributed under the same license as the fcitx5-marinamoji package.
 #
 # Translators:
 # csslayer <wengxt@gmail.com>, 2023
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: fcitx5-mozc\n"
+"Project-Id-Version: fcitx5-marinamoji\n"
 "Report-Msgid-Bugs-To: fcitx-dev@googlegroups.com\n"
 "POT-Creation-Date: 2023-09-23 20:24+0000\n"
 "PO-Revision-Date: 2017-11-23 05:28+0000\n"
@@ -21,8 +21,8 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: mozc_engine.h:94 mozc_engine.cc:198
-msgid "About Mozc"
-msgstr "关于 Mozc"
+msgid "About marinaMoji"
+msgstr "关于 marinaMoji"
 
 #: mozc_engine.h:92 mozc_engine.cc:191
 msgid "Add Word"
@@ -97,16 +97,16 @@ msgid "Initial Mode"
 msgstr "初始模式"
 
 #: org.fcitx.Fcitx5.Addon.Mozc.metainfo.xml.in:8
-msgid "Japanese input method based on Mozc"
-msgstr "基于 Mozc 的日语输入法"
+msgid "Japanese input method based on marinaMoji"
+msgstr "基于 marinaMoji 的日语输入法"
 
 #: mozc_engine.cc:147 mozc_engine.cc:148
-msgid "Mozc Settings"
-msgstr "Mozc 设置"
+msgid "marinaMoji Settings"
+msgstr "marinaMoji 设置"
 
 #: org.fcitx.Fcitx5.Addon.Mozc.metainfo.xml.in:7
-msgid "Mozc for Fcitx 5"
-msgstr "Fcitx 5 的 Mozc 支持"
+msgid "marinaMoji for Fcitx 5"
+msgstr "Fcitx 5 的 marinaMoji 支持"
 
 #: mozc_engine.h:53
 msgid "No"

@@ -25,4 +25,22 @@ if command -v msgfmt >/dev/null 2>&1 && [[ -f "$META_IN" ]]; then
   fi
 fi
 
+# Translations, if gettext is present.
+if command -v msgfmt >/dev/null 2>&1; then
+  while read -r lang; do
+    [[ -n "$lang" ]] || continue
+    mo="${PREFIX}/share/locale/${lang}/LC_MESSAGES/fcitx5-marinamoji.mo"
+    install -d "$(dirname "$mo")"
+    msgfmt -o "$mo" "unix/fcitx5/po/${lang}.po"
+  done < unix/fcitx5/po/LINGUAS
+fi
+
+# Icons come from the packaging zip: bazelisk build //unix:fcitx5_package
+if [[ -f bazel-bin/unix/fcitx5.zip ]]; then
+  unzip -qoj bazel-bin/unix/fcitx5.zip 'usr/share/icons/*' \
+    -d "${PREFIX}/share/icons/hicolor/scalable/apps"
+else
+  echo "install_fcitx5_data.sh: no bazel-bin/unix/fcitx5.zip — icons not installed" >&2
+fi
+
 echo "install_fcitx5_data.sh: installed addon + IM conf under ${PREFIX}"

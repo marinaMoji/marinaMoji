@@ -40,6 +40,8 @@ sha256sums_x86_64=('SKIP')
 sha256sums_aarch64=('SKIP')
 
 package() {
+  # The release zip mirrors the install tree (usr/...); tmp/ is a leftover
+  # staging artifact of the upstream packaging script.
   cp -a "${srcdir}/usr" "${pkgdir}/usr"
 
   local binaries=(
@@ -55,6 +57,8 @@ package() {
     chmod 755 "${pkgdir}/${bin}"
   done
 
+  # install_desktop_metadata.sh expects the data files in one directory named
+  # as in the repository; makepkg drops the downloads flat into ${srcdir}.
   local data_dir="${srcdir}/desktop-data"
   install -d "${data_dir}"
   install -m 644 "${srcdir}/${_appid}.desktop" \

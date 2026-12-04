@@ -41,6 +41,7 @@
 
 #include "protocol/commands.pb.h"
 #include "protocol/config.pb.h"
+#include "unix/fcitx5/marina_number_row_dispatcher.h"
 #include "unix/fcitx5/mozc_client_interface.h"
 
 namespace fcitx {
@@ -160,9 +161,8 @@ class MozcState : public InputContextProperty {
   std::string url_;  // URL to be opened by a browser.
   std::string description_;
   std::string title_;
-  // marinaMoji: debounce same-key Ctrl(+Shift)+number-row (no isRepeat API).
-  int64_t last_marina_nr_ms_ = 0;
-  uint32_t last_marina_nr_keycode_ = 0;
+  // marinaMoji: suppresses a held Ctrl(+Shift)+number-row shortcut.
+  MarinaShortcutRepeatGuard marina_repeat_guard_;
 };
 
 }  // namespace fcitx

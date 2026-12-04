@@ -276,29 +276,22 @@ bool MozcState::ProcessKeyEvent(KeySym sym, uint32_t keycode, KeyStates state,
       mozc::config::Config config;
       if (GetClient()->GetConfig(&config)) {
         const int64_t now_ms = absl::ToUnixMillis(absl::Now());
-        constexpr int64_t kDebounceMs = 300;
-        const bool is_autorepeat =
-            state.test(KeyState::Repeat) ||
-            (keycode == last_marina_nr_keycode_ &&
-             (now_ms - last_marina_nr_ms_) < kDebounceMs);
+        const bool is_autorepeat = marina_repeat_guard_.IsRepeat(
+            keycode, state.test(KeyState::Repeat), now_ms);
         const bool is_open = composition_mode_ != mozc::commands::DIRECT;
         mozc::commands::Output raw_response;
-        if (DispatchMarinaNumberRowShortcut(
-                keycode, ctrl, alt, shift, is_autorepeat, is_open,
-                composition_mode_, config, GetClient(), &raw_response)) {
-          last_marina_nr_ms_ = now_ms;
-          last_marina_nr_keycode_ = keycode;
+        const MarinaShortcutResult result = DispatchMarinaNumberRowShortcut(
+            keycode, ctrl, alt, shift, is_autorepeat, is_open,
+            composition_mode_, config, GetClient(), &raw_response);
+        if (result != MarinaShortcutResult::kNotShortcut) {
+          marina_repeat_guard_.Record(keycode, now_ms);
           // IBus runs GetKeyEvent *before* the dispatcher, so the digit clears
           // pending modifier-only state. We dispatch first; without Clear(),
           // the later Shift/Ctrl key-up is treated as a Left-Shift tap and
           // immediately undoes TURN_OFF_IME (Ctrl+Shift+5 looks like a no-op).
           handler_->Clear();
-          if (is_autorepeat) {
-            // No command was sent, so there is no response to parse. Parsing
-            // the empty one would clear the preedit and pass the key on.
-            return true;
-          }
-          return ParseResponse(raw_response);
+          return result == MarinaShortcutResult::kRepeat ||
+                 ParseResponse(raw_response);
         }
       }
     }

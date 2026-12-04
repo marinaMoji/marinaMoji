@@ -127,6 +127,18 @@ mozc_cc_library(
     ],
 )
 
+mozc_cc_test(
+    name = "marina_number_row_dispatcher_test",
+    srcs = ["marina_number_row_dispatcher_test.cc"],
+    deps = [
+        ":marina_number_row_dispatcher",
+        ":mozc_client_interface",
+        "//protocol:commands_cc_proto",
+        "//protocol:config_cc_proto",
+        "//testing:gunit_main",
+    ],
+)
+
 mozc_cc_library(
     name = "mozc_engine",
     srcs = [
@@ -222,6 +234,54 @@ filegroup(
         "marinamoji.conf",
         "marinamoji-addon.conf",
         "org.fcitx.Fcitx5.Addon.marinaMoji.metainfo.xml.in",
+    ],
+    visibility = ["//unix:__pkg__"],
+)
+
+# Compiled translations, installed by unix/build_package.py. Needs gettext.
+# Keep in step with po/LINGUAS.
+[
+    genrule(
+        name = "mo_" + lang,
+        srcs = ["po/%s.po" % lang],
+        outs = ["fcitx5-marinamoji-%s.mo" % lang],
+        cmd = "msgfmt -o $@ $<",
+    )
+    for lang in [
+        "ca",
+        "da",
+        "de",
+        "fr",
+        "he",
+        "ja",
+        "ka",
+        "ko",
+        "ru",
+        "sv",
+        "tr",
+        "vi",
+        "zh_CN",
+        "zh_TW",
+    ]
+]
+
+filegroup(
+    name = "fcitx5_translations",
+    srcs = [
+        ":mo_ca",
+        ":mo_da",
+        ":mo_de",
+        ":mo_fr",
+        ":mo_he",
+        ":mo_ja",
+        ":mo_ka",
+        ":mo_ko",
+        ":mo_ru",
+        ":mo_sv",
+        ":mo_tr",
+        ":mo_vi",
+        ":mo_zh_CN",
+        ":mo_zh_TW",
     ],
     visibility = ["//unix:__pkg__"],
 )

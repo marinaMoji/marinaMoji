@@ -69,10 +69,33 @@ CHARACTER_COMPOSER_FILES = (
 )
 
 
+# Fcitx5 looks icons up by name in the icon theme. Maps members of icons.zip to
+# the names unix/fcitx5 asks for.
+FCITX5_ICONS = {
+    'mozc.svg': 'fcitx_marinamoji.svg',
+    **{
+        f'{name}.svg': f'fcitx_marinamoji_{name}.svg'
+        for name in (
+            'alpha_full',
+            'alpha_half',
+            'dictionary',
+            'direct',
+            'hiragana',
+            'katakana_full',
+            'katakana_half',
+            'properties',
+            'tool',
+        )
+    },
+}
+FCITX5_ICON_DIR = '/usr/share/icons/hicolor/scalable/apps'
+
+
 class Packager:
   """Packager to locate the build targets to the install paths."""
 
   def __init__(self, args):
+    self.fcitx5 = args.fcitx5
     self.mozc_icons_dir = args.mozc_icons_dir
     self.ibus_icons_dir = args.ibus_mozc_install_dir
     self.location_rules = {
@@ -131,6 +154,13 @@ class Packager:
   def LocateFiles(self, top_dir: str, files: List[str]) -> None:
     """Locate files to install directories."""
     for src in files:
+      if self.fcitx5 and src.endswith('icons.zip'):
+        self.LocateFcitx5Icons(top_dir, src)
+        continue
+      if src.endswith('.mo'):
+        self.LocateTranslation(top_dir, src)
+        continue
+
       dest_name = self.GetDestName(src)
       dest_path = self.JoinTopDir(top_dir, dest_name)
       os.makedirs(os.path.dirname(dest_path), exist_ok=True)
@@ -138,6 +168,23 @@ class Packager:
 
       if src.endswith('icons.zip'):
         self.LocateIconFiles(top_dir, src)
+
+  def LocateFcitx5Icons(self, top_dir: str, icons_zip: str) -> None:
+    """Installs the Fcitx5 icons into the hicolor theme."""
+    icon_dir = self.JoinTopDir(top_dir, FCITX5_ICON_DIR)
+    os.makedirs(icon_dir, exist_ok=True)
+    with zipfile.ZipFile(icons_zip) as icons:
+      for member, name in FCITX5_ICONS.items():
+        with open(os.path.join(icon_dir, name), 'wb') as f:
+          f.write(icons.read(member))
+
+  def LocateTranslation(self, top_dir: str, src: str) -> None:
+    """Installs fcitx5-marinamoji-<lang>.mo into the locale directory."""
+    lang = os.path.basename(src)[len('fcitx5-marinamoji-') : -len('.mo')]
+    dest = self.JoinTopDir(
+        top_dir, f'/usr/share/locale/{lang}/LC_MESSAGES/fcitx5-marinamoji.mo')
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    shutil.copy(src, dest)
 
   def LocateIconFiles(self, top_dir: str, icons_zip: str) -> None:
     """Locate icon files archived in icons.zip."""
@@ -161,6 +208,8 @@ def ParseArguments() -> argparse.Namespace:
   """Parse command line options."""
   parser = argparse.ArgumentParser()
   parser.add_argument('--inputs', nargs='+')
+  # Lay out the marinamoji-fcitx5 package instead of the main one.
+  parser.add_argument('--fcitx5', action='store_true')
   # For mozc_server, mozc_tool, mozc_renderer
   parser.add_argument('--mozc_dir', default='/usr/lib/marinamoji')
   # For icons

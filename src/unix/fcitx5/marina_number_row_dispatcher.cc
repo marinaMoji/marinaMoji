@@ -64,22 +64,29 @@ bool EnsureImeOn(bool is_open, CompositionMode original_composition_mode,
   return SendSessionCommand(client, on_command, output);
 }
 
+MarinaShortcutResult Send(MozcClientInterface* client,
+                          const SessionCommand& command, Output* output) {
+  return SendSessionCommand(client, command, output)
+             ? MarinaShortcutResult::kSent
+             : MarinaShortcutResult::kNotShortcut;
+}
+
 }  // namespace
 
-bool DispatchMarinaNumberRowShortcut(
+MarinaShortcutResult DispatchMarinaNumberRowShortcut(
     uint32_t keycode, bool ctrl, bool alt, bool shift, bool is_autorepeat,
     bool is_open, CompositionMode original_composition_mode,
     const mozc::config::Config& config, MozcClientInterface* client,
     Output* output) {
   // Ctrl+Alt (AltGr on many layouts) is not a marina binding.
   if (!ctrl || alt) {
-    return false;
+    return MarinaShortcutResult::kNotShortcut;
   }
 
   const std::optional<MarinaPhysicalSlot> slot =
       FcitxKeycodeToPhysicalSlot(keycode);
   if (!slot.has_value()) {
-    return false;
+    return MarinaShortcutResult::kNotShortcut;
   }
 
   const MarinaShortcutModifier modifier =
@@ -88,13 +95,13 @@ bool DispatchMarinaNumberRowShortcut(
   const std::optional<MarinaNumberRowAction> action =
       mozc::session::FindMarinaActionForPhysicalSlot(config, modifier, *slot);
   if (!action.has_value()) {
-    return false;
+    return MarinaShortcutResult::kNotShortcut;
   }
 
   // Claim the chord either way so a held key does not type the digit; do not
   // fire SessionCommands on OS key-repeat (same policy as Windows TIP).
   if (is_autorepeat) {
-    return true;
+    return MarinaShortcutResult::kRepeat;
   }
 
   SessionCommand command;
@@ -103,14 +110,14 @@ bool DispatchMarinaNumberRowShortcut(
       if (!is_open) {
         command.set_type(SessionCommand::TURN_ON_IME);
         command.set_composition_mode(CompositionMode::HIRAGANA);
-        return SendSessionCommand(client, command, output);
+        return Send(client, command, output);
       }
       command.set_type(SessionCommand::TURN_OFF_IME);
-      return SendSessionCommand(client, command, output);
+      return Send(client, command, output);
 
     case MarinaNumberRowAction::MARINA_NR_MANYOSHU_HIRAGANA:
       if (!EnsureImeOn(is_open, original_composition_mode, client, output)) {
-        return false;
+        return MarinaShortcutResult::kNotShortcut;
       }
       command.set_type(SessionCommand::SWITCH_COMPOSITION_MODE);
       if (original_composition_mode == CompositionMode::MANYOSHU) {
@@ -118,44 +125,44 @@ bool DispatchMarinaNumberRowShortcut(
       } else {
         command.set_composition_mode(CompositionMode::MANYOSHU);
       }
-      return SendSessionCommand(client, command, output);
+      return Send(client, command, output);
 
     case MarinaNumberRowAction::MARINA_NR_ODORIJI_DEFAULT:
       if (!EnsureImeOn(is_open, original_composition_mode, client, output)) {
-        return false;
+        return MarinaShortcutResult::kNotShortcut;
       }
       command.set_type(SessionCommand::INSERT_ODORIJI_DEFAULT);
-      return SendSessionCommand(client, command, output);
+      return Send(client, command, output);
 
     case MarinaNumberRowAction::MARINA_NR_ODORIJI_PALETTE:
       if (!EnsureImeOn(is_open, original_composition_mode, client, output)) {
-        return false;
+        return MarinaShortcutResult::kNotShortcut;
       }
       command.set_type(SessionCommand::SHOW_ODORIJI_PALETTE);
-      return SendSessionCommand(client, command, output);
+      return Send(client, command, output);
 
     case MarinaNumberRowAction::MARINA_NR_TRADITIONAL_KANJI:
       command.set_type(SessionCommand::TOGGLE_TRADITIONAL_KANJI);
-      return SendSessionCommand(client, command, output);
+      return Send(client, command, output);
 
     case MarinaNumberRowAction::MARINA_NR_LIVE_CONVERSION:
       command.set_type(SessionCommand::TOGGLE_LIVE_CONVERSION);
-      return SendSessionCommand(client, command, output);
+      return Send(client, command, output);
 
     case MarinaNumberRowAction::MARINA_NR_RELATED_CHARACTERS:
       command.set_type(SessionCommand::REQUEST_CONVERT_RELATED);
-      return SendSessionCommand(client, command, output);
+      return Send(client, command, output);
 
     case MarinaNumberRowAction::MARINA_NR_COMPONENT_SEARCH:
       command.set_type(SessionCommand::REQUEST_CONVERT_COMPONENTS);
-      return SendSessionCommand(client, command, output);
+      return Send(client, command, output);
 
     case MarinaNumberRowAction::MARINA_NR_WORD_REGISTER:
       command.set_type(SessionCommand::LAUNCH_WORD_REGISTER_DIALOG);
-      return SendSessionCommand(client, command, output);
+      return Send(client, command, output);
 
     default:
-      return false;
+      return MarinaShortcutResult::kNotShortcut;
   }
 }
 

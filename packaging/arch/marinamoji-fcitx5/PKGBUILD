@@ -10,8 +10,8 @@ pkgdesc='Fcitx5 addon for marinaMoji'
 arch=('x86_64' 'aarch64')
 url='https://github.com/marinaMoji/marinaMoji'
 license=('BSD-3-Clause')
-depends=("marinamoji=${pkgver}" 'fcitx5')
-makedepends=('bazel' 'python' 'unzip' 'fcitx5')
+depends=("marinamoji=${pkgver}" 'fcitx5' 'hicolor-icon-theme')
+makedepends=('bazel' 'python' 'unzip' 'fcitx5' 'gettext' 'librsvg' 'gtk3')
 conflicts=('marinamoji-fcitx5-bin')
 source=("marinaMoji-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")
 sha256sums=('SKIP')

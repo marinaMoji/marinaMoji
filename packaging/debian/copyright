@@ -34,6 +34,21 @@ Files: debian/* packaging/debian/*
 Copyright: 2026, Daniel Patrick Morgan
 License: BSD-3-Clause
 
+Files: src/unix/fcitx5/*
+Copyright: 2010-2021, Google Inc.
+           2012-2023, Weng Xuetian <wengxt@gmail.com>
+           2024-2026, Daniel Patrick Morgan and marinaMoji contributors
+           the translators named in src/unix/fcitx5/po
+License: BSD-3-Clause
+
+Files: src/unix/fcitx5/mozc_engine.cc
+ src/unix/fcitx5/mozc_engine.h
+ src/unix/fcitx5/mozc_engine_factory.cc
+ src/unix/fcitx5/i18nwrapper.h
+Copyright: 2017-2020, CSSlayer <wengxt@gmail.com>
+           2024-2026, Daniel Patrick Morgan and marinaMoji contributors
+License: LGPL-2+
+
 Files: src/data/images/*.svg
        src/data/images/icon.ico
        src/data/images/*.png
@@ -466,3 +481,17 @@ License: CC-BY-SA-4.0
  .
  On Debian systems the full text of the licence can be found in
  /usr/share/common-licenses/CC-BY-SA-4.0.
+
+License: LGPL-2+
+ This library is free software; you can redistribute it and/or modify it under
+ the terms of the GNU Lesser General Public License as published by the Free
+ Software Foundation; either version 2 of the License, or (at your option) any
+ later version.
+ .
+ This library is distributed in the hope that it will be useful, but WITHOUT
+ ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+ details.
+ .
+ On Debian systems the full text of the GNU Lesser General Public License
+ version 2 can be found in /usr/share/common-licenses/LGPL-2.

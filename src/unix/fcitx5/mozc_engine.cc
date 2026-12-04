@@ -63,53 +63,53 @@ const struct CompositionModeInfo {
   mozc::commands::CompositionMode mode;
 } kPropCompositionModes[] = {
     {
-        "mozc-mode-direct",
-        "fcitx_mozc_direct",
+        "marinamoji-mode-direct",
+        "fcitx_marinamoji_direct",
         "A",
         N_("Direct"),
         mozc::commands::DIRECT,
     },
     {
-        "mozc-mode-hiragana",
-        "fcitx_mozc_hiragana",
+        "marinamoji-mode-hiragana",
+        "fcitx_marinamoji_hiragana",
         "\xe3\x81\x82",  // Hiragana letter A in UTF-8.
         N_("Hiragana"),
         mozc::commands::HIRAGANA,
     },
     {
-        "mozc-mode-katakana_full",
-        "fcitx_mozc_katakana_full",
+        "marinamoji-mode-katakana_full",
+        "fcitx_marinamoji_katakana_full",
         "\xe3\x82\xa2",  // Katakana letter A.
         N_("Full Katakana"),
         mozc::commands::FULL_KATAKANA,
     },
     {
 
-        "mozc-mode-alpha_half",
-        "fcitx_mozc_alpha_half",
+        "marinamoji-mode-alpha_half",
+        "fcitx_marinamoji_alpha_half",
         "A",
         N_("Half ASCII"),
         mozc::commands::HALF_ASCII,
     },
     {
 
-        "mozc-mode-alpha_full",
-        "fcitx_mozc_alpha_full",
+        "marinamoji-mode-alpha_full",
+        "fcitx_marinamoji_alpha_full",
         "\xef\xbc\xa1",  // Full width ASCII letter A.
         N_("Full ASCII"),
         mozc::commands::FULL_ASCII,
     },
     {
-        "mozc-mode-katakana_half",
-        "fcitx_mozc_katakana_half",
+        "marinamoji-mode-katakana_half",
+        "fcitx_marinamoji_katakana_half",
         "\xef\xbd\xb1",  // Half width Katakana letter A.
         N_("Half Katakana"),
         mozc::commands::HALF_KATAKANA,
     },
     {
         // marinaMoji: Manyōshū composition mode (index must match commands.proto).
-        "mozc-mode-manyoshu",
-        "fcitx_mozc_katakana_full",
+        "marinamoji-mode-manyoshu",
+        "fcitx_marinamoji_katakana_full",
         "\xe8\x90\xac",  // 万
         N_("Manyoshu"),
         mozc::commands::MANYOSHU,
@@ -180,7 +180,7 @@ static_assert(mozc::commands::NUM_OF_COMPOSITIONS == kNumCompositionModes,
 
 Instance* Init(Instance* instance) {
   int argc = 1;
-  char argv0[] = "fcitx_mozc";
+  char argv0[] = "fcitx_marinamoji";
   char* _argv[] = {argv0};
   char** argv = _argv;
   mozc::InitMozc(argv[0], &argc, &argv);
@@ -201,11 +201,11 @@ MozcEngine::MozcEngine(Instance* instance)
     modeActions_.push_back(std::make_unique<MozcModeSubAction>(this, command));
   }
 
-  instance_->inputContextManager().registerProperty("mozcState", &factory_);
-  instance_->userInterfaceManager().registerAction("mozc-tool", &toolAction_);
+  instance_->inputContextManager().registerProperty("marinamojiState", &factory_);
+  instance_->userInterfaceManager().registerAction("marinamoji-tool", &toolAction_);
   toolAction_.setShortText(_("marinaMoji Settings"));
   toolAction_.setLongText(_("marinaMoji Settings"));
-  toolAction_.setIcon("fcitx_mozc_tool");
+  toolAction_.setIcon("fcitx_marinamoji_tool");
 
   {
     const mozc::commands::CompositionMode modes[] = {
@@ -221,7 +221,7 @@ MozcEngine::MozcEngine(Instance* instance)
   }
 
   separatorAction_.setSeparator(true);
-  instance_->userInterfaceManager().registerAction("mozc-separator",
+  instance_->userInterfaceManager().registerAction("marinamoji-separator",
                                                    &separatorAction_);
 
   SemanticVersion version;
@@ -248,16 +248,16 @@ MozcEngine::MozcEngine(Instance* instance)
       N_("Privacy Mode"));
 
   instance_->userInterfaceManager().registerAction(
-      "mozc-traditional-kanji", traditionalKanjiAction_.get());
+      "marinamoji-traditional-kanji", traditionalKanjiAction_.get());
   instance_->userInterfaceManager().registerAction(
-      "mozc-live-conversion", liveConversionAction_.get());
-  instance_->userInterfaceManager().registerAction("mozc-privacy-mode",
+      "marinamoji-live-conversion", liveConversionAction_.get());
+  instance_->userInterfaceManager().registerAction("marinamoji-privacy-mode",
                                                    privacyModeAction_.get());
   toolMenu_.addAction(traditionalKanjiAction_.get());
   toolMenu_.addAction(liveConversionAction_.get());
   toolMenu_.addAction(privacyModeAction_.get());
 
-  instance_->userInterfaceManager().registerAction("mozc-odoriji-palette",
+  instance_->userInterfaceManager().registerAction("marinamoji-odoriji-palette",
                                                    &odorijiPaletteAction_);
   odorijiPaletteAction_.setShortText(_("Odoriji Palette"));
   odorijiPaletteAction_.connect<SimpleAction::Activated>([this](InputContext* ic) {
@@ -271,7 +271,7 @@ MozcEngine::MozcEngine(Instance* instance)
   });
   toolMenu_.addAction(&odorijiPaletteAction_);
 
-  instance_->userInterfaceManager().registerAction("mozc-reconversion",
+  instance_->userInterfaceManager().registerAction("marinamoji-reconversion",
                                                    &reconversionAction_);
   reconversionAction_.setShortText(_("Reconversion"));
   reconversionAction_.connect<SimpleAction::Activated>([this](InputContext* ic) {
@@ -298,30 +298,30 @@ MozcEngine::MozcEngine(Instance* instance)
   });
   toolMenu_.addAction(&reconversionAction_);
 
-  instance_->userInterfaceManager().registerAction("mozc-tool-config",
+  instance_->userInterfaceManager().registerAction("marinamoji-tool-config",
                                                    &configToolAction_);
   configToolAction_.setShortText(_("Configuration Tool"));
-  configToolAction_.setIcon("fcitx_mozc_properties");
+  configToolAction_.setIcon("fcitx_marinamoji_properties");
   configToolAction_.connect<SimpleAction::Activated>([](InputContext*) {
     mozc::Process::SpawnMozcProcess("mozc_tool", "--mode=config_dialog");
   });
 
-  instance_->userInterfaceManager().registerAction("mozc-tool-dict",
+  instance_->userInterfaceManager().registerAction("marinamoji-tool-dict",
                                                    &dictionaryToolAction_);
   dictionaryToolAction_.setShortText(_("Dictionary Tool"));
-  dictionaryToolAction_.setIcon("fcitx_mozc_dictionary");
+  dictionaryToolAction_.setIcon("fcitx_marinamoji_dictionary");
   dictionaryToolAction_.connect<SimpleAction::Activated>([](InputContext*) {
     mozc::Process::SpawnMozcProcess("mozc_tool", "--mode=dictionary_tool");
   });
 
-  instance_->userInterfaceManager().registerAction("mozc-tool-add",
+  instance_->userInterfaceManager().registerAction("marinamoji-tool-add",
                                                    &addWordAction_);
   addWordAction_.setShortText(_("Add Word"));
   addWordAction_.connect<SimpleAction::Activated>([](InputContext*) {
     mozc::Process::SpawnMozcProcess("mozc_tool", "--mode=word_register_dialog");
   });
 
-  instance_->userInterfaceManager().registerAction("mozc-tool-about",
+  instance_->userInterfaceManager().registerAction("marinamoji-tool-about",
                                                    &aboutAction_);
   aboutAction_.setShortText(_("About marinaMoji"));
   aboutAction_.connect<SimpleAction::Activated>([](InputContext*) {

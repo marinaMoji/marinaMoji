@@ -136,11 +136,14 @@ genrule(
     srcs = [
         "//unix/fcitx5:fcitx5-marinamoji.so",
         "//unix/fcitx5:fcitx5_data",
+        "//unix/fcitx5:fcitx5_translations",
+        ":icons",
     ],
     outs = ["fcitx5.zip"],
     cmd = " ".join([
         "$(location :build_package) --inputs $(SRCS) --output $@",
         '--mozc_dir "' + LINUX_MOZC_SERVER_DIR + '"',
+        "--fcitx5",
     ]),
     tools = [":build_package"],
     visibility = ["//:__pkg__"],

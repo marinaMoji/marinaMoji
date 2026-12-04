@@ -12,6 +12,31 @@ Copyright: 2010-2021, Google Inc.
            2024-2026, Marina Pandolfino and Daniel Patrick Morgan
 License: BSD-3-Clause
 
+Files: usr/lib/*/fcitx5/fcitx5-marinamoji.so
+Copyright: 2010-2021, Google Inc.
+           2012-2023, Weng Xuetian <wengxt@gmail.com>
+           2017-2020, CSSlayer <wengxt@gmail.com>
+           2024-2026, Daniel Patrick Morgan and marinaMoji contributors
+License: BSD-3-Clause and LGPL-2+
+Comment:
+ The Fcitx5 addon (marinamoji-fcitx5) is derived from fcitx5-mozc. Parts of it
+ (mozc_engine.cc, mozc_engine.h, mozc_engine_factory.cc, i18nwrapper.h) are
+ LGPL-2+, so the linked addon is distributed under both.
+
+Files: usr/share/locale/*/LC_MESSAGES/fcitx5-marinamoji.mo
+Copyright: 2017-2026, the translators named in src/unix/fcitx5/po
+License: BSD-3-Clause
+
+Files: usr/share/icons/hicolor/scalable/apps/fcitx_marinamoji*
+Copyright: 2024-2026, Marina Pandolfino and Daniel Patrick Morgan
+License: CC-BY-4.0
+
+Files: usr/share/icons/hicolor/scalable/apps/fcitx_marinamoji_dictionary.svg
+ usr/share/icons/hicolor/scalable/apps/fcitx_marinamoji_properties.svg
+ usr/share/icons/hicolor/scalable/apps/fcitx_marinamoji_tool.svg
+Copyright: Google LLC
+License: Apache-2.0
+
 Files: usr/lib/marinamoji/opencc/*
 Copyright: 2010-2024, Carbo Kuo and OpenCC contributors
            2014, CJKVI Database (jp-old-style.txt)
@@ -501,3 +526,17 @@ License: CC-BY-SA-4.0
  must be distributed under the same licence. The source data is published under
  CC BY-SA 2.1 Japan, whose article 5(2) permits this newer version for
  derivative works.
+
+License: LGPL-2+
+ This library is free software; you can redistribute it and/or modify it under
+ the terms of the GNU Lesser General Public License as published by the Free
+ Software Foundation; either version 2 of the License, or (at your option) any
+ later version.
+ .
+ This library is distributed in the hope that it will be useful, but WITHOUT
+ ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+ details.
+ .
+ On Debian systems the full text of the GNU Lesser General Public License
+ version 2 can be found in /usr/share/common-licenses/LGPL-2.

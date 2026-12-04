@@ -1,10 +1,10 @@
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the fcitx5-mozc package.
+# This file is distributed under the same license as the fcitx5-marinamoji package.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: fcitx5-mozc\n"
+"Project-Id-Version: fcitx5-marinamoji\n"
 "Report-Msgid-Bugs-To: fcitx-dev@googlegroups.com\n"
 "POT-Creation-Date: 2023-09-20 20:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: mozc_engine.h:94 mozc_engine.cc:198
-msgid "About Mozc"
+msgid "About marinaMoji"
 msgstr ""
 
 #: mozc_engine.h:92 mozc_engine.cc:191
@@ -92,15 +92,15 @@ msgid "Initial Mode"
 msgstr ""
 
 #: org.fcitx.Fcitx5.Addon.Mozc.metainfo.xml.in:8
-msgid "Japanese input method based on Mozc"
+msgid "Japanese input method based on marinaMoji"
 msgstr ""
 
 #: mozc_engine.cc:147 mozc_engine.cc:148
-msgid "Mozc Settings"
+msgid "marinaMoji Settings"
 msgstr ""
 
 #: org.fcitx.Fcitx5.Addon.Mozc.metainfo.xml.in:7
-msgid "Mozc for Fcitx 5"
+msgid "marinaMoji for Fcitx 5"
 msgstr ""
 
 #: mozc_engine.h:53
@@ -132,4 +132,22 @@ msgstr ""
 
 #: mozc_engine.h:75
 msgid "Vertical candidate list"
+msgstr ""
+
+msgid "Traditional Kanji"
+msgstr ""
+
+msgid "Live Conversion"
+msgstr ""
+
+msgid "Privacy Mode"
+msgstr ""
+
+msgid "Odoriji Palette"
+msgstr ""
+
+msgid "Reconversion"
+msgstr ""
+
+msgid "Manyoshu"
 msgstr ""

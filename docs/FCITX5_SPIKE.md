@@ -99,7 +99,7 @@ Verified: Fcitx5 **5.1.7** on Ubuntu 24.04 (Docker); **5.1.12** on Debian 13 des
 | gettext domain `fcitx5-mozc` | `fcitx5-marinamoji` |
 | `mozc-addon.conf` / `mozc.conf` | `marinamoji-addon.conf` / `marinamoji.conf` |
 
-Icons still use stock `fcitx_mozc*` placeholders.
+Icons are installed into hicolor as `fcitx_marinamoji*`.
 
 ## API / compatibility fixes (build)
 

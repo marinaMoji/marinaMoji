@@ -38,9 +38,39 @@
 
 namespace fcitx {
 
-// Returns true when the key event was a marina number-row binding (consumed
-// even on autorepeat, which fires no SessionCommand).
-bool DispatchMarinaNumberRowShortcut(
+// Tells a held shortcut from a new press. Fcitx before 5.0.4 has no
+// KeyState::Repeat, so the same key again within kDebounceMs also counts.
+class MarinaShortcutRepeatGuard {
+ public:
+  static constexpr int64_t kDebounceMs = 300;
+
+  bool IsRepeat(uint32_t keycode, bool repeat_state, int64_t now_ms) const {
+    return repeat_state ||
+           (keycode == keycode_ && now_ms - time_ms_ < kDebounceMs);
+  }
+  // Call for every event that was a shortcut, repeats included, so that a held
+  // key stays suppressed.
+  void Record(uint32_t keycode, int64_t now_ms) {
+    keycode_ = keycode;
+    time_ms_ = now_ms;
+  }
+
+ private:
+  uint32_t keycode_ = 0;
+  int64_t time_ms_ = 0;
+};
+
+enum class MarinaShortcutResult {
+  // Not a shortcut (or the server could not be reached): handle as usual.
+  kNotShortcut,
+  // A repeat of a shortcut: swallow the key. |output| is untouched and must
+  // not be parsed.
+  kRepeat,
+  // A command was sent and |output| holds the response.
+  kSent,
+};
+
+MarinaShortcutResult DispatchMarinaNumberRowShortcut(
     uint32_t keycode, bool ctrl, bool alt, bool shift, bool is_autorepeat,
     bool is_open, mozc::commands::CompositionMode original_composition_mode,
     const mozc::config::Config& config, MozcClientInterface* client,
