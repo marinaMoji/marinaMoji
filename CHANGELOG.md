@@ -10,6 +10,15 @@ changed and, where it isn't obvious, why.
 
 ## Unreleased (2026-12-04)
 
+### Smaller upstream changes
+
+- Desktop builds now ignore engine reload commands (b7c2163fb).
+- The unused suffix dictionary data is gone from the data set (c522c26fe,
+  bcec71580, 7296840bb, 648efd377, 92c7ecf48).
+- Shared thread-local lattice, compiler warning fixes and other small cleanups
+  (ec8c69423, 245e3e51f, b0ed7e5d6, 314c04513, 26a0f5ee9, b94d23fde,
+  183f4c761, 1dbe6ad10).
+
 ### macOS packaging
 
 The installer scripts now extract archives with `/usr/bin/ditto` instead of
