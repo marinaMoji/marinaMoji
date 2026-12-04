@@ -398,6 +398,10 @@ bool MozcResponseParser::ParseResponse(const mozc::commands::Output& response,
   const bool update_ui = !engine_->deactivating() &&
                          engine_->instance()->inputMethod(ic) == "marinamoji";
   if (response.has_status()) {
+    if (response.status().has_left_shift_direct_lock()) {
+      mozc_state->SetLeftShiftDirectLock(
+          response.status().left_shift_direct_lock());
+    }
     if (response.status().activated()) {
       const auto mode = response.status().has_mode() ? response.status().mode()
                         : response.has_mode()        ? response.mode()

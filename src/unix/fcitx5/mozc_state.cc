@@ -99,7 +99,7 @@ MozcState::MozcState(InputContext* ic, MozcEngine* engine)
   MOZC_VLOG(1) << "MozcState created.";
 
   if (GetClient()->EnsureConnection()) {
-    UpdatePreeditMethod();
+    UpdatePreeditMethod(/*update_ui=*/false);
   }
 
   std::string error;
@@ -114,7 +114,7 @@ MozcState::MozcState(InputContext* ic, MozcEngine* engine)
 
 MozcState::~MozcState() { MOZC_VLOG(1) << "MozcState destroyed."; }
 
-void MozcState::UpdatePreeditMethod() {
+void MozcState::UpdatePreeditMethod(bool update_ui) {
   mozc::config::Config config;
   if (!GetClient()->GetConfig(&config)) {
     LOG(ERROR) << "GetConfig failed";
@@ -133,10 +133,14 @@ void MozcState::UpdatePreeditMethod() {
       } else {
         mode = mozc::commands::DIRECT;
       }
+      if (raw_response.status().has_left_shift_direct_lock()) {
+        left_shift_direct_lock_ =
+            raw_response.status().left_shift_direct_lock();
+      }
     }
   }
-  if (mode != composition_mode_) {
-    composition_mode_ = mode;
+  composition_mode_ = mode;
+  if (update_ui) {
     engine_->compositionModeUpdated(ic_);
   }
 }

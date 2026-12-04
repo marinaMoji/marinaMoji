@@ -50,6 +50,7 @@
 #include "unix/fcitx5/mozc_client_pool.h"
 #include "unix/fcitx5/mozc_response_parser.h"
 #include "unix/fcitx5/mozc_state.h"
+#include "unix/fcitx5/mozc_toolbar.h"
 #include "unix/fcitx5/surrounding_text_util.h"
 
 namespace fcitx {
@@ -383,6 +384,7 @@ void MozcEngine::activate(const fcitx::InputMethodEntry& /*entry*/,
   status.addAction(StatusGroup::InputMethod, &configToolAction_);
   status.addAction(StatusGroup::InputMethod, &addWordAction_);
   status.addAction(StatusGroup::InputMethod, &dictionaryToolAction_);
+  MozcToolbarShow(this, ic);
 }
 void MozcEngine::deactivate(const fcitx::InputMethodEntry& /*entry*/,
                             fcitx::InputContextEvent& event) {
@@ -391,6 +393,7 @@ void MozcEngine::deactivate(const fcitx::InputMethodEntry& /*entry*/,
   auto* mozc_state = mozcState(ic);
   mozc_state->FocusOut(event);
   deactivating_ = false;
+  MozcToolbarHide(ic);
 }
 void MozcEngine::keyEvent(const InputMethodEntry& entry, KeyEvent& event) {
   auto* mozc_state = mozcState(event.inputContext());
@@ -448,6 +451,7 @@ void MozcEngine::compositionModeUpdated(InputContext* ic) {
     modeAction_->update(ic);
   }
   ic->updateUserInterface(UserInterfaceComponent::StatusArea);
+  MozcToolbarUpdate(this, ic);
 }
 
 void MozcEngine::togglesUpdated(InputContext* ic) {
@@ -457,6 +461,7 @@ void MozcEngine::togglesUpdated(InputContext* ic) {
     action->update(ic);
   }
   ic->updateUserInterface(UserInterfaceComponent::StatusArea);
+  MozcToolbarUpdate(this, ic);
 }
 
 AddonInstance* MozcEngine::clipboardAddon() { return clipboard(); }

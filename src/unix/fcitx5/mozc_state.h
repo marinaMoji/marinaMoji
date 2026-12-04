@@ -59,7 +59,10 @@ class MozcState : public InputContextProperty {
   MozcState(const MozcState&) = delete;
   virtual ~MozcState();
 
-  void UpdatePreeditMethod();
+  // |update_ui| must be false when called from the MozcState constructor:
+  // the InputContext property is still being registered, so notifying the UI
+  // (toolbar / status area) would re-enter propertyFor and crash.
+  void UpdatePreeditMethod(bool update_ui = true);
 
   bool ProcessKeyEvent(KeySym sym, uint32_t keycode, KeyStates state,
                        bool layout_is_jp, bool is_key_up);
@@ -95,6 +98,10 @@ class MozcState : public InputContextProperty {
   mozc::commands::CompositionMode GetCompositionMode() {
     return composition_mode_;
   }
+
+  // Left Shift double-tap mode lock (Direct/Japanese). Toolbar uses locked icons.
+  bool LeftShiftDirectLock() const { return left_shift_direct_lock_; }
+  void SetLeftShiftDirectLock(bool locked) { left_shift_direct_lock_ = locked; }
 
   MozcClientInterface* GetClient() const;
   void ReleaseClient();
@@ -155,6 +162,7 @@ class MozcState : public InputContextProperty {
       mozc::config::Config::ROMAN;
   const std::unique_ptr<KeyEventHandler> handler_;
 
+  bool left_shift_direct_lock_ = false;
   bool displayUsage_ = false;
   Text preedit_;
   std::string aux_;  // error tooltip, or candidate window title.

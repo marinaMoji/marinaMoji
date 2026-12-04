@@ -28,12 +28,21 @@ fi
 install -D -m 755 "$SO" "${FCITX_LIBDIR}/fcitx5/fcitx5-marinamoji.so"
 
 # Fcitx prefers ~/.local/lib/fcitx5 over the system libdir. If a local copy
-# exists (e.g. from an earlier spike), refresh it so sudo install is not masked.
-LOCAL_SO="${HOME}/.local/lib/fcitx5/fcitx5-marinamoji.so"
-if [[ -e "$LOCAL_SO" ]]; then
-  install -D -m 755 "$SO" "$LOCAL_SO"
-  echo "install_fcitx5_bazel.sh: also refreshed $LOCAL_SO (overrides system)"
+# exists (e.g. from an earlier spike), refresh it so sudo install is not
+# masked. When run under sudo, HOME points to /root, so also check SUDO_USER.
+LOCAL_SOS=("${HOME}/.local/lib/fcitx5/fcitx5-marinamoji.so")
+if [[ -n "${SUDO_USER:-}" ]]; then
+  SUDO_HOME="$(getent passwd "$SUDO_USER" | cut -d: -f6 || true)"
+  if [[ -n "$SUDO_HOME" && "$SUDO_HOME" != "$HOME" ]]; then
+    LOCAL_SOS+=("${SUDO_HOME}/.local/lib/fcitx5/fcitx5-marinamoji.so")
+  fi
 fi
+for LOCAL_SO in "${LOCAL_SOS[@]}"; do
+  if [[ -e "$LOCAL_SO" ]]; then
+    install -D -m 755 "$SO" "$LOCAL_SO"
+    echo "install_fcitx5_bazel.sh: also refreshed $LOCAL_SO (overrides system)"
+  fi
+done
 
 (
   cd "$SRC"

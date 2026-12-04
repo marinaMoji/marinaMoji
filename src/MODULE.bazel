@@ -246,6 +246,8 @@ pkg_config_repository(
     packages = [
         "Fcitx5Core",
         "Fcitx5Module",
+        "gtk+-3.0",
+        "librsvg-2.0",
     ],
 )
 

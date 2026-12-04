@@ -1,0 +1,637 @@
+// Copyright 2010-2021, Google Inc.
+// All rights reserved.
+//
+// Optional GTK floating toolbar for Fcitx5 marinaMoji.
+// Visual style mirrors unix/ibus/mozc_toolbar.cc (borderless, logo, SVG icons).
+// Fcitx runs sd-event, so GTK events are pumped from a Fcitx timer.
+
+#include "unix/fcitx5/mozc_toolbar.h"
+
+#include <fcitx-utils/event.h>
+#include <fcitx-utils/log.h>
+#include <fcitx/instance.h>
+
+#include <algorithm>
+#include <memory>
+#include <string>
+
+#include "base/process.h"
+#include "protocol/commands.pb.h"
+#include "protocol/config.pb.h"
+#include "unix/fcitx5/mozc_engine.h"
+#include "unix/fcitx5/mozc_state.h"
+
+#ifdef MOZC_HAVE_GTK_TOOLBAR
+#include <cairo/cairo.h>
+#include <gdk/gdk.h>
+#include <gdk-pixbuf/gdk-pixbuf.h>
+#include <gtk/gtk.h>
+#include <librsvg/rsvg.h>
+#endif
+
+namespace fcitx {
+
+#ifdef MOZC_HAVE_GTK_TOOLBAR
+namespace {
+
+constexpr int kToolbarHeight = 28;
+constexpr int kIconSize = 22;
+constexpr int kToolbarLogoWidth = 110;
+constexpr int kCellSize = 26;
+// Icons ship with the main marinamoji package (Depends).
+constexpr char kIconDir[] = "/usr/share/ibus-marinamoji";
+
+GtkWidget* g_window = nullptr;
+GtkWidget* g_frame = nullptr;
+GtkWidget* g_box = nullptr;
+GtkWidget* g_logo_cell = nullptr;
+GtkWidget* g_mode_cell = nullptr;
+GtkWidget* g_mode_image = nullptr;
+GtkWidget* g_trad_btn = nullptr;
+GtkWidget* g_live_btn = nullptr;
+GtkWidget* g_odoriji_btn = nullptr;
+GtkWidget* g_dict_cell = nullptr;
+
+MozcEngine* g_engine = nullptr;
+InputContext* g_ic = nullptr;
+std::unique_ptr<EventSourceTime> g_gtk_pump;
+guint g_pending_hide_id = 0;
+constexpr guint kHideDelayMs = 250;
+
+bool g_dark = false;
+bool g_drag_active = false;
+int g_drag_offset_x = 0;
+int g_drag_offset_y = 0;
+mozc::commands::CompositionMode g_last_mode = mozc::commands::HIRAGANA;
+GtkCssProvider* g_css = nullptr;
+
+MozcState* CurrentState() {
+  if (g_engine == nullptr || g_ic == nullptr) {
+    return nullptr;
+  }
+  return g_engine->mozcState(g_ic);
+}
+
+void PumpGtkEvents() {
+  while (gtk_events_pending()) {
+    gtk_main_iteration_do(/*blocking=*/FALSE);
+  }
+}
+
+void EnsureGtkPump(Instance* instance) {
+  if (g_gtk_pump || instance == nullptr) {
+    return;
+  }
+  g_gtk_pump = instance->eventLoop().addTimeEvent(
+      CLOCK_MONOTONIC, now(CLOCK_MONOTONIC), 20 * 1000,
+      [](EventSourceTime* source, uint64_t) {
+        PumpGtkEvents();
+        source->setNextInterval(20 * 1000);
+        return true;
+      });
+  if (g_gtk_pump) {
+    g_gtk_pump->setEnabled(true);
+  }
+}
+
+std::string IconPath(const char* filename) {
+  return std::string(kIconDir) + "/" + filename;
+}
+
+GdkPixbuf* LoadSvgIcon(const char* filename, int w, int h) {
+  const std::string path = IconPath(filename);
+  GError* err = nullptr;
+  RsvgHandle* handle = rsvg_handle_new_from_file(path.c_str(), &err);
+  if (!handle) {
+    if (err) {
+      FCITX_ERROR() << "marinamoji toolbar: failed to load " << path << ": "
+                    << err->message;
+      g_error_free(err);
+    }
+    return nullptr;
+  }
+  cairo_surface_t* surface =
+      cairo_image_surface_create(CAIRO_FORMAT_ARGB32, w, h);
+  cairo_t* cr = cairo_create(surface);
+  RsvgRectangle viewport = {0.0, 0.0, static_cast<double>(w),
+                            static_cast<double>(h)};
+  if (!rsvg_handle_render_document(handle, cr, &viewport, &err)) {
+    if (err) {
+      g_error_free(err);
+    }
+    g_object_unref(handle);
+    cairo_destroy(cr);
+    cairo_surface_destroy(surface);
+    return nullptr;
+  }
+  GdkPixbuf* pixbuf = gdk_pixbuf_get_from_surface(surface, 0, 0, w, h);
+  g_object_unref(handle);
+  cairo_destroy(cr);
+  cairo_surface_destroy(surface);
+  return pixbuf;
+}
+
+void SetButtonIcon(GtkButton* btn, const char* svg_name) {
+  GdkPixbuf* pixbuf = LoadSvgIcon(svg_name, kIconSize, kIconSize);
+  if (!pixbuf) {
+    return;
+  }
+  GtkWidget* img = gtk_image_new_from_pixbuf(pixbuf);
+  g_object_unref(pixbuf);
+  gtk_button_set_image(btn, img);
+  gtk_button_set_always_show_image(btn, TRUE);
+  gtk_button_set_label(btn, "");
+}
+
+bool IsSystemThemeDark() {
+  GSettings* settings = g_settings_new("org.gnome.desktop.interface");
+  if (!settings) {
+    return false;
+  }
+  bool dark = false;
+  gchar* color_scheme = g_settings_get_string(settings, "color-scheme");
+  if (color_scheme) {
+    if (g_str_equal(color_scheme, "prefer-dark")) {
+      dark = true;
+    }
+    g_free(color_scheme);
+  }
+  if (!dark) {
+    gchar* gtk_theme = g_settings_get_string(settings, "gtk-theme");
+    if (gtk_theme) {
+      for (char* p = gtk_theme; *p; ++p) {
+        *p = g_ascii_tolower(*p);
+      }
+      if (strstr(gtk_theme, "dark")) {
+        dark = true;
+      }
+      g_free(gtk_theme);
+    }
+  }
+  g_object_unref(settings);
+  return dark;
+}
+
+const char* ModeIconName(mozc::commands::CompositionMode mode, bool light,
+                         bool locked) {
+  switch (mode) {
+    case mozc::commands::DIRECT:
+      if (locked) {
+        return light ? "toolbar_roman_light_lock.svg"
+                     : "toolbar_roman_dark_lock.svg";
+      }
+      return light ? "toolbar_roman_light.svg" : "toolbar_roman_dark.svg";
+    case mozc::commands::HIRAGANA:
+      if (locked) {
+        return light ? "toolbar_hira_light_lock.svg"
+                     : "toolbar_hira_dark_lock.svg";
+      }
+      return light ? "toolbar_hira_light.svg" : "toolbar_hira_dark.svg";
+    case mozc::commands::FULL_KATAKANA:
+    case mozc::commands::MANYOSHU:
+      if (locked) {
+        return light ? "toolbar_kata_light_lock.svg"
+                     : "toolbar_kata_dark_lock.svg";
+      }
+      return light ? "toolbar_kata_light.svg" : "toolbar_kata_dark.svg";
+    case mozc::commands::HALF_ASCII:
+      return light ? "toolbar_roma_half_light.svg" : "toolbar_roma_half_dark.svg";
+    case mozc::commands::FULL_ASCII:
+      return light ? "toolbar_roma_full_light.svg" : "toolbar_roma_full_dark.svg";
+    case mozc::commands::HALF_KATAKANA:
+      return light ? "toolbar_kata_half_light.svg"
+                   : "toolbar_kata_half_dark.svg";
+    default:
+      return light ? "toolbar_hira_light.svg" : "toolbar_hira_dark.svg";
+  }
+}
+
+void UpdateModeIcon(mozc::commands::CompositionMode mode, bool locked) {
+  if (!g_mode_image) {
+    return;
+  }
+  g_last_mode = mode;
+  GdkPixbuf* pixbuf =
+      LoadSvgIcon(ModeIconName(mode, !g_dark, locked), kIconSize, kIconSize);
+  if (pixbuf) {
+    gtk_image_set_from_pixbuf(GTK_IMAGE(g_mode_image), pixbuf);
+    g_object_unref(pixbuf);
+  }
+}
+
+GtkWidget* CreateLogoImage() {
+  const char* filename = g_dark ? "logo_long_dark.svg" : "logo_long_light.svg";
+  GdkPixbuf* pixbuf = LoadSvgIcon(filename, kToolbarLogoWidth, kIconSize);
+  if (!pixbuf) {
+    return gtk_image_new();
+  }
+  GtkWidget* img = gtk_image_new_from_pixbuf(pixbuf);
+  g_object_unref(pixbuf);
+  return img;
+}
+
+void EnsureToolbarCSS() {
+  const char* bg =
+      g_dark ? "rgba(32, 35, 40, 0.97)" : "rgba(255, 255, 255, 0.97)";
+  const char* fg = g_dark ? "#e0e0e0" : "#203758";
+  const char* border =
+      g_dark ? "rgba(255, 255, 255, 0.12)" : "rgba(0, 0, 0, 0.08)";
+  const char* shadow =
+      g_dark ? "rgba(0, 0, 0, 0.55)" : "rgba(0, 0, 0, 0.30)";
+  if (!g_css) {
+    g_css = gtk_css_provider_new();
+    gtk_style_context_add_provider_for_screen(
+        gdk_screen_get_default(), GTK_STYLE_PROVIDER(g_css),
+        GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+  }
+  const std::string css =
+      std::string("#marinamoji-toolbar-window { background-color: transparent; }")
+      + "#marinamoji-toolbar {"
+        "  background-color: " + bg + ";"
+        "  color: " + fg + ";"
+        "  border-radius: 6px;"
+        "  border: 1px solid " + border + ";"
+        "  padding: 1px 4px;"
+        "  box-shadow: 0 1px 4px " + shadow + ";"
+        "}"
+        "#marinamoji-mode-indicator,"
+        "#marinamoji-trad-btn, #marinamoji-trad-btn:hover,"
+        "#marinamoji-trad-btn:active,"
+        "#marinamoji-live-btn, #marinamoji-live-btn:hover,"
+        "#marinamoji-live-btn:active,"
+        "#marinamoji-odoriji-btn, #marinamoji-odoriji-btn:hover,"
+        "#marinamoji-odoriji-btn:active,"
+        "#marinamoji-dict-btn, #marinamoji-dict-btn:hover,"
+        "#marinamoji-dict-btn:active {"
+        "  background-color: transparent; border: none; box-shadow: none;"
+        "  padding: 0; margin: 0; outline: none;"
+        "  min-width: 0; min-height: 0;"
+        "}";
+  gtk_css_provider_load_from_data(g_css, css.c_str(),
+                                  static_cast<gssize>(css.size()), nullptr);
+}
+
+void SendCommand(const mozc::commands::SessionCommand& command) {
+  MozcState* state = CurrentState();
+  if (state == nullptr) {
+    return;
+  }
+  mozc::commands::Output output;
+  if (state->SendCommand(command, &output)) {
+    state->ParseResponse(output);
+  }
+}
+
+gboolean OnModeClicked(GtkWidget*, GdkEventButton*, gpointer) {
+  MozcState* state = CurrentState();
+  if (state == nullptr) {
+    return TRUE;
+  }
+  mozc::commands::SessionCommand command;
+  if (state->GetCompositionMode() == mozc::commands::DIRECT) {
+    command.set_type(mozc::commands::SessionCommand::TURN_ON_IME);
+    command.set_composition_mode(mozc::commands::HIRAGANA);
+  } else {
+    command.set_type(mozc::commands::SessionCommand::TURN_OFF_IME);
+  }
+  SendCommand(command);
+  return TRUE;
+}
+
+void OnTraditionalClicked(GtkWidget*, gpointer) {
+  mozc::commands::SessionCommand command;
+  command.set_type(mozc::commands::SessionCommand::TOGGLE_TRADITIONAL_KANJI);
+  SendCommand(command);
+}
+
+void OnLiveClicked(GtkWidget*, gpointer) {
+  mozc::commands::SessionCommand command;
+  command.set_type(mozc::commands::SessionCommand::TOGGLE_LIVE_CONVERSION);
+  SendCommand(command);
+}
+
+void OnOdorijiClicked(GtkWidget*, gpointer) {
+  MozcState* state = CurrentState();
+  if (state == nullptr) {
+    return;
+  }
+  if (state->GetCompositionMode() == mozc::commands::DIRECT) {
+    mozc::commands::SessionCommand on_command;
+    on_command.set_type(mozc::commands::SessionCommand::TURN_ON_IME);
+    on_command.set_composition_mode(mozc::commands::HIRAGANA);
+    SendCommand(on_command);
+  }
+  mozc::commands::SessionCommand command;
+  command.set_type(mozc::commands::SessionCommand::SHOW_ODORIJI_PALETTE);
+  SendCommand(command);
+}
+
+// Left click = Add Word; right click = Dictionary Tool (IBus parity).
+gboolean OnDictButtonPress(GtkWidget*, GdkEventButton* event, gpointer) {
+  if (event->type != GDK_BUTTON_PRESS) {
+    return FALSE;
+  }
+  if (event->button == 1) {
+    mozc::Process::SpawnMozcProcess("mozc_tool",
+                                    "--mode=word_register_dialog");
+    return TRUE;
+  }
+  if (event->button == 3) {
+    mozc::Process::SpawnMozcProcess("mozc_tool", "--mode=dictionary_tool");
+    return TRUE;
+  }
+  return FALSE;
+}
+
+gboolean OnButtonPress(GtkWidget* /*widget*/, GdkEventButton* event,
+                       gpointer /*data*/) {
+  if (event->button != 1 || !g_window) {
+    return FALSE;
+  }
+  // Don't start a drag when clicking action buttons.
+  GtkWidget* target = gtk_get_event_widget(reinterpret_cast<GdkEvent*>(event));
+  if (target == g_trad_btn || target == g_live_btn || target == g_odoriji_btn ||
+      target == g_dict_cell ||
+      (g_trad_btn && gtk_widget_is_ancestor(target, g_trad_btn)) ||
+      (g_live_btn && gtk_widget_is_ancestor(target, g_live_btn)) ||
+      (g_odoriji_btn && gtk_widget_is_ancestor(target, g_odoriji_btn)) ||
+      (g_dict_cell && gtk_widget_is_ancestor(target, g_dict_cell)) ||
+      (g_mode_cell && (target == g_mode_cell ||
+                       gtk_widget_is_ancestor(target, g_mode_cell)))) {
+    return FALSE;
+  }
+  gint wx = 0;
+  gint wy = 0;
+  gtk_window_get_position(GTK_WINDOW(g_window), &wx, &wy);
+  g_drag_active = true;
+  g_drag_offset_x = static_cast<int>(event->x_root) - wx;
+  g_drag_offset_y = static_cast<int>(event->y_root) - wy;
+  return TRUE;
+}
+
+gboolean OnButtonRelease(GtkWidget*, GdkEventButton*, gpointer) {
+  g_drag_active = false;
+  return FALSE;
+}
+
+gboolean OnMotion(GtkWidget*, GdkEventMotion* event, gpointer) {
+  if (!g_drag_active || !g_window) {
+    return FALSE;
+  }
+  gtk_window_move(GTK_WINDOW(g_window),
+                  static_cast<int>(event->x_root) - g_drag_offset_x,
+                  static_cast<int>(event->y_root) - g_drag_offset_y);
+  return TRUE;
+}
+
+GtkWidget* MakeIconButton(const char* name, const char* icon,
+                          GCallback clicked) {
+  GtkWidget* btn = gtk_button_new();
+  gtk_button_set_relief(GTK_BUTTON(btn), GTK_RELIEF_NONE);
+  gtk_widget_set_focus_on_click(btn, FALSE);
+  gtk_widget_set_can_focus(btn, FALSE);
+  gtk_widget_set_size_request(btn, kCellSize, kCellSize);
+  gtk_widget_set_name(btn, name);
+  gtk_button_set_label(GTK_BUTTON(btn), "");
+  SetButtonIcon(GTK_BUTTON(btn), icon);
+  g_signal_connect(btn, "clicked", clicked, nullptr);
+  return btn;
+}
+
+void EnsureToolbarWindow() {
+  if (g_window != nullptr) {
+    return;
+  }
+  if (g_getenv("DISPLAY") != nullptr && g_getenv("DISPLAY")[0] != '\0') {
+    const char* backend = g_getenv("GDK_BACKEND");
+    if (backend == nullptr || g_ascii_strcasecmp(backend, "x11") != 0) {
+      g_setenv("GDK_BACKEND", "x11", TRUE);
+    }
+  }
+  int argc = 0;
+  char** argv = nullptr;
+  if (!gtk_init_check(&argc, &argv)) {
+    FCITX_ERROR() << "marinamoji toolbar: gtk_init_check failed";
+    return;
+  }
+
+  g_dark = IsSystemThemeDark();
+  EnsureToolbarCSS();
+
+  g_window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+  gtk_window_set_title(GTK_WINDOW(g_window), "marinaMoji");
+  gtk_window_set_decorated(GTK_WINDOW(g_window), FALSE);
+  gtk_window_set_resizable(GTK_WINDOW(g_window), FALSE);
+  gtk_window_set_keep_above(GTK_WINDOW(g_window), TRUE);
+  gtk_window_set_skip_taskbar_hint(GTK_WINDOW(g_window), TRUE);
+  gtk_window_set_skip_pager_hint(GTK_WINDOW(g_window), TRUE);
+  gtk_window_set_type_hint(GTK_WINDOW(g_window), GDK_WINDOW_TYPE_HINT_DOCK);
+  gtk_window_set_accept_focus(GTK_WINDOW(g_window), FALSE);
+  gtk_window_set_focus_on_map(GTK_WINDOW(g_window), FALSE);
+  gtk_widget_set_can_focus(g_window, FALSE);
+  gtk_widget_set_app_paintable(g_window, TRUE);
+  gtk_widget_set_name(g_window, "marinamoji-toolbar-window");
+  gtk_container_set_border_width(GTK_CONTAINER(g_window), 0);
+  // Small extra height so the soft shadow is not clipped.
+  gtk_widget_set_size_request(g_window, -1, kToolbarHeight + 6);
+
+  GdkScreen* screen = gtk_widget_get_screen(g_window);
+  if (GdkVisual* visual = gdk_screen_get_rgba_visual(screen)) {
+    gtk_widget_set_visual(g_window, visual);
+  }
+
+  gtk_widget_add_events(g_window, GDK_BUTTON_PRESS_MASK |
+                                      GDK_BUTTON_RELEASE_MASK |
+                                      GDK_POINTER_MOTION_MASK);
+  g_signal_connect(g_window, "button-press-event", G_CALLBACK(OnButtonPress),
+                   nullptr);
+  g_signal_connect(g_window, "button-release-event",
+                   G_CALLBACK(OnButtonRelease), nullptr);
+  g_signal_connect(g_window, "motion-notify-event", G_CALLBACK(OnMotion),
+                   nullptr);
+
+  g_frame = gtk_event_box_new();
+  gtk_event_box_set_visible_window(GTK_EVENT_BOX(g_frame), TRUE);
+  gtk_widget_set_can_focus(g_frame, FALSE);
+  gtk_widget_set_name(g_frame, "marinamoji-toolbar");
+  gtk_container_add(GTK_CONTAINER(g_window), g_frame);
+
+  g_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
+  gtk_widget_set_can_focus(g_box, FALSE);
+  gtk_container_add(GTK_CONTAINER(g_frame), g_box);
+
+  GtkWidget* lead = gtk_event_box_new();
+  gtk_widget_set_size_request(lead, 4, kToolbarHeight);
+  gtk_widget_set_can_focus(lead, FALSE);
+  gtk_box_pack_start(GTK_BOX(g_box), lead, FALSE, FALSE, 0);
+
+  GtkWidget* logo_img = CreateLogoImage();
+  gtk_widget_set_halign(logo_img, GTK_ALIGN_CENTER);
+  gtk_widget_set_valign(logo_img, GTK_ALIGN_CENTER);
+  g_logo_cell = gtk_event_box_new();
+  gtk_widget_set_size_request(g_logo_cell, kToolbarLogoWidth, kCellSize);
+  gtk_widget_set_can_focus(g_logo_cell, FALSE);
+  gtk_container_add(GTK_CONTAINER(g_logo_cell), logo_img);
+  gtk_box_pack_start(GTK_BOX(g_box), g_logo_cell, FALSE, FALSE, 0);
+
+  GdkPixbuf* mode_pixbuf =
+      LoadSvgIcon(ModeIconName(mozc::commands::HIRAGANA, !g_dark, false),
+                  kIconSize, kIconSize);
+  g_mode_image = gtk_image_new_from_pixbuf(mode_pixbuf);
+  if (mode_pixbuf) {
+    g_object_unref(mode_pixbuf);
+  }
+  gtk_widget_set_halign(g_mode_image, GTK_ALIGN_CENTER);
+  gtk_widget_set_valign(g_mode_image, GTK_ALIGN_CENTER);
+  g_mode_cell = gtk_event_box_new();
+  gtk_widget_set_name(g_mode_cell, "marinamoji-mode-indicator");
+  gtk_widget_set_size_request(g_mode_cell, kCellSize, kCellSize);
+  gtk_widget_set_can_focus(g_mode_cell, FALSE);
+  gtk_widget_add_events(g_mode_cell, GDK_BUTTON_PRESS_MASK);
+  g_signal_connect(g_mode_cell, "button-press-event",
+                   G_CALLBACK(OnModeClicked), nullptr);
+  gtk_container_add(GTK_CONTAINER(g_mode_cell), g_mode_image);
+  gtk_box_pack_start(GTK_BOX(g_box), g_mode_cell, FALSE, FALSE, 0);
+
+  g_trad_btn = MakeIconButton(
+      "marinamoji-trad-btn",
+      g_dark ? "toolbar_shin_dark.svg" : "toolbar_shin_light.svg",
+      G_CALLBACK(OnTraditionalClicked));
+  gtk_widget_set_tooltip_text(g_trad_btn, "Traditional kanji (Kyūjitai)");
+  gtk_box_pack_start(GTK_BOX(g_box), g_trad_btn, FALSE, FALSE, 0);
+
+  g_live_btn = MakeIconButton(
+      "marinamoji-live-btn",
+      g_dark ? "toolbar_live_off_dark.svg" : "toolbar_live_off_light.svg",
+      G_CALLBACK(OnLiveClicked));
+  gtk_widget_set_tooltip_text(g_live_btn, "Live conversion");
+  gtk_box_pack_start(GTK_BOX(g_box), g_live_btn, FALSE, FALSE, 0);
+
+  g_odoriji_btn = MakeIconButton(
+      "marinamoji-odoriji-btn",
+      g_dark ? "toolbar_marks_dark.svg" : "toolbar_marks_light.svg",
+      G_CALLBACK(OnOdorijiClicked));
+  gtk_widget_set_tooltip_text(g_odoriji_btn, "Odoriji (iteration marks)");
+  gtk_box_pack_start(GTK_BOX(g_box), g_odoriji_btn, FALSE, FALSE, 0);
+
+  {
+    const char* dict_icon =
+        g_dark ? "toolbar_dict_dark.svg" : "toolbar_dict_light.svg";
+    GdkPixbuf* dict_pixbuf = LoadSvgIcon(dict_icon, kIconSize, kIconSize);
+    GtkWidget* dict_img = gtk_image_new_from_pixbuf(dict_pixbuf);
+    if (dict_pixbuf) {
+      g_object_unref(dict_pixbuf);
+    }
+    gtk_widget_set_halign(dict_img, GTK_ALIGN_CENTER);
+    gtk_widget_set_valign(dict_img, GTK_ALIGN_CENTER);
+    g_dict_cell = gtk_event_box_new();
+    gtk_widget_set_name(g_dict_cell, "marinamoji-dict-btn");
+    gtk_widget_set_size_request(g_dict_cell, kCellSize, kCellSize);
+    gtk_widget_set_can_focus(g_dict_cell, FALSE);
+    gtk_widget_set_tooltip_text(
+        g_dict_cell, "Add word (left-click) / Dictionary tool (right-click)");
+    gtk_widget_add_events(g_dict_cell, GDK_BUTTON_PRESS_MASK);
+    g_signal_connect(g_dict_cell, "button-press-event",
+                     G_CALLBACK(OnDictButtonPress), nullptr);
+    gtk_container_add(GTK_CONTAINER(g_dict_cell), dict_img);
+    gtk_box_pack_start(GTK_BOX(g_box), g_dict_cell, FALSE, FALSE, 0);
+  }
+
+  GtkWidget* trail = gtk_event_box_new();
+  gtk_widget_set_size_request(trail, 4, kToolbarHeight);
+  gtk_widget_set_can_focus(trail, FALSE);
+  gtk_box_pack_start(GTK_BOX(g_box), trail, FALSE, FALSE, 0);
+
+  gtk_window_move(GTK_WINDOW(g_window), 120, 120);
+  FCITX_INFO() << "marinamoji toolbar: GTK window created (styled)";
+}
+
+void CancelPendingHide() {
+  if (g_pending_hide_id == 0) {
+    return;
+  }
+  g_source_remove(g_pending_hide_id);
+  g_pending_hide_id = 0;
+}
+
+gboolean HideTimeoutCb(gpointer) {
+  g_pending_hide_id = 0;
+  if (g_window != nullptr) {
+    gtk_widget_hide(g_window);
+    PumpGtkEvents();
+    FCITX_INFO() << "marinamoji toolbar: hidden";
+  }
+  return G_SOURCE_REMOVE;
+}
+
+void RefreshIconsFromState() {
+  MozcState* state = CurrentState();
+  if (!state || !g_window) {
+    return;
+  }
+  UpdateModeIcon(state->GetCompositionMode(), state->LeftShiftDirectLock());
+  mozc::config::Config config;
+  if (!state->GetClient()->GetConfig(&config)) {
+    return;
+  }
+  const bool use_trad = config.use_traditional_kanji();
+  SetButtonIcon(GTK_BUTTON(g_trad_btn),
+                use_trad ? (g_dark ? "toolbar_kyu_dark.svg"
+                                   : "toolbar_kyu_light.svg")
+                         : (g_dark ? "toolbar_shin_dark.svg"
+                                   : "toolbar_shin_light.svg"));
+  const bool use_live = config.use_live_conversion();
+  SetButtonIcon(GTK_BUTTON(g_live_btn),
+                use_live ? (g_dark ? "toolbar_live_on_dark.svg"
+                                   : "toolbar_live_on_light.svg")
+                         : (g_dark ? "toolbar_live_off_dark.svg"
+                                   : "toolbar_live_off_light.svg"));
+}
+
+}  // namespace
+
+void MozcToolbarShow(MozcEngine* engine, InputContext* ic) {
+  CancelPendingHide();
+  g_engine = engine;
+  g_ic = ic;
+  if (engine != nullptr) {
+    EnsureGtkPump(engine->instance());
+  }
+  EnsureToolbarWindow();
+  if (g_window == nullptr) {
+    FCITX_ERROR() << "marinamoji toolbar: show skipped (window not available)";
+    return;
+  }
+  RefreshIconsFromState();
+  gtk_widget_show_all(g_window);
+  gtk_window_present(GTK_WINDOW(g_window));
+  PumpGtkEvents();
+  FCITX_INFO() << "marinamoji toolbar: shown";
+}
+
+void MozcToolbarHide(InputContext* ic) {
+  if (ic != nullptr && g_ic != nullptr && ic != g_ic) {
+    return;
+  }
+  g_ic = nullptr;
+  if (g_window != nullptr && g_pending_hide_id == 0) {
+    g_pending_hide_id = g_timeout_add(kHideDelayMs, HideTimeoutCb, nullptr);
+  }
+}
+
+void MozcToolbarUpdate(MozcEngine* engine, InputContext* ic) {
+  g_engine = engine;
+  g_ic = ic;
+  RefreshIconsFromState();
+  PumpGtkEvents();
+}
+
+#else
+
+void MozcToolbarShow(MozcEngine*, InputContext*) {}
+void MozcToolbarHide(InputContext*) {}
+void MozcToolbarUpdate(MozcEngine*, InputContext*) {}
+
+#endif  // MOZC_HAVE_GTK_TOOLBAR
+
+}  // namespace fcitx
