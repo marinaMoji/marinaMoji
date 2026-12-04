@@ -1,0 +1,5 @@
+module(
+    name = "re2",
+    version = "system",
+)
+

@@ -1,0 +1,37 @@
+alias(
+    name = "base",
+    actual = "//:absl_system",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "config",
+    actual = "//:absl_system",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "core_headers",
+    actual = "//:absl_system",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "no_destructor",
+    actual = "//:absl_system",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "nullability",
+    actual = "//:absl_system",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "dynamic_annotations",
+    actual = "//:absl_system",
+    visibility = ["//visibility:public"],
+)
+
+alias(name = "log_severity", actual = "//:absl_system", visibility = ["//visibility:public"])

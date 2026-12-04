@@ -1,0 +1,15 @@
+# Use symlink from /usr/share/bazel/platforms/platforms
+#
+# ln -sf /usr/share/bazel/platforms/platforms/os .
+# ln -sf /usr/share/bazel/platforms/platforms/cpu .
+# ln -sf /usr/share/bazel/platforms/platforms/BUILD .
+# mkdir -p host
+# cp /usr/share/bazel/platforms/platforms/host/BUILD.bazel host/
+# cp /usr/share/bazel/platforms/platforms/host/constaints.bzl host/
+
+module(
+    name = "platforms",
+    version = "0.0.10",
+)
+
+bazel_dep(name = "rules_license", version = "0.0.7")

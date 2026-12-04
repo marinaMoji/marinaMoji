@@ -13,14 +13,14 @@ Comment:
  the Linux package never builds (same approach as Debian's mozc). See
  packaging/debian/DFSG.md.
  .
- Offline Bazel deps are *not* in the main orig tarball. They ship as a
- second upstream component (orig-vendor.tar.xz → top-level vendor/),
- produced by packaging/debian/offline/vendor_deps.sh on Linux. That keeps
- the DFSG source reviewable separately from the large vendor tree.
+ Data that Bazel would download (Material icons, Japanese usage dictionary,
+ Japan Post postal codes) ships as a second upstream component,
+ orig-thirdparty.tar.xz, unpacked as thirdparty/. Libraries come from Debian
+ packages.
  .
  This file is installed verbatim as /usr/share/doc/marinamoji/copyright.
  It therefore also covers material that ends up in the binary package:
- statically linked third-party code (see the vendor/* stanza) and data
+ data
  files such as the OpenCC tables, character composer data and icons.
  The third-party apt .deb ships packaging/linux/data/copyright instead,
  which uses install-tree paths; keep the two in sync.
@@ -30,7 +30,7 @@ Copyright: 2010-2021, Google Inc.
            2024-2026, Marina Pandolfino and Daniel Patrick Morgan
 License: BSD-3-Clause
 
-Files: packaging/debian/*
+Files: debian/* packaging/debian/*
 Copyright: 2026, Daniel Patrick Morgan
 License: BSD-3-Clause
 
@@ -171,49 +171,25 @@ Comment:
  files are plain data read at run time; they are not linked into any binary.
  See src/data/kage/README.kage.md.
 
-Files: vendor/*
-Copyright: various upstream authors of Bazel modules and http_archives;
-           notably (code built into the binaries): 2000-2003, Nara Institute of Science and Technology
-           Okinawa dictionary contributors
-           2010-2021, Google Inc.
-           2008, Google Inc. (Protocol Buffers)
-           Google Inc. (Abseil)
-           2008-2019, Susumu Yata (darts-clone, marisa-trie)
-           2011, Hiroyuki Komatsu, Shoji Ogura, Tsuyoshi Horo
-           2015, THL A29 Limited, a Tencent company, and Milo Yip
-           2013-2023, Frank Denis
-           1995-2022, Jean-loup Gailly and Mark Adler
-           2010-2024, Carbo Kuo and OpenCC contributors
-           Unicode, Inc. (CLDR emoji names and annotations)
-           Japan Post Co., Ltd. (postal code data; no copyright asserted)
-           2024-2026, Marina Pandolfino and Daniel Patrick Morgan
-License: Apache-2.0 and BSD-3-Clause and BSD-2-Clause and MIT and ISC and Zlib and Unicode-3.0 and CC0-1.0 and Public-Domain
+Files: debian/third_party/* packaging/debian/third_party/*
+Copyright: 2010-2022, Nobuhiro Iwamatsu <iwamatsu@debian.org>
+           2026, Daniel Patrick Morgan
+License: BSD-3-Clause
 Comment:
- The vendor/ tree is the Bazel vendor-mode snapshot for offline builds
- (#53). It mixes many upstream projects, each under its own licence
- (abseil Apache-2.0, rules_* Apache-2.0, libsodium ISC, ...). The "and"
- list above names the licences present; it is NOT a per-file audit and
- not every file carries every licence. A per-directory inventory is
- still required before NEW, and pre-built toolchain binaries inside
- vendor/ must go (see DFSG.md, "Known archive blockers").
- .
- Stanzas below with a more specific Files pattern override this one
- (DEP-5: the last matching paragraph wins).
+ Bazel stand-ins for system libraries, adapted from Debian's mozc package.
 
-Files: vendor/+http_file+material_icon_*
+Files: thirdparty/material_icon_*
 Copyright: Google LLC
 License: Apache-2.0
 Comment: Material Design icons (installed as usr/share/icons/marinamoji/*).
 
-# Postal-code CSVs arrive via the Bazel vendor component
-# (+http_archive+zip_code_*), not as in-tree upstream files. Documented
-# here for NEW reviewers. Debian mozc records this data as CC0-1.0; we use
-# the upstream wording instead, since Japan Post never published a CC0 grant.
-Files: vendor/+http_archive+zip_code_jigyosyo/* vendor/+http_archive+zip_code_ken_all/*
+# Debian mozc records this data as CC0-1.0; we use the upstream wording
+# instead, since Japan Post never published a CC0 grant.
+Files: thirdparty/zip_code_jigyosyo/* thirdparty/zip_code_ken_all/*
 Copyright: Japan Post Co., Ltd. (no copyright asserted)
 License: Japan-Post-Postal-Code-Data
 
-Files: vendor/+http_archive+ja_usage_dict/*
+Files: thirdparty/ja_usage_dict/*
 Copyright: 2011, Hiroyuki Komatsu, Shoji Ogura, Tsuyoshi Horo
 License: BSD-2-Clause
 
@@ -261,8 +237,10 @@ License: GPL-3+
 License: CC-BY-4.0
  Creative Commons Attribution 4.0 International. You may share and adapt the
  material for any purpose, provided you give appropriate credit, link to the
- licence and indicate whether changes were made. The full licence text is at
- https://creativecommons.org/licenses/by/4.0/legalcode
+ licence and indicate whether changes were made.
+ .
+ On Debian systems the full text of the licence can be found in
+ /usr/share/common-licenses/CC-BY-4.0.
 
 License: BSD-2-Clause
  Redistribution and use in source and binary forms, with or without
@@ -404,13 +382,6 @@ License: Unicode-3.0
 License: CC0-1.0
  On Debian systems the full text of the Creative Commons Zero 1.0
  Universal license can be found in /usr/share/common-licenses/CC0-1.0.
- .
- Upstream Japan Post wording (Japan-Post-Postal-Code-Data):
- Japan Post Co., Ltd. does not claim copyright in its postal code data and
- permits it to be distributed freely, as stated on its download pages.
- .
- 郵便番号データに限っては日本郵便株式会社は著作権を主張しません。
- 自由に配布していただいて結構です。
 
 License: Apache-2.0
  Licensed under the Apache License, Version 2.0 (the "License"); you may
@@ -447,36 +418,6 @@ License: MIT
  CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
  TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
  SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-License: ISC
- Permission to use, copy, modify, and/or distribute this software for any
- purpose with or without fee is hereby granted, provided that the above
- copyright notice and this permission notice appear in all copies.
- .
- THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
- WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
- MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
- ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
- WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
- ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
- OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
-
-License: Zlib
- This software is provided 'as-is', without any express or implied
- warranty. In no event will the authors be held liable for any damages
- arising from the use of this software.
- .
- Permission is granted to anyone to use this software for any purpose,
- including commercial applications, and to alter it and redistribute it
- freely, subject to the following restrictions:
- .
- 1. The origin of this software must not be misrepresented; you must not
-    claim that you wrote the original software. If you use this software
-    in a product, an acknowledgment in the product documentation would be
-    appreciated but is not required.
- 2. Altered source versions must be plainly marked as such, and must not be
-    misrepresented as being the original software.
- 3. This notice may not be removed or altered from any source distribution.
 
 License: Japan-Post-Postal-Code-Data
  Japan Post Co., Ltd. does not claim copyright in its postal code data and
@@ -517,9 +458,11 @@ License: GlyphWiki-Free-Data
  Copyright 2009 GlyphWiki Project.
 
 License: CC-BY-SA-4.0
- Creative Commons Attribution-ShareAlike 4.0 International. The full licence
- text is at https://creativecommons.org/licenses/by-sa/4.0/legalcode .
- Attribute IPA (Information-technology Promotion Agency, Japan); derived works
- must be distributed under the same licence. The source data is published under
+ Creative Commons Attribution-ShareAlike 4.0 International. Attribute IPA
+ (Information-technology Promotion Agency, Japan); derived works must be
+ distributed under the same licence. The source data is published under
  CC BY-SA 2.1 Japan, whose article 5(2) permits this newer version for
  derivative works.
+ .
+ On Debian systems the full text of the licence can be found in
+ /usr/share/common-licenses/CC-BY-SA-4.0.

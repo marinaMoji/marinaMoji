@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# Build Debian orig (+ optional vendor component) tarballs for marinaMoji.
+# Build Debian orig tarballs (main + thirdparty component) for marinaMoji.
 #
 # Usage (repo root):
 #   bash packaging/debian/build_source_package.sh
-#   bash packaging/debian/build_source_package.sh --skip-vendor
 #   bash packaging/debian/build_source_package.sh --with-dpkg-source
 #   bash packaging/debian/build_source_package.sh --ref v0.0.21-rc11
 #
@@ -15,28 +14,26 @@
 # Reads the product version from src/marina_product_version.txt (at --ref)
 # and writes, under dist/debian-source/ (override with --output-dir):
 #   marinamoji_${UPSTREAM}+ds1.orig.tar.xz
-#   marinamoji_${UPSTREAM}+ds1.orig-vendor.tar.xz     (unless --skip-vendor)
+#   marinamoji_${UPSTREAM}+ds1.orig-thirdparty.tar.xz
+# The second one is downloaded (checksums from src/MODULE.bazel), so this step
+# needs the network; the package build does not.
 # With --with-dpkg-source it also builds the .dsc and debian tarball.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$HERE/../.." && pwd)"
 OUT_DIR="${MARINAMOJI_SOURCE_OUT:-$REPO_ROOT/dist/debian-source}"
-VENDOR_SRC="${MARINAMOJI_VENDOR_SRC:-}"
 REF="HEAD"
-SKIP_VENDOR=0
 WITH_DPKG_SOURCE=0
 
 usage() {
-  sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,/^set -euo/{/^set -euo/!p;}' "$0" | sed 's/^# \{0,1\}//'
   exit "${1:-0}"
 }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --skip-vendor) SKIP_VENDOR=1; shift ;;
     --with-dpkg-source) WITH_DPKG_SOURCE=1; shift ;;
-    --vendor-src) VENDOR_SRC="$2"; shift 2 ;;
     --output-dir) OUT_DIR="$2"; shift 2 ;;
     --ref) REF="$2"; shift 2 ;;
     -h|--help) usage 0 ;;
@@ -71,16 +68,8 @@ PRODUCT_VERSION="$(git show "$REF:src/marina_product_version.txt" | tr -d '[:spa
 UPSTREAM="${PRODUCT_VERSION/-rc/~rc}"
 DS_UPSTREAM="${UPSTREAM}+ds1"
 ORIG_NAME="marinamoji_${DS_UPSTREAM}.orig.tar.xz"
-VENDOR_NAME="marinamoji_${DS_UPSTREAM}.orig-vendor.tar.xz"
+DATA_NAME="marinamoji_${DS_UPSTREAM}.orig-thirdparty.tar.xz"
 TOPDIR="marinamoji-${DS_UPSTREAM}"
-
-if [[ -z "$VENDOR_SRC" ]]; then
-  if [[ -d "$HERE/vendor-linux" ]]; then
-    VENDOR_SRC="$HERE/vendor-linux"
-  elif [[ -d "$HERE/vendor" ]]; then
-    VENDOR_SRC="$HERE/vendor"
-  fi
-fi
 
 mkdir -p "$OUT_DIR"
 STAGE="$(mktemp -d "${TMPDIR:-/tmp}/marinamoji-orig.XXXXXX")"
@@ -117,30 +106,12 @@ echo "build_source_package.sh: writing $OUT_DIR/$ORIG_NAME"
 "${TAR_CREATE[@]}" -C "$STAGE/tree" -cf - "$TOPDIR" | xz -T"${MARINAMOJI_XZ_THREADS:-0}" -6 > "$OUT_DIR/$ORIG_NAME"
 ls -lh "$OUT_DIR/$ORIG_NAME"
 
-if [[ "$SKIP_VENDOR" -eq 0 ]]; then
-  if [[ -z "$VENDOR_SRC" || ! -d "$VENDOR_SRC" ]]; then
-    echo "build_source_package.sh: no vendor tree; run offline/vendor_deps.sh on Linux or pass --vendor-src / --skip-vendor" >&2
-    exit 1
-  fi
-  echo "build_source_package.sh: writing $OUT_DIR/$VENDOR_NAME from $VENDOR_SRC"
-  # dpkg-source expects a component tarball's single top-level directory to
-  # be named after the component ("vendor").
-  mkdir -p "$STAGE/vendor-pack"
-  cp -a "$VENDOR_SRC" "$STAGE/vendor-pack/vendor"
-  # The lockfile is gitignored, so it is not in the orig; --lockfile_mode=error
-  # needs it. vendor_deps.sh already stores it in the vendor tree; fall back
-  # to the local copy for older trees.
-  if [[ ! -f "$STAGE/vendor-pack/vendor/MODULE.bazel.lock" ]]; then
-    if [[ -f "$REPO_ROOT/src/MODULE.bazel.lock" ]]; then
-      cp "$REPO_ROOT/src/MODULE.bazel.lock" "$STAGE/vendor-pack/vendor/MODULE.bazel.lock"
-    else
-      echo "build_source_package.sh: no MODULE.bazel.lock in vendor tree or src/" >&2
-      exit 1
-    fi
-  fi
-  "${TAR_CREATE[@]}" -C "$STAGE/vendor-pack" -cf - vendor | xz -T"${MARINAMOJI_XZ_THREADS:-0}" -6 > "$OUT_DIR/$VENDOR_NAME"
-  ls -lh "$OUT_DIR/$VENDOR_NAME"
-fi
+echo "build_source_package.sh: writing $OUT_DIR/$DATA_NAME"
+# dpkg-source expects a component's top-level directory to be named after it.
+python3 "$STAGE/tree/$TOPDIR/packaging/debian/fetch_thirdparty.py" \
+  --module "$STAGE/tree/$TOPDIR/src/MODULE.bazel" --out "$STAGE/data/thirdparty"
+"${TAR_CREATE[@]}" -C "$STAGE/data" -cf - thirdparty | xz -T"${MARINAMOJI_XZ_THREADS:-0}" -6 > "$OUT_DIR/$DATA_NAME"
+ls -lh "$OUT_DIR/$DATA_NAME"
 
 if [[ "$WITH_DPKG_SOURCE" -eq 1 ]]; then
   if ! command -v dpkg-source >/dev/null 2>&1; then
@@ -153,10 +124,8 @@ if [[ "$WITH_DPKG_SOURCE" -eq 1 ]]; then
   cp "$OUT_DIR/$ORIG_NAME" "$BUILD/"
   tar -C "$BUILD" -xJf "$BUILD/$ORIG_NAME"
   SRC_DIR="$BUILD/$TOPDIR"
-  if [[ "$SKIP_VENDOR" -eq 0 ]]; then
-    cp "$OUT_DIR/$VENDOR_NAME" "$BUILD/"
-    tar -C "$SRC_DIR" -xJf "$BUILD/$VENDOR_NAME"
-  fi
+  cp "$OUT_DIR/$DATA_NAME" "$BUILD/"
+  tar -C "$SRC_DIR" -xJf "$BUILD/$DATA_NAME"
   # packaging/debian becomes debian/ (tracked files only).
   mkdir -p "$SRC_DIR/debian"
   git archive --format=tar "$REF" packaging/debian \

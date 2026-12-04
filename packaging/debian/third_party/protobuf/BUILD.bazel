@@ -1,0 +1,6 @@
+cc_library(
+    name = "protobuf",
+    includes = ["/usr/include"],
+    linkopts = ["-lprotobuf"],
+    visibility = ["//visibility:public"],
+)

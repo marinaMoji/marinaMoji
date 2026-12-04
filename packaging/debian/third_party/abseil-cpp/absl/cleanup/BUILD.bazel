@@ -1,0 +1,5 @@
+alias(
+    name = "cleanup",
+    actual = "//:absl_system",
+    visibility = ["//visibility:public"],
+)

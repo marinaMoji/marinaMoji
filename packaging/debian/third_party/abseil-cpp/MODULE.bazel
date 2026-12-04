@@ -1,0 +1,4 @@
+module(
+    name = "abseil-cpp",
+    version = "system",
+)

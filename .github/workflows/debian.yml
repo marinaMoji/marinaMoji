@@ -1,0 +1,39 @@
+name: Debian package (manual)
+
+# Builds the Debian source and binary packages in a clean debian:sid container
+# (packaging/debian/qa/docker_qa.sh).
+#
+# Manual runs only, on purpose: this is not part of normal CI and has nothing to
+# do with releases. Do not add push, pull_request, tag or schedule triggers, or
+# make another workflow depend on it, without deciding to.
+
+on:
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: Architecture to build
+        type: choice
+        options:
+          - amd64
+          - arm64
+        default: amd64
+
+permissions:
+  contents: read
+
+jobs:
+  debian:
+    name: debian:sid (${{ inputs.arch }})
+    runs-on: ${{ inputs.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Build, install and lint the Debian packages
+        run: bash packaging/debian/qa/docker_qa.sh
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: debian-${{ inputs.arch }}
+          path: dist/debian-qa/built/
+          retention-days: 7

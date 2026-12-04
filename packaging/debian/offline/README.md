@@ -1,3 +1,7 @@
+> **No longer used by the Debian packaging**, which now builds against
+> Debian's Bazel and libraries (see [../DFSG.md](../DFSG.md)). Kept for
+> reference.
+
 # Offline Bazel for Debian packaging (#53)
 
 Debian `sbuild` has **no network**. marinaMoji’s Bazel build normally

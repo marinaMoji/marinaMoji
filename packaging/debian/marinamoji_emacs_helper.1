@@ -1,0 +1,33 @@
+.TH MARINAMOJI_EMACS_HELPER 1 "2026-12-04" "marinaMoji" "User Commands"
+.SH NAME
+marinamoji_emacs_helper \- marinaMoji conversion helper for Emacs
+.SH SYNOPSIS
+.B marinamoji_emacs_helper
+.RB [ \-\-suppress_stderr ]
+.SH DESCRIPTION
+.B marinamoji_emacs_helper
+connects Emacs to the marinaMoji conversion server.
+It is started by
+.I marinamoji.el
+and is not meant to be run by hand: it reads requests as S-expressions
+on standard input and writes the server's responses to standard output.
+.PP
+To use it, add
+.B (require \(aqmarinamoji)
+to your Emacs configuration. The commands and variables keep their
+.B mozc\-
+names, so do not load this and the
+.B emacs\-mozc
+client in the same Emacs session.
+.SH OPTIONS
+.TP
+.B \-\-suppress_stderr
+Discard all output to standard error.
+.SH FILES
+.TP
+.I /usr/share/emacs/site\-lisp/marinamoji/marinamoji.el
+The Emacs client that runs this helper.
+.SH SEE ALSO
+.BR emacs (1)
+.PP
+https://github.com/marinaMoji/marinaMoji

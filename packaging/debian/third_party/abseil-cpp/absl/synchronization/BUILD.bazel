@@ -1,0 +1,5 @@
+alias(
+    name = "synchronization",
+    actual = "//:absl_system",
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,5 @@
+alias(
+    name = "memory",
+    actual = "//:absl_system",
+    visibility = ["//visibility:public"],
+)

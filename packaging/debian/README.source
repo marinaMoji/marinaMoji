@@ -1,37 +1,21 @@
 marinaMoji Debian source notes
 ==============================
 
-Layout
-------
+The source package has two upstream tarballs (see DFSG.md):
 
-See DFSG.md for the +ds1 orig tarball, Files-Excluded list, and the
-additional `orig-vendor` component used for offline Bazel builds.
+  marinamoji_V+ds1.orig.tar.xz             upstream tree minus Files-Excluded
+  marinamoji_V+ds1.orig-thirdparty.tar.xz  unpacks as thirdparty/
 
-Quick build of tarballs
------------------------
+Create both from a git checkout (needs the network):
 
 ```bash
-# Linux vendor tree first (or reuse packaging/debian/vendor-linux):
-bash packaging/debian/offline/vendor_deps.sh -- \
-  --config oss_linux --config release_build
-
 bash packaging/debian/build_source_package.sh
-# → dist/debian-source/marinamoji_*+ds1.orig.tar.xz
-# → dist/debian-source/marinamoji_*+ds1.orig-vendor.tar.xz
 ```
 
-Building binaries
------------------
+The build uses Debian's bazel-bootstrap and -dev packages and needs no
+network. debian/third_party/ holds the Bazel stand-ins that make that work;
+debian/rules maps them in. Upstream pins newer Bazel and protobuf than Debian
+has, so code must keep compiling with Debian's versions: check with
+packaging/debian/qa/docker_qa.sh after porting upstream changes.
 
-1. Symlink `packaging/debian` → `debian/` *or* unpack the source package.
-2. Ensure a vendor tree is visible (`vendor/`, `debian/vendor`, or
-   `debian/vendor-linux`).
-3. Install Build-Depends from debian/control plus Bazelisk matching
-   `src/.bazeliskrc`.
-4. `dpkg-buildpackage -us -uc -b` (or `sbuild` — see qa/README.md).
-
-Docker maintainer smokes: `offline/docker_linux_proof.sh`,
-`qa/docker_qa.sh`.
-
-Package split / AppStream screenshots / sponsorship are tracked as
-separate GitHub issues (#59, #58, #61).
+Build from the unpacked source package with `dpkg-buildpackage -us -uc`.

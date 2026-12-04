@@ -1,0 +1,11 @@
+alias(
+    name = "algorithm",
+    actual = "//:absl_system",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "container",
+    actual = "//:absl_system",
+    visibility = ["//visibility:public"],
+)

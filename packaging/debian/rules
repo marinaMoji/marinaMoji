@@ -2,75 +2,96 @@
 # -*- makefile -*-
 # Debhelper rules for marinaMoji.
 #
-# Build path:
-#   1. Prefer Bazel vendor mode when a vendor tree exists (#53 / DFSG.md):
-#      top-level vendor/ (additional orig tarball), else debian/vendor,
-#      else debian/vendor-linux.
-#   2. Otherwise fall back to a networked Bazel build (maintainer laptop).
-#
-# Shared branding/metadata comes from packaging/linux/.
+# Builds with Debian's own Bazel and -dev packages and never uses the network:
+#   - Bazel modules are replaced by the stand-ins in debian/third_party;
+#   - data Bazel would download comes from the orig-thirdparty component,
+#     unpacked as thirdparty/ (see fetch_thirdparty.py).
+# Shared branding/metadata comes from packaging/linux/. The release .deb built
+# there does not use this file.
 
 export DH_VERBOSE = 1
 export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 
-BAZEL ?= $(shell command -v bazelisk 2>/dev/null || command -v bazel)
+include /usr/share/dpkg/architecture.mk
+include /usr/share/dpkg/buildflags.mk
 
 PRODUCT_VERSION := $(shell cat src/marina_product_version.txt)
 LINUX_PACKAGING := packaging/linux
+BAZEL_ROOT := $(CURDIR)/debian/.bazel
+HOST_PLATFORM := debian/third_party/platforms/host
+EMACS_CLIENT := debian/marinamoji/usr/share/emacs/site-lisp/marinamoji/marinamoji.el
 
-# Resolve vendor directory for offline builds.
-VENDOR_DIR :=
-ifneq ($(wildcard $(CURDIR)/vendor),)
-VENDOR_DIR := $(CURDIR)/vendor
-else ifneq ($(wildcard $(CURDIR)/debian/vendor),)
-VENDOR_DIR := $(CURDIR)/debian/vendor
-else ifneq ($(wildcard $(CURDIR)/debian/vendor-linux),)
-VENDOR_DIR := $(CURDIR)/debian/vendor-linux
-endif
+BAZEL_STARTUP = \
+	--max_idle_secs=10 \
+	--nohome_rc \
+	--output_user_root=$(BAZEL_ROOT)
 
-BAZEL_OFFLINE_FLAGS :=
-ifneq ($(VENDOR_DIR),)
-BAZEL_OFFLINE_FLAGS := \
-	--vendor_dir=$(VENDOR_DIR) \
+STANDINS = abseil-cpp abseil-py apple_support buildozer gazelle \
+	google_benchmark libsodium platforms protobuf re2 rules_android \
+	rules_android_ndk rules_apple rules_go zlib
+
+DATA_REPOSITORIES = ja_usage_dict zip_code_jigyosyo zip_code_ken_all \
+	material_icon_dictionary_png material_icon_dictionary_svg \
+	material_icon_properties_png material_icon_properties_svg \
+	material_icon_tool_png material_icon_tool_svg
+
+BAZEL_FLAGS = \
+	--config=oss_linux \
+	--config=release_build \
+	--define=CHANNEL=stable \
+	--compilation_mode=opt \
+	--curses=no \
+	--color=no \
+	--noenable_workspace \
+	--lockfile_mode=off \
 	--repository_disable_download \
-	--lockfile_mode=error
+	--features=-compiler_param_file \
+	--sandbox_add_mount_pair=/usr \
+	--strip=never \
+	--repo_env=BAZEL_CXXOPTS=-std=c++20 \
+	--cxxopt=-std=c++20 \
+	$(foreach m,$(STANDINS),--override_module=$(m)=$(CURDIR)/debian/third_party/$(m)) \
+	--override_module=googletest=$(CURDIR)/debian/third_party/gtest \
+	--override_module=rules_python=/usr/share/bazel/rules/python \
+	--override_module=rules_pkg=/usr/share/bazel/rules/pkg \
+	$(foreach r,$(DATA_REPOSITORIES),--override_repository=_main~_repo_rules~$(r)=$(CURDIR)/thirdparty/$(r)) \
+	$(foreach f,$(CPPFLAGS),--copt=$(f)) \
+	$(foreach f,$(CFLAGS),--conlyopt=$(f)) \
+	$(foreach f,$(CXXFLAGS),--cxxopt=$(f)) \
+	$(foreach f,$(LDFLAGS),--linkopt=$(f))
+
+ifneq (,$(filter parallel=%,$(DEB_BUILD_OPTIONS)))
+BAZEL_FLAGS += --jobs=$(patsubst parallel=%,%,$(filter parallel=%,$(DEB_BUILD_OPTIONS)))
 endif
 
 %:
 	dh $@
 
-# The vendor tree contains no autotools-managed project of ours; do not let
-# debhelper rewrite files inside it (it would also dirty the source tree).
 override_dh_update_autotools_config:
 override_dh_autoreconf:
 
 override_dh_auto_configure:
-	@if [ -z "$(BAZEL)" ]; then \
-		echo "debian/rules: need bazelisk or bazel in PATH" >&2; \
-		exit 1; \
-	fi
-	@echo "debian/rules: using $$(command -v $(BAZEL) || echo $(BAZEL))"
-	@if [ -n "$(VENDOR_DIR)" ] && [ ! -f src/MODULE.bazel.lock ] \
-		&& [ -f "$(VENDOR_DIR)/MODULE.bazel.lock" ]; then \
-		echo "debian/rules: installing src/MODULE.bazel.lock from the vendor tree"; \
-		cp "$(VENDOR_DIR)/MODULE.bazel.lock" src/MODULE.bazel.lock; \
-	fi
-	@if [ -n "$(BAZEL_OFFLINE_FLAGS)" ]; then \
-		echo "debian/rules: offline mode via $(VENDOR_DIR)"; \
-	else \
-		echo "debian/rules: WARNING: no vendor tree; Bazel may use the network."; \
-		echo "debian/rules: See packaging/debian/DFSG.md and offline/vendor_deps.sh."; \
-	fi
+	@test -d thirdparty/ja_usage_dict || { \
+		echo "debian/rules: thirdparty/ is missing; run debian/fetch_thirdparty.py" >&2; \
+		exit 1; }
+	ln -sfn /usr/share/bazel/platforms/platforms/os debian/third_party/platforms/os
+	ln -sfn /usr/share/bazel/platforms/platforms/cpu debian/third_party/platforms/cpu
+	ln -sfn /usr/share/bazel/platforms/platforms/BUILD debian/third_party/platforms/BUILD
+	case "$(DEB_HOST_ARCH_CPU)" in \
+		amd64) cpu=x86_64 ;; \
+		arm64) cpu=aarch64 ;; \
+		*) echo "unsupported architecture: $(DEB_HOST_ARCH_CPU)" >&2; exit 1 ;; \
+	esac; \
+	sed -e "s/@BAZEL_CPU@/$$cpu/g" -e "s/@BAZEL_OS@/linux/g" \
+		$(HOST_PLATFORM)/constraints.bzl.in > $(HOST_PLATFORM)/constraints.bzl
 
 override_dh_auto_build:
-	cd src && $(BAZEL) build package \
-		--config oss_linux \
-		--config release_build \
-		--define CHANNEL=stable \
-		$(BAZEL_OFFLINE_FLAGS)
+	rm -f src/MODULE.bazel.lock
+	cd src && HOME=$(BAZEL_ROOT)/home bazel $(BAZEL_STARTUP) build $(BAZEL_FLAGS) //:package
 
+# Tests are not run during the package build yet: they need test-only
+# packages and much more time.
 override_dh_auto_test:
-	@true
 
 override_dh_auto_install:
 	install -d debian/marinamoji
@@ -82,18 +103,36 @@ override_dh_auto_install:
 		--data-dir $(LINUX_PACKAGING)/data
 	# The zip entry is extracted executable; the released .deb ships 0644.
 	chmod 644 debian/marinamoji/usr/share/ibus/component/marinamoji.xml
+	# Debian's emacs-mozc owns mozc_emacs_helper and emacs-mozc/mozc.el, so the
+	# Debian package installs both under its own names.
+	mv debian/marinamoji/usr/bin/mozc_emacs_helper \
+		debian/marinamoji/usr/bin/marinamoji_emacs_helper
+	install -d debian/marinamoji/usr/share/emacs/site-lisp/marinamoji
+	mv debian/marinamoji/usr/share/emacs/site-lisp/emacs-mozc/mozc.el \
+		$(EMACS_CLIENT)
+	rmdir debian/marinamoji/usr/share/emacs/site-lisp/emacs-mozc
+	grep -q '^(defvar mozc-helper-program-name "mozc_emacs_helper"' $(EMACS_CLIENT)
+	grep -q "^(provide 'mozc)" $(EMACS_CLIENT)
+	sed -i -e 's/^(defvar mozc-helper-program-name "mozc_emacs_helper"/(defvar mozc-helper-program-name "marinamoji_emacs_helper"/' \
+		-e "s/^(provide 'mozc)/(provide 'mozc)\n(provide 'marinamoji)/" $(EMACS_CLIENT)
+	chmod 644 $(EMACS_CLIENT)
+	# Man page for the only program on PATH.
 	install -d debian/marinamoji/usr/share/man/man1
-	gzip -9n < $(LINUX_PACKAGING)/data/mozc_emacs_helper.1 \
-		> debian/marinamoji/usr/share/man/man1/mozc_emacs_helper.1.gz
+	gzip -9n < debian/marinamoji_emacs_helper.1 \
+		> debian/marinamoji/usr/share/man/man1/marinamoji_emacs_helper.1.gz
+	chmod 644 debian/marinamoji/usr/share/man/man1/marinamoji_emacs_helper.1.gz
 	for bin in \
 		usr/lib/marinamoji/mozc_server \
 		usr/lib/marinamoji/mozc_tool \
 		usr/lib/marinamoji/mozc_renderer \
 		usr/lib/marinamoji/mozc_sync \
 		usr/lib/ibus-marinamoji/ibus-engine-marinamoji \
-		usr/bin/mozc_emacs_helper; do \
+		usr/bin/marinamoji_emacs_helper; do \
 		chmod 755 debian/marinamoji/$$bin; \
 	done
 
 override_dh_auto_clean:
-	dh_auto_clean
+	rm -rf $(BAZEL_ROOT)
+	rm -f src/bazel-bin src/bazel-out src/bazel-src src/bazel-testlogs src/MODULE.bazel.lock
+	rm -f debian/third_party/platforms/os debian/third_party/platforms/cpu \
+		debian/third_party/platforms/BUILD $(HOST_PLATFORM)/constraints.bzl

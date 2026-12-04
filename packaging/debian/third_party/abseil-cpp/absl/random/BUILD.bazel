@@ -1,0 +1,7 @@
+alias(
+    name = "random",
+    actual = "//:absl_system",
+    visibility = ["//visibility:public"],
+)
+
+alias(name = "distributions", actual = "//:absl_system", visibility = ["//visibility:public"])

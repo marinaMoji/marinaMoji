@@ -1,4 +1,3 @@
-# The Bazel vendor tree is a separate upstream component, not a patch.
-# Bazel convenience symlinks (src/bazel-*) and caches appear after a build
-# and must not end up in the quilt diff.
-extend-diff-ignore = "(^|/)(vendor|\.bazelisk-cache)(/|$)|(^|/)bazel-(bin|out|src|testlogs|[^/]+)$"
+# Bazel's convenience symlinks and output appear after a build and must not end
+# up in the quilt diff.
+extend-diff-ignore = "(^|/)(debian/\.bazel)(/|$)|(^|/)bazel-(bin|out|src|testlogs|[^/]+)$"

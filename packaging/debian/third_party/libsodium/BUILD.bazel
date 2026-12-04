@@ -1,0 +1,1 @@
+cc_library(name = "libsodium", linkopts = ["-lsodium"], visibility = ["//visibility:public"])

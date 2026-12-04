@@ -1,0 +1,11 @@
+alias(
+    name = "status",
+    actual = "//:absl_system",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "statusor",
+    actual = "//:absl_system",
+    visibility = ["//visibility:public"],
+)

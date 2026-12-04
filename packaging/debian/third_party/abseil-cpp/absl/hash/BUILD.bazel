@@ -1,0 +1,11 @@
+alias(
+    name = "hash",
+    actual = "//:absl_system",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "city",
+    actual = "//:absl_system",
+    visibility = ["//visibility:public"],
+)

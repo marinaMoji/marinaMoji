@@ -1,0 +1,24 @@
+cc_library(
+    name = "strings",
+    includes = ["../../sys_include"],
+    visibility = ["//visibility:public"],
+    deps = ["//:absl_system"],
+)
+
+alias(
+    name = "string_view",
+    actual = ":strings",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "str_format",
+    actual = ":strings",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "resize_and_overwrite",
+    actual = ":strings",
+    visibility = ["//visibility:public"],
+)

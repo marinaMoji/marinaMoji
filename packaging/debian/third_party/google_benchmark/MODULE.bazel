@@ -1,0 +1,5 @@
+module(
+    name = "google_benchmark",
+    version = "system",
+)
+

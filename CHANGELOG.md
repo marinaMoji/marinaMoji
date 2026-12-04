@@ -10,6 +10,13 @@ changed and, where it isn't obvious, why.
 
 ## Unreleased (2026-12-04)
 
+### Debian source package builds with Debian's own tools
+
+`packaging/debian` now builds offline with Debian sid's Bazel 7.7 and `-dev`
+packages, using Bazel stand-ins adapted from Debian's mozc, instead of a Bazel
+vendor tree. Downloaded data ships as a second orig tarball. The release `.deb`
+(`packaging/linux`) is unchanged.
+
 ### Android-related upstream changes
 
 Platform checks move from preprocessor guards to `mozc::port` predicates, and

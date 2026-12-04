@@ -1,0 +1,23 @@
+alias(
+    name = "functional",
+    actual = "//:absl_system",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "bind_front",
+    actual = "//:absl_system",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "any_invocable",
+    actual = "//:absl_system",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "function_ref",
+    actual = "//:absl_system",
+    visibility = ["//visibility:public"],
+)

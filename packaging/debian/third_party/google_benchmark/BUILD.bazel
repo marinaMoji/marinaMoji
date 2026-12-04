@@ -1,0 +1,1 @@
+cc_library(name = "benchmark", linkopts = ["-lbenchmark", "-pthread"], visibility = ["//visibility:public"])

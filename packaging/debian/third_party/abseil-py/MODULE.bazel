@@ -1,0 +1,6 @@
+module(
+    name = "abseil-py",
+    version = "system",
+)
+
+bazel_dep(name = "rules_python", version = "1.9.0")

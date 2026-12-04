@@ -23,6 +23,15 @@ MODULE.bazel.lock
 /packaging/debian/vendor/
 /packaging/debian/vendor-linux/
 
+# Data for the Debian source package (packaging/debian/fetch_thirdparty.py)
+# and debian/rules build output.
+/thirdparty/
+/packaging/debian/.bazel/
+/packaging/debian/third_party/platforms/os
+/packaging/debian/third_party/platforms/cpu
+/packaging/debian/third_party/platforms/BUILD
+/packaging/debian/third_party/platforms/host/constraints.bzl
+
 # Local artifacts from packaging/debian/qa/docker_qa.sh
 /dist/
 

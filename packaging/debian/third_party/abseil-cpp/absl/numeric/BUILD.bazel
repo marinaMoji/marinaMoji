@@ -1,0 +1,11 @@
+alias(
+    name = "numeric",
+    actual = "//:absl_system",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "bits",
+    actual = "//:absl_system",
+    visibility = ["//visibility:public"],
+)

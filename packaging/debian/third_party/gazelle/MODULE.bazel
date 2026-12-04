@@ -1,0 +1,4 @@
+module(
+    name = "gazelle",
+    version = "system",
+)

@@ -1,0 +1,2 @@
+# Dummy empty file
+exports_files(["java_lite_proto_library.bzl"])

@@ -1,0 +1,11 @@
+alias(
+    name = "types",
+    actual = "//:absl_system",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "span",
+    actual = "//:absl_system",
+    visibility = ["//visibility:public"],
+)
