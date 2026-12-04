@@ -105,6 +105,11 @@ class MozcState : public InputContextProperty {
 
   void DrawAll();
 
+  // Parses the response from mozc_server and redraws. Returns whether the
+  // server consumes the input or not (true means 'consumed'). Use this, not the
+  // parser alone, which updates state without drawing it.
+  bool ParseResponse(const mozc::commands::Output& raw_response);
+
  private:
   void DisplayUsage();
   // Sends key event to the server. If the IPC succeeds, returns true and the
@@ -132,10 +137,6 @@ class MozcState : public InputContextProperty {
   bool TrySendRawCommand(const mozc::commands::SessionCommand& command,
                          mozc::commands::Output* out,
                          std::string* out_error) const;
-
-  // Parses the response from mozc_server. Returns whether the server consumes
-  // the input or not (true means 'consumed').
-  bool ParseResponse(const mozc::commands::Output& raw_response);
 
   void ClearAll();
   void DrawPreeditInfo();

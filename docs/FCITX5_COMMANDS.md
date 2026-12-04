@@ -4,7 +4,7 @@ Command surface for [`src/unix/fcitx5/`](../src/unix/fcitx5/), matching IBus **w
 
 ## Number-row (shared bindings)
 
-Defaults come from [`session/marina_number_row_bindings_util`](../src/session/marina_number_row_bindings_util.cc) (same Settings as IBus/Windows). Physical slots use Linux/evdev or X11 (`evdev+8`) keycodes via [`fcitx_physical_slot.cc`](../src/unix/fcitx5/fcitx_physical_slot.cc).
+Defaults come from [`session/marina_number_row_bindings_util`](../src/session/marina_number_row_bindings_util.cc) (same Settings as IBus/Windows). Physical slots use X11/XKB keycodes (evdev + 8) via [`fcitx_physical_slot.cc`](../src/unix/fcitx5/fcitx_physical_slot.cc).
 
 | Action | Default chord | SessionCommand |
 |--------|---------------|----------------|

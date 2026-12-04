@@ -3,6 +3,7 @@ load(
     "//:build_defs.bzl",
     "mozc_cc_binary",
     "mozc_cc_library",
+    "mozc_cc_test",
 )
 
 package(default_visibility = ["//:__subpackages__"])
@@ -103,6 +104,16 @@ mozc_cc_library(
     ],
 )
 
+mozc_cc_test(
+    name = "fcitx_physical_slot_test",
+    srcs = ["fcitx_physical_slot_test.cc"],
+    deps = [
+        ":fcitx_physical_slot",
+        "//protocol:config_cc_proto",
+        "//testing:gunit_main",
+    ],
+)
+
 mozc_cc_library(
     name = "marina_number_row_dispatcher",
     srcs = ["marina_number_row_dispatcher.cc"],
@@ -198,18 +209,18 @@ mozc_cc_binary(
     ],
     linkshared = 1,
     linkstatic = 1,
+    visibility = ["//unix:__pkg__"],
     deps = [
         ":mozc_engine",
     ],
-    visibility = ["//unix:__pkg__"],
 )
 
 # Metadata installed next to the shared library (see unix/build_package.py).
 filegroup(
     name = "fcitx5_data",
     srcs = [
-        "marinamoji-addon.conf",
         "marinamoji.conf",
+        "marinamoji-addon.conf",
         "org.fcitx.Fcitx5.Addon.marinaMoji.metainfo.xml.in",
     ],
     visibility = ["//unix:__pkg__"],

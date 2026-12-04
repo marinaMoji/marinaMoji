@@ -37,7 +37,8 @@
 
 namespace fcitx {
 
-// Maps Linux/X11 keycodes (evdev or X11=evdev+8) to marina number-row slots.
+// Maps X11/XKB keycodes (evdev + 8), as Fcitx reports them, to marina
+// number-row slots.
 std::optional<mozc::config::MarinaPhysicalSlot> FcitxKeycodeToPhysicalSlot(
     uint32_t keycode);
 

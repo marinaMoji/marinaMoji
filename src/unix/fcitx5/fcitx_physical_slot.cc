@@ -35,49 +35,31 @@ namespace {
 using ::mozc::config::MarinaPhysicalSlot;
 using ::mozc::config::MarinaShortcutModifier;
 
-// Linux evdev KEY_* codes (linux/input-event-codes.h) and X11 keycodes
-// (evdev+8). Same mapping as unix/ibus/ibus_physical_slot.cc.
+// Linux evdev KEY_* codes (linux/input-event-codes.h). Fcitx passes X11/XKB
+// keycodes, which are evdev + 8.
 constexpr uint32_t kEvdevKey1 = 2;
 constexpr uint32_t kEvdevKey0 = 11;
 constexpr uint32_t kEvdevKeyGrave = 41;
-constexpr uint32_t kEvdevKeyBackspace = 14;
 constexpr uint32_t kX11KeycodeOffset = 8;
 
-std::optional<MarinaPhysicalSlot> SlotFromEvdevCode(uint32_t evdev_code) {
+}  // namespace
+
+std::optional<MarinaPhysicalSlot> FcitxKeycodeToPhysicalSlot(uint32_t keycode) {
+  if (keycode < kX11KeycodeOffset) {
+    return std::nullopt;
+  }
+  // Do not also try |keycode| as a raw evdev code: the two ranges overlap, so
+  // Escape (X11 9) would read as "8" and F (X11 41) as grave.
+  const uint32_t evdev_code = keycode - kX11KeycodeOffset;
   if (evdev_code >= kEvdevKey1 && evdev_code <= kEvdevKey0) {
-    const int index = static_cast<int>(evdev_code - kEvdevKey1);
     return static_cast<MarinaPhysicalSlot>(
-        static_cast<int>(MarinaPhysicalSlot::MARINA_SLOT_1) + index);
+        static_cast<int>(MarinaPhysicalSlot::MARINA_SLOT_1) +
+        static_cast<int>(evdev_code - kEvdevKey1));
   }
   if (evdev_code == kEvdevKeyGrave) {
     return MarinaPhysicalSlot::MARINA_SLOT_GRAVE;
   }
   return std::nullopt;
-}
-
-}  // namespace
-
-std::optional<MarinaPhysicalSlot> FcitxKeycodeToPhysicalSlot(uint32_t keycode) {
-  if (keycode == 0) {
-    return std::nullopt;
-  }
-  // Prefer X11 (evdev+8) when the value looks like an X11 keycode. Trying
-  // raw-evdev first mis-maps X11 KEY_1 (10) → SLOT_9 and rejects X11 KEY_5
-  // (14) as Backspace (evdev 14). Wayland/evdev paths still work via the
-  // fallback below (number-row codes 2–11 are < 10).
-  if (keycode >= kX11KeycodeOffset + kEvdevKey1) {
-    const uint32_t evdev_code = keycode - kX11KeycodeOffset;
-    if (evdev_code == kEvdevKeyBackspace) {
-      return std::nullopt;
-    }
-    if (const auto slot = SlotFromEvdevCode(evdev_code); slot.has_value()) {
-      return slot;
-    }
-  }
-  if (keycode == kEvdevKeyBackspace) {
-    return std::nullopt;
-  }
-  return SlotFromEvdevCode(keycode);
 }
 
 MarinaShortcutModifier FcitxModifiersToMarinaModifier(bool ctrl, bool shift) {

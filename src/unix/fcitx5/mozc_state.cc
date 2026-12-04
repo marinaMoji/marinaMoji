@@ -293,6 +293,11 @@ bool MozcState::ProcessKeyEvent(KeySym sym, uint32_t keycode, KeyStates state,
           // the later Shift/Ctrl key-up is treated as a Left-Shift tap and
           // immediately undoes TURN_OFF_IME (Ctrl+Shift+5 looks like a no-op).
           handler_->Clear();
+          if (is_autorepeat) {
+            // No command was sent, so there is no response to parse. Parsing
+            // the empty one would clear the preedit and pass the key on.
+            return true;
+          }
           return ParseResponse(raw_response);
         }
       }

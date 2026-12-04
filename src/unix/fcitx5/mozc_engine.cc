@@ -167,7 +167,7 @@ void MozcToggleSubAction::activate(InputContext* ic) {
   command.set_type(type_);
   mozc::commands::Output output;
   if (mozc_state->SendCommand(command, &output)) {
-    engine_->parser()->ParseResponse(output, ic);
+    mozc_state->ParseResponse(output);
   }
   // Refresh check marks on the status menu.
   update(ic);
@@ -266,7 +266,7 @@ MozcEngine::MozcEngine(Instance* instance)
     command.set_type(mozc::commands::SessionCommand::SHOW_ODORIJI_PALETTE);
     mozc::commands::Output output;
     if (mozc_state->SendCommand(command, &output)) {
-      parser_->ParseResponse(output, ic);
+      mozc_state->ParseResponse(output);
     }
   });
   toolMenu_.addAction(&odorijiPaletteAction_);
@@ -294,7 +294,7 @@ MozcEngine::MozcEngine(Instance* instance)
             : 0;
     range->set_offset(offset);
     range->set_length(abs(surrounding_text_info.relative_selected_length));
-    parser_->ParseResponse(output, ic);
+    mozc_state->ParseResponse(output);
   });
   toolMenu_.addAction(&reconversionAction_);
 
