@@ -122,3 +122,7 @@ MODULE.bazel.lock
 /build/
 /bazelisk.exe
 *.deb
+
+# Fcitx5 Docker smoke local caches
+/packaging/linux/.fcitx5-smoke-bazel/
+/packaging/linux/.fcitx5-smoke-artifacts/
