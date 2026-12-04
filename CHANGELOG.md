@@ -10,6 +10,12 @@ changed and, where it isn't obvious, why.
 
 ## Unreleased (2026-12-04)
 
+### macOS packaging
+
+The installer scripts now extract archives with `/usr/bin/ditto` instead of
+`unzip`, which upstream reports fails on the package's symlinks on macOS 27.2
+(3fc830d11).
+
 ### Data file hardening
 
 Ported from google/mozc: bounds checks for `SerializedStringArray`, the LOUDS
