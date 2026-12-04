@@ -290,19 +290,94 @@ void SendCommand(const mozc::commands::SessionCommand& command) {
   }
 }
 
-gboolean OnModeClicked(GtkWidget*, GdkEventButton*, gpointer) {
+// Same order as the IBus toolbar / IME panel mode list.
+struct ModeMenuEntry {
+  mozc::commands::CompositionMode mode;
+  const char* label_key;
+};
+constexpr ModeMenuEntry kModeMenuEntries[] = {
+    {mozc::commands::DIRECT, "MM.DirectInput"},
+    {mozc::commands::HIRAGANA, "MM.Hiragana"},
+    {mozc::commands::FULL_KATAKANA, "MM.Katakana"},
+    {mozc::commands::HALF_ASCII, "MM.Latin"},
+    {mozc::commands::FULL_ASCII, "MM.WideLatin"},
+    {mozc::commands::HALF_KATAKANA, "MM.HalfWidthKatakana"},
+};
+
+void OnModeMenuActivate(GtkMenuItem* item, gpointer /*user_data*/) {
   MozcState* state = CurrentState();
   if (state == nullptr) {
+    return;
+  }
+  gpointer p = g_object_get_data(G_OBJECT(item), "composition-mode");
+  if (p == nullptr) {
+    return;
+  }
+  // Stored as (mode + 1) so DIRECT (0) is not NULL.
+  const int mode_val = GPOINTER_TO_INT(p) - 1;
+  const auto mode =
+      static_cast<mozc::commands::CompositionMode>(mode_val);
+  // Katakana → MANYOSHU; Direct → TURN_OFF_IME (status-area parity).
+  state->SendCompositionMode(mode);
+  if (mode == mozc::commands::DIRECT) {
+    // Server status can report a comeback mode; force the toolbar icon.
+    state->SetCompositionMode(mozc::commands::DIRECT);
+  }
+  state->DrawAll();
+}
+
+gboolean ModeMenuDestroyIdle(gpointer user_data) {
+  GtkWidget* menu = static_cast<GtkWidget*>(user_data);
+  if (menu && GTK_IS_WIDGET(menu)) {
+    gtk_widget_destroy(menu);
+  }
+  return G_SOURCE_REMOVE;
+}
+
+void OnModeMenuDeactivate(GtkWidget* menu, gpointer /*user_data*/) {
+  // Short delay so the clicked item's "activate" runs before destroy.
+  if (menu) {
+    g_timeout_add(150, ModeMenuDestroyIdle, menu);
+  }
+}
+
+gboolean OnModeMenuKeyPress(GtkWidget* menu, GdkEventKey* event,
+                            gpointer /*user_data*/) {
+  if (event->keyval == GDK_KEY_Escape) {
+    gtk_menu_popdown(GTK_MENU(menu));
     return TRUE;
   }
-  mozc::commands::SessionCommand command;
-  if (state->GetCompositionMode() == mozc::commands::DIRECT) {
-    command.set_type(mozc::commands::SessionCommand::TURN_ON_IME);
-    command.set_composition_mode(mozc::commands::HIRAGANA);
-  } else {
-    command.set_type(mozc::commands::SessionCommand::TURN_OFF_IME);
+  return FALSE;
+}
+
+void ShowModeIndicatorMenu(GdkEventButton* event) {
+  if (g_mode_cell == nullptr || g_engine == nullptr) {
+    return;
   }
-  SendCommand(command);
+  GtkWidget* menu = gtk_menu_new();
+  for (const ModeMenuEntry& entry : kModeMenuEntries) {
+    GtkWidget* item = gtk_menu_item_new_with_label(
+        mozc::ibus::MarinaLocalizedString(entry.label_key));
+    g_object_set_data(G_OBJECT(item), "composition-mode",
+                      GINT_TO_POINTER(static_cast<int>(entry.mode) + 1));
+    g_signal_connect(item, "activate", G_CALLBACK(OnModeMenuActivate),
+                     nullptr);
+    gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
+  }
+  gtk_widget_show_all(menu);
+  g_signal_connect(menu, "key-press-event", G_CALLBACK(OnModeMenuKeyPress),
+                   nullptr);
+  g_signal_connect(menu, "deactivate", G_CALLBACK(OnModeMenuDeactivate),
+                   nullptr);
+  GdkEvent* ev = event ? reinterpret_cast<GdkEvent*>(event) : nullptr;
+  gtk_menu_popup_at_pointer(GTK_MENU(menu), ev);
+}
+
+gboolean OnModeClicked(GtkWidget*, GdkEventButton* event, gpointer) {
+  if (event->type != GDK_BUTTON_PRESS || event->button != 1) {
+    return FALSE;
+  }
+  ShowModeIndicatorMenu(event);
   return TRUE;
 }
 

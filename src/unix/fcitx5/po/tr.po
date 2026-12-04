@@ -67,8 +67,8 @@ msgstr ""
 
 #. Katakana letter A.
 #: mozc_engine.h:71 mozc_engine.cc:79
-msgid "Full Katakana"
-msgstr ""
+msgid "Katakana"
+msgstr "Katakana"
 
 #: mozc_engine.h:71 mozc_engine.cc:87
 msgid "Half ASCII"

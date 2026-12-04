@@ -70,10 +70,12 @@ FCITX_CONFIG_ENUM_NAME_WITH_I18N(SharedStatePolicy,
 FCITX_CONFIG_ENUM_NAME_WITH_I18N(ExpandMode, N_("Always"), N_("On Focus"),
                                  N_("Hotkey"));
 
+// MANYOSHU is the real katakana composition mode; the old full-katakana slot
+// stays in the enum for proto layout but is labeled the same for config UI.
 FCITX_CONFIG_ENUM_NAME_WITH_I18N(CompositionMode, N_("Direct"), N_("Hiragana"),
-                                 N_("Full Katakana"), N_("Half ASCII"),
+                                 N_("Katakana"), N_("Half ASCII"),
                                  N_("Full ASCII"), N_("Half Katakana"),
-                                 N_("Manyoshu"));
+                                 N_("Katakana"));
 
 FCITX_CONFIGURATION(
     MozcEngineConfig, const std::string toolPath_ = mozc::FileUtil::JoinPath(

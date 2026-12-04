@@ -205,6 +205,11 @@ bool MozcState::TrySendCompositionMode(mozc::commands::CompositionMode mode,
   DCHECK(out);
   DCHECK(out_error);
 
+  // UI "Katakana" is MANYOSHU (replaces stock full katakana).
+  if (mode == mozc::commands::FULL_KATAKANA) {
+    mode = mozc::commands::MANYOSHU;
+  }
+
   mozc::commands::SessionCommand command;
   if (mode == mozc::commands::DIRECT) {
     command.set_type(mozc::commands::SessionCommand::TURN_OFF_IME);
@@ -457,10 +462,6 @@ void MozcState::SetCompositionMode(mozc::commands::CompositionMode mode,
 }
 
 void MozcState::SendCompositionMode(mozc::commands::CompositionMode mode) {
-  // marinaMoji: IBus remaps UI "Katakana" to Manyōshū; do the same here.
-  if (mode == mozc::commands::FULL_KATAKANA) {
-    mode = mozc::commands::MANYOSHU;
-  }
   std::string error;
   mozc::commands::Output raw_response;
   if (TrySendCompositionMode(mode, &raw_response, &error)) {

@@ -67,8 +67,8 @@ msgstr "全角英数"
 
 #. Katakana letter A.
 #: mozc_engine.h:59 mozc_engine.cc:68
-msgid "Full Katakana"
-msgstr "全角カナ"
+msgid "Katakana"
+msgstr "カタカナ"
 
 #: mozc_engine.h:59 mozc_engine.cc:76
 msgid "Half ASCII"
@@ -142,8 +142,6 @@ msgstr "候補を縦に並べる"
 msgid "Reconversion"
 msgstr "再変換"
 
-msgid "Manyoshu"
-msgstr "万葉仮名"
 
 msgid "Traditional kanji (Kyūjitai)"
 msgstr "旧字体"

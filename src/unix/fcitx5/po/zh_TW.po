@@ -71,7 +71,7 @@ msgstr "全形 ASCII"
 
 #. Katakana letter A.
 #: mozc_engine.h:72 mozc_engine.cc:79
-msgid "Full Katakana"
+msgid "Katakana"
 msgstr "全形片假名"
 
 #: mozc_engine.h:72 mozc_engine.cc:87

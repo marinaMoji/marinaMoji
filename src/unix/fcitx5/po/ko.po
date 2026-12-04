@@ -68,7 +68,7 @@ msgstr "전각 아스키"
 
 #. Katakana letter A.
 #: mozc_engine.h:59 mozc_engine.cc:68
-msgid "Full Katakana"
+msgid "Katakana"
 msgstr "전각 가타카나"
 
 #: mozc_engine.h:59 mozc_engine.cc:76

@@ -79,10 +79,11 @@ const struct CompositionModeInfo {
         mozc::commands::HIRAGANA,
     },
     {
+        // Menu / display slot for Katakana (activate remaps to MANYOSHU).
         "marinamoji-mode-katakana_full",
         "fcitx_marinamoji_katakana_full",
         "\xe3\x82\xa2",  // Katakana letter A.
-        N_("Full Katakana"),
+        N_("Katakana"),
         mozc::commands::FULL_KATAKANA,
     },
     {
@@ -109,11 +110,11 @@ const struct CompositionModeInfo {
         mozc::commands::HALF_KATAKANA,
     },
     {
-        // marinaMoji: Manyōshū composition mode (index must match commands.proto).
+        // Internal MANYOSHU mode — shown as Katakana (replaces full katakana).
         "marinamoji-mode-manyoshu",
         "fcitx_marinamoji_katakana_full",
-        "\xe8\x90\xac",  // 万
-        N_("Manyoshu"),
+        "\xe3\x82\xa2",  // Katakana letter A (not 万).
+        N_("Katakana"),
         mozc::commands::MANYOSHU,
     },
 };
@@ -131,7 +132,8 @@ MozcModeSubAction::MozcModeSubAction(MozcEngine* engine,
 bool MozcModeSubAction::isChecked(InputContext* ic) const {
   auto* mozc_state = engine_->mozcState(ic);
   const auto current = mozc_state->GetCompositionMode();
-  // marinaMoji: UI Katakana and Manyōshū share the same checked state.
+  // Katakana menu entry (FULL_KATAKANA) is checked whenever the session is
+  // in MANYOSHU — that is the real katakana mode.
   if (mode_ == mozc::commands::FULL_KATAKANA ||
       mode_ == mozc::commands::MANYOSHU) {
     return current == mozc::commands::FULL_KATAKANA ||
@@ -142,25 +144,37 @@ bool MozcModeSubAction::isChecked(InputContext* ic) const {
 
 void MozcModeSubAction::activate(InputContext* ic) {
   auto* mozc_state = engine_->mozcState(ic);
-  // SendCompositionMode remaps FULL_KATAKANA → MANYOSHU.
+  // Katakana → MANYOSHU (SendCompositionMode remaps FULL_KATAKANA).
   mozc_state->SendCompositionMode(mode_);
 }
 
 MozcModeAction::MozcModeAction(MozcEngine* engine) : engine_(engine) {}
 
+namespace {
+mozc::commands::CompositionMode ModeForDisplay(
+    mozc::commands::CompositionMode mode) {
+  // Session reports MANYOSHU; show it as the Katakana menu entry.
+  return mode == mozc::commands::MANYOSHU ? mozc::commands::FULL_KATAKANA
+                                          : mode;
+}
+}  // namespace
+
 std::string MozcModeAction::shortText(InputContext* ic) const {
-  const auto mode = engine_->mozcState(ic)->GetCompositionMode();
+  const auto mode =
+      ModeForDisplay(engine_->mozcState(ic)->GetCompositionMode());
   const auto& info = kPropCompositionModes[mode];
   return stringutils::concat(info.label, " - ", _(info.description));
 }
 
 std::string MozcModeAction::longText(InputContext* ic) const {
-  const auto mode = engine_->mozcState(ic)->GetCompositionMode();
+  const auto mode =
+      ModeForDisplay(engine_->mozcState(ic)->GetCompositionMode());
   return _(kPropCompositionModes[mode].description);
 }
 
 std::string MozcModeAction::icon(InputContext* ic) const {
-  const auto mode = engine_->mozcState(ic)->GetCompositionMode();
+  const auto mode =
+      ModeForDisplay(engine_->mozcState(ic)->GetCompositionMode());
   return kPropCompositionModes[mode].icon;
 }
 
@@ -211,10 +225,10 @@ MozcEngine::MozcEngine(Instance* instance)
       client_(createClient()),
       factory_([this](InputContext& ic) { return new MozcState(&ic, this); }) {
   pool_ = std::make_unique<MozcClientPool>(GetSharedStatePolicy());
-  // marinaMoji: Manyōshū instead of Full Katakana in the mode menu.
+  // Katakana menu entry uses FULL_KATAKANA and remaps to MANYOSHU on activate.
   for (auto command :
        {mozc::commands::DIRECT, mozc::commands::HIRAGANA,
-        mozc::commands::MANYOSHU, mozc::commands::HALF_ASCII,
+        mozc::commands::FULL_KATAKANA, mozc::commands::HALF_ASCII,
         mozc::commands::FULL_ASCII, mozc::commands::HALF_KATAKANA}) {
     modeActions_.push_back(std::make_unique<MozcModeSubAction>(this, command));
   }
@@ -229,7 +243,7 @@ MozcEngine::MozcEngine(Instance* instance)
   {
     const mozc::commands::CompositionMode modes[] = {
         mozc::commands::DIRECT,     mozc::commands::HIRAGANA,
-        mozc::commands::MANYOSHU,   mozc::commands::HALF_ASCII,
+        mozc::commands::FULL_KATAKANA, mozc::commands::HALF_ASCII,
         mozc::commands::FULL_ASCII, mozc::commands::HALF_KATAKANA};
     for (size_t i = 0; i < modeActions_.size() && i < FCITX_ARRAY_SIZE(modes);
          ++i) {
@@ -432,14 +446,16 @@ void MozcEngine::save() {
 std::string MozcEngine::subMode(const fcitx::InputMethodEntry& /*entry*/,
                                 fcitx::InputContext& ic) {
   auto* mozc_state = mozcState(&ic);
-  return _(kPropCompositionModes[mozc_state->GetCompositionMode()].description);
+  const auto mode = ModeForDisplay(mozc_state->GetCompositionMode());
+  return _(kPropCompositionModes[mode].description);
 }
 
 std::string MozcEngine::subModeIconImpl(
     const fcitx::InputMethodEntry& /*unused*/, fcitx::InputContext& ic) {
   auto* mozc_state = mozcState(&ic);
   // Icon ids must not go through gettext.
-  return kPropCompositionModes[mozc_state->GetCompositionMode()].icon;
+  const auto mode = ModeForDisplay(mozc_state->GetCompositionMode());
+  return kPropCompositionModes[mode].icon;
 }
 
 MozcState* MozcEngine::mozcState(InputContext* ic) {

@@ -70,7 +70,7 @@ msgstr "Полноширинная ASCII"
 
 #. Katakana letter A.
 #: mozc_engine.h:72 mozc_engine.cc:79
-msgid "Full Katakana"
+msgid "Katakana"
 msgstr "Полная Катакана"
 
 #: mozc_engine.h:72 mozc_engine.cc:87
