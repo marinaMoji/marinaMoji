@@ -18,15 +18,7 @@ Decided 2026-12-04. Each needs the stated work first.
 - `4296ee6ca` Use ClientFactory::NewClient and ClientInterface in mac and emacs.
 - `86086e39e` Extract ClientImpl to client_impl.h and keep only ClientFactory in client.h.
 
-## Undecided (1)
-
-
-
-### Upstream version number (3.35.6354). Does not affect our product version or update checks. It does set the engine version shown to users and the Windows MSI version number.
-
-- `0136c3578` Update the version: 3.34.6345 → 3.35.6354
-
-## Done (57)
+## Done (71)
 
 Applied and pushed 2026-12-04. Tested locally on macOS; CI passed afterwards.
 
@@ -111,30 +103,21 @@ Applied and pushed 2026-12-04. Tested locally on macOS; CI passed afterwards.
 - `777853eba` Share a single `TextRenderer` among Win32 windows (#1615)
 - `955b59193` Remove `GdiTextRenderer` (#1628)
 
-## Take with a platform check (13)
+### Version 3.35.6354, Windows toolchain and CI, Qt build script, test settings. 221 tests pass on macOS. Qt was not rebuilt locally; CI is the first real build. `6559df1a0` was already applied, and `18129c1b7` was redone by hand in our `windows.yaml`.
 
-Build tooling; only CI or a package build can verify it.
-
-### Windows toolchain and workflow. Your windows.yaml differs from upstream.
-
+- `0136c3578` Update the version: 3.34.6345 → 3.35.6354
 - `6559df1a0` bzlmod: Update `rules_cc` to 0.2.22 (#1557)
 - `1527a4cd1` Update Windows LLVM build dependency from 20.1.1 to 23.1.6.
 - `3e50599d5` Use zstd LLVM archives with Python 3.14+ (#1631)
 - `da09f2cf3` Set CRT features explicitly in the transition (#1632)
 - `ebe10d6c8` Port `BAZEL_*OPTS` support to clang-cl x86 patch (#1633)
 - `18129c1b7` Use pwsh instead of cmd in Windows GitHub Actions workflow.
-
-### Qt build script. Includes dropping print support and other unused Qt features.
-
 - `105805b00` Refactor build_qt.py helpers and make QT_CONFIGURE_COMMON immutable.
 - `8d9df2af8` Extract Qt source archive once and build out-of-source in build_qt.py.
 - `8a3d9b46f` Skip separate Qt host-tools build for native builds in build_qt.py.
 - `d24042b1c` Disable unused freetype, permissions, and printsupport features in Qt builds.
 - `de4c799c9` Add --fastbuild mode to build_qt.py to skip shipping optimizations.
 - `e16f149f3` Import progress_printer and vs_util as modules in build_qt.py.
-
-### Test settings and unused Bazel configs.
-
 - `85866c039` Serialize local execution and raise timeout for macOS Objective-C tests.
 
 ## Skip (11)

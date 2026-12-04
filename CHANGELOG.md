@@ -10,6 +10,13 @@ changed and, where it isn't obvious, why.
 
 ## Unreleased (2026-12-04)
 
+### Engine version 3.35.6354, and build tooling from upstream
+
+The Mozc version shown to users and used for the Windows MSI is now
+3.35.6354; our product version is unchanged. Windows builds use LLVM 23.1.6 and
+PowerShell CI steps. The Qt build script is upstream's new one, and Qt is built
+without FreeType, permissions or print support.
+
 ### Linux: Reconversion no longer deletes the selected text
 
 On GNOME Wayland the panel menu could take focus for a moment, which cancelled
