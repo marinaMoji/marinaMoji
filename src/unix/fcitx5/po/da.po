@@ -27,9 +27,10 @@ msgstr "Om marinaMoji"
 msgid "Add Word"
 msgstr "Tilføj ord"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:52
 msgid "All"
-msgstr ""
+msgstr "Alle"
 
 #: mozc_engine.h:55
 msgid "Always"
@@ -47,17 +48,20 @@ msgstr "Ordbogsværktøj"
 msgid "Direct"
 msgstr "Direkte"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:79
 msgid "Expand Usage (Requires vertical candidate list)"
-msgstr ""
+msgstr "Udfold anvendelse (kræver lodret kandidatliste)"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:83
 msgid "Fix embedded preedit cursor at the beginning of the preedit"
-msgstr ""
+msgstr "Fastgør markøren i den indlejrede forhåndsredigering ved starten"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:52
 msgid "Follow Global Configuration"
-msgstr ""
+msgstr "Følg den globale konfiguration"
 
 #. Full width ASCII letter A.
 #: mozc_engine.h:60 mozc_engine.cc:84
@@ -91,9 +95,10 @@ msgstr "Hottast"
 msgid "Hotkey to expand usage"
 msgstr "Hottast til at udvide anvendelse"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:70
 msgid "Initial Mode"
-msgstr ""
+msgstr "Starttilstand"
 
 #: org.fcitx.Fcitx5.Addon.Mozc.metainfo.xml.in:8
 msgid "Japanese input method based on Mozc"
@@ -107,9 +112,10 @@ msgstr ""
 msgid "marinaMoji for Fcitx 5"
 msgstr "marinaMoji til Fcitx 5"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:53
 msgid "No"
-msgstr ""
+msgstr "Nej"
 
 #: mozc_engine.h:55
 msgid "On Focus"
@@ -126,17 +132,20 @@ msgstr "Tryk på %s for at vise anvendelser."
 msgid "Press Escape to go back"
 msgstr "Tryk på Escape for at gå tilbage"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:53
 msgid "Program"
-msgstr ""
+msgstr "Program"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:73
 msgid "Shared Input State"
-msgstr ""
+msgstr "Delt inputtilstand"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:75
 msgid "Vertical candidate list"
-msgstr ""
+msgstr "Lodret kandidatliste"
 
 msgid "Preferences..."
 msgstr "Konfigurationsværktøj..."
@@ -146,3 +155,23 @@ msgstr "Tilføj ord..."
 
 msgid "Dictionary Tool..."
 msgstr "Ordbogsværktøj..."
+
+# Machine translation, not proofread.
+msgid "Traditional kanji (Kyūjitai)"
+msgstr "Traditionelle kanji (Kyūjitai)"
+
+# Machine translation, not proofread.
+msgid "Live conversion"
+msgstr "Direkte konvertering"
+
+# Machine translation, not proofread.
+msgid "Privacy mode"
+msgstr "Privat tilstand"
+
+# Machine translation, not proofread.
+msgid "Odoriji (iteration marks)"
+msgstr "Odoriji (gentagelsestegn)"
+
+# Machine translation, not proofread.
+msgid "Reconversion"
+msgstr "Genkonvertering"

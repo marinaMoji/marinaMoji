@@ -38,6 +38,25 @@ constexpr LocalizedEntry kEntries[] = {
      "半角カタカナ"},
 
     // Toolbar button tooltips.
+    {"MM.TraditionalKanji", "Traditional kanji (Kyūjitai)",
+     "Kanji traditionnels (kyūjitai)", "伝統漢字（旧字体）"},
+    // Linux only.
+    {"MM.DictTooltip", "Add word (left-click) / Dictionary tool (right-click)",
+     "Ajouter un mot (clic gauche) / Outil dictionnaire (clic droit)",
+     "単語登録（左クリック）／辞書ツール（右クリック）"},
+    // Fcitx5 only: cues shown after a toggle, and the IPC failure message.
+    {"MM.TraditionalKanjiOn", "Traditional kanji (kyū)",
+     "Kanji traditionnels (kyū)", "旧字体"},
+    {"MM.ModernKanjiOn", "Modern kanji (shin)", "Kanji modernes (shin)",
+     "新字体"},
+    {"MM.LiveConversionOn", "Live conversion on",
+     "Conversion en direct activée", "ライブ変換オン"},
+    {"MM.LiveConversionOff", "Live conversion off",
+     "Conversion en direct désactivée", "ライブ変換オフ"},
+    {"MM.NoResult", "No result", "Aucun résultat", "結果なし"},
+    {"MM.EngineError", "Could not reach the conversion engine",
+     "Impossible de joindre le moteur de conversion",
+     "変換エンジンに接続できません"},
     {"MM.LiveConversion", "Live conversion", "Conversion en direct",
      "ライブ変換"},
     {"MM.CharacterComposer", "Character composer", "Compositeur de caractères",

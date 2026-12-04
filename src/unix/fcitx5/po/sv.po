@@ -147,3 +147,23 @@ msgstr "Lägg till ord..."
 
 msgid "Dictionary Tool..."
 msgstr "Ordboksverktyg..."
+
+# Machine translation, not proofread.
+msgid "Traditional kanji (Kyūjitai)"
+msgstr "Traditionella kanji (Kyūjitai)"
+
+# Machine translation, not proofread.
+msgid "Live conversion"
+msgstr "Direktkonvertering"
+
+# Machine translation, not proofread.
+msgid "Privacy mode"
+msgstr "Sekretessläge"
+
+# Machine translation, not proofread.
+msgid "Odoriji (iteration marks)"
+msgstr "Odoriji (upprepningstecken)"
+
+# Machine translation, not proofread.
+msgid "Reconversion"
+msgstr "Omkonvertering"

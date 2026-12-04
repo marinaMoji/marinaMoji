@@ -29,9 +29,10 @@ msgstr "marinaMoji 정보"
 msgid "Add Word"
 msgstr "단어 추가"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:52
 msgid "All"
-msgstr ""
+msgstr "모두"
 
 #: mozc_engine.h:55
 msgid "Always"
@@ -57,9 +58,10 @@ msgstr "어법 확장 (세로 후보 목록 필요)"
 msgid "Fix embedded preedit cursor at the beginning of the preedit"
 msgstr "사전편집 시작 부분에 포함된 사전편집 커서 수정"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:52
 msgid "Follow Global Configuration"
-msgstr ""
+msgstr "전역 설정 따르기"
 
 #. Full width ASCII letter A.
 #: mozc_engine.h:60 mozc_engine.cc:84
@@ -109,9 +111,10 @@ msgstr "marinaMoji 설정"
 msgid "marinaMoji for Fcitx 5"
 msgstr "Fcitx5용 marinaMoji"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:53
 msgid "No"
-msgstr ""
+msgstr "아니요"
 
 #: mozc_engine.h:55
 msgid "On Focus"
@@ -128,13 +131,15 @@ msgstr "%s 키를 눌러 사용법을 표시합니다."
 msgid "Press Escape to go back"
 msgstr "돌아가려면 Esc 키를 눌러 취소합니다"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:53
 msgid "Program"
-msgstr ""
+msgstr "프로그램"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:73
 msgid "Shared Input State"
-msgstr ""
+msgstr "입력 상태 공유"
 
 #: mozc_engine.h:75
 msgid "Vertical candidate list"
@@ -148,3 +153,23 @@ msgstr "단어 추가..."
 
 msgid "Dictionary Tool..."
 msgstr "사전 도구..."
+
+# Machine translation, not proofread.
+msgid "Traditional kanji (Kyūjitai)"
+msgstr "정체 한자 (구자체)"
+
+# Machine translation, not proofread.
+msgid "Live conversion"
+msgstr "실시간 변환"
+
+# Machine translation, not proofread.
+msgid "Privacy mode"
+msgstr "개인정보 보호 모드"
+
+# Machine translation, not proofread.
+msgid "Odoriji (iteration marks)"
+msgstr "오도리지 (반복 부호)"
+
+# Machine translation, not proofread.
+msgid "Reconversion"
+msgstr "재변환"

@@ -31,104 +31,124 @@ msgstr "Tất cả"
 msgid "Program"
 msgstr "Chương trình"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:65
 msgid "No"
-msgstr ""
+msgstr "Không"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:67
 msgid "Always"
-msgstr ""
+msgstr "Luôn luôn"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:67
 msgid "On Focus"
-msgstr ""
+msgstr "Khi được chọn"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:68
 msgid "Hotkey"
-msgstr ""
+msgstr "Phím tắt"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:70 mozc_engine.cc:65
 msgid "Direct"
-msgstr ""
+msgstr "Trực tiếp"
 
+# Machine translation, not proofread.
 #. Hiragana letter A in UTF-8.
 #: mozc_engine.h:70 mozc_engine.cc:72
 msgid "Hiragana"
-msgstr ""
+msgstr "Hiragana"
 
 #. Katakana letter A.
 #: mozc_engine.h:71 mozc_engine.cc:79
 msgid "Katakana"
 msgstr "Katakana"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:71 mozc_engine.cc:87
 msgid "Half ASCII"
-msgstr ""
+msgstr "ASCII nửa chiều rộng"
 
+# Machine translation, not proofread.
 #. Full width ASCII letter A.
 #: mozc_engine.h:72 mozc_engine.cc:95
 msgid "Full ASCII"
-msgstr ""
+msgstr "ASCII toàn chiều rộng"
 
+# Machine translation, not proofread.
 #. Half width Katakana letter A.
 #: mozc_engine.h:72 mozc_engine.cc:102
 msgid "Half Katakana"
-msgstr ""
+msgstr "Katakana nửa chiều rộng"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:82
 msgid "Initial Mode"
-msgstr ""
+msgstr "Chế độ ban đầu"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:85
 msgid "Shared Input State"
-msgstr ""
+msgstr "Chia sẻ trạng thái nhập"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:87
 msgid "Vertical candidate list"
-msgstr ""
+msgstr "Danh sách ứng viên dọc"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:91
 msgid "Expand Usage (Requires vertical candidate list)"
-msgstr ""
+msgstr "Mở rộng cách dùng (cần danh sách ứng viên dọc)"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:95
 msgid "Fix embedded preedit cursor at the beginning of the preedit"
-msgstr ""
+msgstr "Cố định con trỏ soạn thảo nhúng ở đầu"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:97
 msgid "Hotkey to expand usage"
-msgstr ""
+msgstr "Phím tắt mở rộng cách dùng"
 
 #: mozc_engine.h:100 mozc_engine.cc:184
 msgid "Configuration Tool"
 msgstr "Công Cụ Cấu Hình"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:102 mozc_engine.cc:192
 msgid "Dictionary Tool"
-msgstr ""
+msgstr "Công cụ từ điển"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:104 mozc_engine.cc:200
 msgid "Add Word"
-msgstr ""
+msgstr "Thêm từ"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:106 mozc_engine.cc:207
 msgid "About marinaMoji"
-msgstr ""
+msgstr "Giới thiệu marinaMoji"
 
+# Machine translation, not proofread.
 #. We don't have a good library option for this, just do the simple
 #. replace. absl's runtime parsed format string is too copmlex.
 #: mozc_response_parser.cc:189
 #, c-format
 msgid "Press %s to show usages."
-msgstr ""
+msgstr "Nhấn %s để xem cách dùng."
 
 #: mozc_engine.cc:156 mozc_engine.cc:157
 msgid "marinaMoji Settings"
 msgstr ""
 
+# Machine translation, not proofread.
 #: mozc_state.cc:460
 msgid "Press Escape to go back"
-msgstr ""
+msgstr "Nhấn Escape để quay lại"
 
 #: org.fcitx.Fcitx5.Addon.Mozc.metainfo.xml.in:7
 msgid "marinaMoji for Fcitx 5"
@@ -140,3 +160,31 @@ msgstr "Kiểu gõ Tiếng Nhật dựa trên Mozc"
 
 msgid "Preferences..."
 msgstr "Công Cụ Cấu Hình..."
+
+# Machine translation, not proofread.
+msgid "Traditional kanji (Kyūjitai)"
+msgstr "Kanji truyền thống (Kyūjitai)"
+
+# Machine translation, not proofread.
+msgid "Live conversion"
+msgstr "Chuyển đổi trực tiếp"
+
+# Machine translation, not proofread.
+msgid "Privacy mode"
+msgstr "Chế độ riêng tư"
+
+# Machine translation, not proofread.
+msgid "Odoriji (iteration marks)"
+msgstr "Odoriji (dấu lặp)"
+
+# Machine translation, not proofread.
+msgid "Reconversion"
+msgstr "Chuyển đổi lại"
+
+# Machine translation, not proofread.
+msgid "Add a word..."
+msgstr "Thêm từ..."
+
+# Machine translation, not proofread.
+msgid "Dictionary Tool..."
+msgstr "Công cụ từ điển..."

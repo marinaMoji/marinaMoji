@@ -22,6 +22,10 @@ constexpr const char* kKeys[] = {
     "MM.KaeritenHint",  "MM.SymbolsHint",      "MM.UserSymbolsHint",
     "MM.KeyboardShortcuts",
     "MM.Script",        "MM.Composition",      "MM.Close",
+    "MM.TraditionalKanji",    "MM.DictTooltip",
+    "MM.TraditionalKanjiOn",  "MM.ModernKanjiOn",
+    "MM.LiveConversionOn",    "MM.LiveConversionOff",
+    "MM.EngineError",         "MM.NoResult",
 };
 
 class MarinaLocalizedStringTest : public ::testing::Test {

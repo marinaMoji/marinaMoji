@@ -48,53 +48,63 @@ msgstr "Sözcük Aracı"
 msgid "Direct"
 msgstr "Doğrudan"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:91
 msgid "Expand Usage (Requires vertical candidate list)"
-msgstr ""
+msgstr "Kullanımı genişlet (dikey aday listesi gerekir)"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:95
 msgid "Fix embedded preedit cursor at the beginning of the preedit"
-msgstr ""
+msgstr "Gömülü ön düzenleme imlecini başta sabitle"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:64
 msgid "Follow Global Configuration"
-msgstr ""
+msgstr "Genel yapılandırmayı izle"
 
+# Machine translation, not proofread.
 #. Full width ASCII letter A.
 #: mozc_engine.h:72 mozc_engine.cc:95
 msgid "Full ASCII"
-msgstr ""
+msgstr "Tam genişlikte ASCII"
 
 #. Katakana letter A.
 #: mozc_engine.h:71 mozc_engine.cc:79
 msgid "Katakana"
 msgstr "Katakana"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:71 mozc_engine.cc:87
 msgid "Half ASCII"
-msgstr ""
+msgstr "Yarım genişlikte ASCII"
 
+# Machine translation, not proofread.
 #. Half width Katakana letter A.
 #: mozc_engine.h:72 mozc_engine.cc:102
 msgid "Half Katakana"
-msgstr ""
+msgstr "Yarım genişlikte katakana"
 
+# Machine translation, not proofread.
 #. Hiragana letter A in UTF-8.
 #: mozc_engine.h:70 mozc_engine.cc:72
 msgid "Hiragana"
-msgstr ""
+msgstr "Hiragana"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:68
 msgid "Hotkey"
-msgstr ""
+msgstr "Kısayol tuşu"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:97
 msgid "Hotkey to expand usage"
-msgstr ""
+msgstr "Kullanımı genişletme kısayolu"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:82
 msgid "Initial Mode"
-msgstr ""
+msgstr "Başlangıç kipi"
 
 #: org.fcitx.Fcitx5.Addon.Mozc.metainfo.xml.in:8
 msgid "Japanese input method based on Mozc"
@@ -108,36 +118,43 @@ msgstr ""
 msgid "marinaMoji for Fcitx 5"
 msgstr ""
 
+# Machine translation, not proofread.
 #: mozc_engine.h:65
 msgid "No"
-msgstr ""
+msgstr "Hayır"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:67
 msgid "On Focus"
-msgstr ""
+msgstr "Odaklanınca"
 
+# Machine translation, not proofread.
 #. We don't have a good library option for this, just do the simple
 #. replace. absl's runtime parsed format string is too copmlex.
 #: mozc_response_parser.cc:189
 #, c-format
 msgid "Press %s to show usages."
-msgstr ""
+msgstr "Kullanımları göstermek için %s tuşuna basın."
 
+# Machine translation, not proofread.
 #: mozc_state.cc:460
 msgid "Press Escape to go back"
-msgstr ""
+msgstr "Geri dönmek için Escape tuşuna basın"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:65
 msgid "Program"
-msgstr ""
+msgstr "Program"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:85
 msgid "Shared Input State"
-msgstr ""
+msgstr "Paylaşılan giriş durumu"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:87
 msgid "Vertical candidate list"
-msgstr ""
+msgstr "Dikey aday listesi"
 
 msgid "Preferences..."
 msgstr "Yapılandırma Aracı..."
@@ -147,3 +164,23 @@ msgstr "Sözcük Ekle..."
 
 msgid "Dictionary Tool..."
 msgstr "Sözcük Aracı..."
+
+# Machine translation, not proofread.
+msgid "Traditional kanji (Kyūjitai)"
+msgstr "Geleneksel kanji (Kyūjitai)"
+
+# Machine translation, not proofread.
+msgid "Live conversion"
+msgstr "Anlık dönüştürme"
+
+# Machine translation, not proofread.
+msgid "Privacy mode"
+msgstr "Gizlilik kipi"
+
+# Machine translation, not proofread.
+msgid "Odoriji (iteration marks)"
+msgstr "Odoriji (yineleme imleri)"
+
+# Machine translation, not proofread.
+msgid "Reconversion"
+msgstr "Yeniden dönüştürme"

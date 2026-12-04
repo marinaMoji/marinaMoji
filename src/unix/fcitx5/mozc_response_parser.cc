@@ -57,6 +57,7 @@
 #include "unix/fcitx5/mozc_engine.h"
 #include "unix/fcitx5/mozc_state.h"
 #include "unix/fcitx5/surrounding_text_util.h"
+#include "unix/ibus/marina_localized_string.h"
 
 namespace fcitx {
 
@@ -426,12 +427,12 @@ bool MozcResponseParser::ParseResponse(const mozc::commands::Output& response,
   if (response.has_config()) {
     if (response.config().has_use_traditional_kanji()) {
       mozc_state->SetAuxString(response.config().use_traditional_kanji()
-                                   ? "Traditional kanji (kyū)"
-                                   : "Modern kanji (shin)");
+                                   ? mozc::ibus::MarinaLocalizedString("MM.TraditionalKanjiOn")
+                                   : mozc::ibus::MarinaLocalizedString("MM.ModernKanjiOn"));
     } else if (response.config().has_use_live_conversion()) {
       mozc_state->SetAuxString(response.config().use_live_conversion()
-                                   ? "Live conversion on"
-                                   : "Live conversion off");
+                                   ? mozc::ibus::MarinaLocalizedString("MM.LiveConversionOn")
+                                   : mozc::ibus::MarinaLocalizedString("MM.LiveConversionOff"));
     }
   }
 
@@ -468,7 +469,7 @@ void MozcResponseParser::ParseResult(const mozc::commands::Result& result,
   auto* mozc_state = engine_->mozcState(ic);
   switch (result.type()) {
     case mozc::commands::Result::NONE: {
-      mozc_state->SetAuxString("No result");  // not a fatal error.
+      mozc_state->SetAuxString(mozc::ibus::MarinaLocalizedString("MM.NoResult"));  // not a fatal error.
       break;
     }
     case mozc::commands::Result::STRING: {

@@ -151,3 +151,23 @@ msgstr "添加單詞..."
 
 msgid "Dictionary Tool..."
 msgstr "字典工具..."
+
+# Machine translation, not proofread.
+msgid "Traditional kanji (Kyūjitai)"
+msgstr "傳統漢字（舊字體）"
+
+# Machine translation, not proofread.
+msgid "Live conversion"
+msgstr "即時轉換"
+
+# Machine translation, not proofread.
+msgid "Privacy mode"
+msgstr "隱私模式"
+
+# Machine translation, not proofread.
+msgid "Odoriji (iteration marks)"
+msgstr "踊字（疊字符號）"
+
+# Machine translation, not proofread.
+msgid "Reconversion"
+msgstr "重新轉換"

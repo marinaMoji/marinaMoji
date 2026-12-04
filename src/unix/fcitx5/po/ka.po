@@ -148,3 +148,23 @@ msgstr "სიტყვის დამატება..."
 
 msgid "Dictionary Tool..."
 msgstr "ლექსიკონის პროგრამა..."
+
+# Machine translation, not proofread.
+msgid "Traditional kanji (Kyūjitai)"
+msgstr "ტრადიციული კანჯი (Kyūjitai)"
+
+# Machine translation, not proofread.
+msgid "Live conversion"
+msgstr "ცოცხალი გარდაქმნა"
+
+# Machine translation, not proofread.
+msgid "Privacy mode"
+msgstr "კონფიდენციალურობის რეჟიმი"
+
+# Machine translation, not proofread.
+msgid "Odoriji (iteration marks)"
+msgstr "ოდორიჯი (გამეორების ნიშნები)"
+
+# Machine translation, not proofread.
+msgid "Reconversion"
+msgstr "ხელახლა გარდაქმნა"

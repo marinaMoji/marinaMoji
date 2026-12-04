@@ -20,17 +20,19 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:94 mozc_engine.cc:198
 msgid "About marinaMoji"
-msgstr ""
+msgstr "Über marinaMoji"
 
 #: mozc_engine.h:92 mozc_engine.cc:191
 msgid "Add Word"
 msgstr "Wort hinzufügen"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:52
 msgid "All"
-msgstr ""
+msgstr "Alle"
 
 #: mozc_engine.h:55
 msgid "Always"
@@ -48,49 +50,57 @@ msgstr "Wörterbuchwerkzeug"
 msgid "Direct"
 msgstr "Direkt"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:79
 msgid "Expand Usage (Requires vertical candidate list)"
-msgstr ""
+msgstr "Verwendung ausklappen (erfordert vertikale Kandidatenliste)"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:83
 msgid "Fix embedded preedit cursor at the beginning of the preedit"
-msgstr ""
+msgstr "Cursor der eingebetteten Vorbearbeitung am Anfang fixieren"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:52
 msgid "Follow Global Configuration"
-msgstr ""
+msgstr "Globaler Konfiguration folgen"
 
+# Machine translation, not proofread.
 #. Full width ASCII letter A.
 #: mozc_engine.h:60 mozc_engine.cc:84
 msgid "Full ASCII"
-msgstr ""
+msgstr "ASCII volle Breite"
 
 #. Katakana letter A.
 #: mozc_engine.h:59 mozc_engine.cc:68
 msgid "Katakana"
 msgstr "Katakana"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:59 mozc_engine.cc:76
 msgid "Half ASCII"
-msgstr ""
+msgstr "ASCII halbe Breite"
 
+# Machine translation, not proofread.
 #. Half width Katakana letter A.
 #: mozc_engine.h:60 mozc_engine.cc:91
 msgid "Half Katakana"
-msgstr ""
+msgstr "Katakana halbe Breite"
 
+# Machine translation, not proofread.
 #. Hiragana letter A in UTF-8.
 #: mozc_engine.h:58 mozc_engine.cc:61
 msgid "Hiragana"
-msgstr ""
+msgstr "Hiragana"
 
 #: mozc_engine.h:56
 msgid "Hotkey"
 msgstr "Kurzbefehl"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:85
 msgid "Hotkey to expand usage"
-msgstr ""
+msgstr "Tastenkürzel zum Ausklappen der Verwendung"
 
 #: mozc_engine.h:70
 msgid "Initial Mode"
@@ -108,36 +118,42 @@ msgstr ""
 msgid "marinaMoji for Fcitx 5"
 msgstr ""
 
+# Machine translation, not proofread.
 #: mozc_engine.h:53
 msgid "No"
-msgstr ""
+msgstr "Nein"
 
 #: mozc_engine.h:55
 msgid "On Focus"
 msgstr "Im Fokus"
 
+# Machine translation, not proofread.
 #. We don't have a good library option for this, just do the simple
 #. replace. absl's runtime parsed format string is too copmlex.
 #: mozc_response_parser.cc:175
 #, c-format
 msgid "Press %s to show usages."
-msgstr ""
+msgstr "%s drücken, um Verwendungen anzuzeigen."
 
+# Machine translation, not proofread.
 #: mozc_state.cc:426
 msgid "Press Escape to go back"
-msgstr ""
+msgstr "Zum Zurückgehen Esc drücken"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:53
 msgid "Program"
-msgstr ""
+msgstr "Programm"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:73
 msgid "Shared Input State"
-msgstr ""
+msgstr "Gemeinsamer Eingabestatus"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:75
 msgid "Vertical candidate list"
-msgstr ""
+msgstr "Vertikale Kandidatenliste"
 
 msgid "Preferences..."
 msgstr "Konfigurationswerkzeug..."
@@ -147,3 +163,23 @@ msgstr "Wort hinzufügen..."
 
 msgid "Dictionary Tool..."
 msgstr "Wörterbuchwerkzeug..."
+
+# Machine translation, not proofread.
+msgid "Traditional kanji (Kyūjitai)"
+msgstr "Traditionelle Kanji (Kyūjitai)"
+
+# Machine translation, not proofread.
+msgid "Live conversion"
+msgstr "Live-Konvertierung"
+
+# Machine translation, not proofread.
+msgid "Privacy mode"
+msgstr "Privatmodus"
+
+# Machine translation, not proofread.
+msgid "Odoriji (iteration marks)"
+msgstr "Odoriji (Wiederholungszeichen)"
+
+# Machine translation, not proofread.
+msgid "Reconversion"
+msgstr "Rückumwandlung"

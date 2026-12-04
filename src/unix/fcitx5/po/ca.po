@@ -19,21 +19,25 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:94 mozc_engine.cc:198
 msgid "About marinaMoji"
-msgstr ""
+msgstr "Quant al marinaMoji"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:92 mozc_engine.cc:191
 msgid "Add Word"
-msgstr ""
+msgstr "Afegeix una paraula"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:52
 msgid "All"
-msgstr ""
+msgstr "Tots"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:55
 msgid "Always"
-msgstr ""
+msgstr "Sempre"
 
 #: mozc_engine.h:88 mozc_engine.cc:175
 msgid "Configuration Tool"
@@ -43,57 +47,68 @@ msgstr "Eina de configuració"
 msgid "Dictionary Tool"
 msgstr "Eina de diccionari"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:58 mozc_engine.cc:54
 msgid "Direct"
-msgstr ""
+msgstr "Directe"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:79
 msgid "Expand Usage (Requires vertical candidate list)"
-msgstr ""
+msgstr "Desplega l'ús (requereix la llista vertical de candidats)"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:83
 msgid "Fix embedded preedit cursor at the beginning of the preedit"
-msgstr ""
+msgstr "Fixa el cursor de la preedició incrustada a l'inici"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:52
 msgid "Follow Global Configuration"
-msgstr ""
+msgstr "Segueix la configuració global"
 
+# Machine translation, not proofread.
 #. Full width ASCII letter A.
 #: mozc_engine.h:60 mozc_engine.cc:84
 msgid "Full ASCII"
-msgstr ""
+msgstr "ASCII d'amplada completa"
 
 #. Katakana letter A.
 #: mozc_engine.h:59 mozc_engine.cc:68
 msgid "Katakana"
 msgstr "Katakana"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:59 mozc_engine.cc:76
 msgid "Half ASCII"
-msgstr ""
+msgstr "ASCII d'amplada mitjana"
 
+# Machine translation, not proofread.
 #. Half width Katakana letter A.
 #: mozc_engine.h:60 mozc_engine.cc:91
 msgid "Half Katakana"
-msgstr ""
+msgstr "Katakana d'amplada mitjana"
 
+# Machine translation, not proofread.
 #. Hiragana letter A in UTF-8.
 #: mozc_engine.h:58 mozc_engine.cc:61
 msgid "Hiragana"
-msgstr ""
+msgstr "Hiragana"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:56
 msgid "Hotkey"
-msgstr ""
+msgstr "Tecla de drecera"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:85
 msgid "Hotkey to expand usage"
-msgstr ""
+msgstr "Drecera per desplegar l'ús"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:70
 msgid "Initial Mode"
-msgstr ""
+msgstr "Mode inicial"
 
 #: org.fcitx.Fcitx5.Addon.Mozc.metainfo.xml.in:8
 msgid "Japanese input method based on Mozc"
@@ -107,39 +122,70 @@ msgstr ""
 msgid "marinaMoji for Fcitx 5"
 msgstr ""
 
+# Machine translation, not proofread.
 #: mozc_engine.h:53
 msgid "No"
-msgstr ""
+msgstr "No"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:55
 msgid "On Focus"
-msgstr ""
+msgstr "En obtenir el focus"
 
+# Machine translation, not proofread.
 #. We don't have a good library option for this, just do the simple
 #. replace. absl's runtime parsed format string is too copmlex.
 #: mozc_response_parser.cc:175
 #, c-format
 msgid "Press %s to show usages."
-msgstr ""
+msgstr "Premeu %s per mostrar els usos."
 
+# Machine translation, not proofread.
 #: mozc_state.cc:426
 msgid "Press Escape to go back"
-msgstr ""
+msgstr "Premeu Esc per tornar enrere"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:53
 msgid "Program"
-msgstr ""
+msgstr "Programa"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:73
 msgid "Shared Input State"
-msgstr ""
+msgstr "Estat d'entrada compartit"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:75
 msgid "Vertical candidate list"
-msgstr ""
+msgstr "Llista vertical de candidats"
 
 msgid "Preferences..."
 msgstr "Eina de configuració..."
 
 msgid "Dictionary Tool..."
 msgstr "Eina de diccionari..."
+
+# Machine translation, not proofread.
+msgid "Traditional kanji (Kyūjitai)"
+msgstr "Kanji tradicionals (Kyūjitai)"
+
+# Machine translation, not proofread.
+msgid "Live conversion"
+msgstr "Conversió en directe"
+
+# Machine translation, not proofread.
+msgid "Privacy mode"
+msgstr "Mode privat"
+
+# Machine translation, not proofread.
+msgid "Odoriji (iteration marks)"
+msgstr "Odoriji (marques de repetició)"
+
+# Machine translation, not proofread.
+msgid "Reconversion"
+msgstr "Reconversió"
+
+# Machine translation, not proofread.
+msgid "Add a word..."
+msgstr "Afegeix una paraula..."

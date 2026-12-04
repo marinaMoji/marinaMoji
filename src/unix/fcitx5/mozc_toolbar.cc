@@ -729,14 +729,16 @@ void EnsureToolbarWindow() {
       "marinamoji-trad-btn",
       g_dark ? "toolbar_shin_dark.svg" : "toolbar_shin_light.svg",
       G_CALLBACK(OnTraditionalClicked));
-  gtk_widget_set_tooltip_text(g_trad_btn, "Traditional kanji (Kyūjitai)");
+  gtk_widget_set_tooltip_text(
+      g_trad_btn, mozc::ibus::MarinaLocalizedString("MM.TraditionalKanji"));
   gtk_box_pack_start(GTK_BOX(g_box), g_trad_btn, FALSE, FALSE, 0);
 
   g_live_btn = MakeIconButton(
       "marinamoji-live-btn",
       g_dark ? "toolbar_live_off_dark.svg" : "toolbar_live_off_light.svg",
       G_CALLBACK(OnLiveClicked));
-  gtk_widget_set_tooltip_text(g_live_btn, "Live conversion");
+  gtk_widget_set_tooltip_text(
+      g_live_btn, mozc::ibus::MarinaLocalizedString("MM.LiveConversion"));
   gtk_box_pack_start(GTK_BOX(g_box), g_live_btn, FALSE, FALSE, 0);
 
   g_symbols_btn = MakeIconButton(
@@ -763,7 +765,7 @@ void EnsureToolbarWindow() {
     gtk_widget_set_size_request(g_dict_cell, kCellSize, kCellSize);
     gtk_widget_set_can_focus(g_dict_cell, FALSE);
     gtk_widget_set_tooltip_text(
-        g_dict_cell, "Add word (left-click) / Dictionary tool (right-click)");
+        g_dict_cell, mozc::ibus::MarinaLocalizedString("MM.DictTooltip"));
     gtk_widget_add_events(g_dict_cell, GDK_BUTTON_PRESS_MASK);
     g_signal_connect(g_dict_cell, "button-press-event",
                      G_CALLBACK(OnDictButtonPress), nullptr);

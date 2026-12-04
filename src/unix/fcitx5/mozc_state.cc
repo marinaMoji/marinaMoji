@@ -61,6 +61,7 @@
 #include "unix/fcitx5/mozc_engine.h"
 #include "unix/fcitx5/mozc_response_parser.h"
 #include "unix/fcitx5/surrounding_text_util.h"
+#include "unix/ibus/marina_localized_string.h"
 
 namespace fcitx {
 namespace {
@@ -362,7 +363,7 @@ void MozcState::SelectCandidate(int32_t id) {
   mozc::commands::Output raw_response;
   if (!TrySendClick(id, &raw_response, &error)) {
     LOG(ERROR) << "IPC failed. error=" << error;
-    SetAuxString(error);
+    SetAuxString(mozc::ibus::MarinaLocalizedString("MM.EngineError"));
     DrawAll();
   } else {
     ParseResponse(raw_response);

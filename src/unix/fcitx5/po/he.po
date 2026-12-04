@@ -29,73 +29,88 @@ msgstr "על אודות marinaMoji"
 msgid "Add Word"
 msgstr "הוספת מילה"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:52
 msgid "All"
-msgstr ""
+msgstr "הכול"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:55
 msgid "Always"
-msgstr ""
+msgstr "תמיד"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:88 mozc_engine.cc:175
 msgid "Configuration Tool"
-msgstr ""
+msgstr "כלי התצורה"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:90 mozc_engine.cc:183
 msgid "Dictionary Tool"
-msgstr ""
+msgstr "כלי המילון"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:58 mozc_engine.cc:54
 msgid "Direct"
-msgstr ""
+msgstr "ישיר"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:79
 msgid "Expand Usage (Requires vertical candidate list)"
-msgstr ""
+msgstr "הרחבת השימוש (דורשת רשימת מועמדים אנכית)"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:83
 msgid "Fix embedded preedit cursor at the beginning of the preedit"
-msgstr ""
+msgstr "קיבוע סמן העריכה המוקדמת המוטמעת בתחילתה"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:52
 msgid "Follow Global Configuration"
-msgstr ""
+msgstr "לפי התצורה הכללית"
 
+# Machine translation, not proofread.
 #. Full width ASCII letter A.
 #: mozc_engine.h:60 mozc_engine.cc:84
 msgid "Full ASCII"
-msgstr ""
+msgstr "ASCII ברוחב מלא"
 
 #. Katakana letter A.
 #: mozc_engine.h:59 mozc_engine.cc:68
 msgid "Katakana"
 msgstr "Katakana"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:59 mozc_engine.cc:76
 msgid "Half ASCII"
-msgstr ""
+msgstr "ASCII בחצי רוחב"
 
+# Machine translation, not proofread.
 #. Half width Katakana letter A.
 #: mozc_engine.h:60 mozc_engine.cc:91
 msgid "Half Katakana"
-msgstr ""
+msgstr "קטקנה בחצי רוחב"
 
+# Machine translation, not proofread.
 #. Hiragana letter A in UTF-8.
 #: mozc_engine.h:58 mozc_engine.cc:61
 msgid "Hiragana"
-msgstr ""
+msgstr "היראגנה"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:56
 msgid "Hotkey"
-msgstr ""
+msgstr "מקש קיצור"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:85
 msgid "Hotkey to expand usage"
-msgstr ""
+msgstr "מקש קיצור להרחבת השימוש"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:70
 msgid "Initial Mode"
-msgstr ""
+msgstr "מצב התחלתי"
 
 #: org.fcitx.Fcitx5.Addon.Mozc.metainfo.xml.in:8
 msgid "Japanese input method based on Mozc"
@@ -109,36 +124,71 @@ msgstr ""
 msgid "marinaMoji for Fcitx 5"
 msgstr ""
 
+# Machine translation, not proofread.
 #: mozc_engine.h:53
 msgid "No"
-msgstr ""
+msgstr "לא"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:55
 msgid "On Focus"
-msgstr ""
+msgstr "בעת קבלת מיקוד"
 
+# Machine translation, not proofread.
 #. We don't have a good library option for this, just do the simple
 #. replace. absl's runtime parsed format string is too copmlex.
 #: mozc_response_parser.cc:176
 #, c-format
 msgid "Press %s to show usages."
-msgstr ""
+msgstr "יש ללחוץ על %s להצגת שימושים."
 
+# Machine translation, not proofread.
 #: mozc_state.cc:426
 msgid "Press Escape to go back"
-msgstr ""
+msgstr "יש ללחוץ על Escape לחזרה"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:53
 msgid "Program"
-msgstr ""
+msgstr "תוכנית"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:73
 msgid "Shared Input State"
-msgstr ""
+msgstr "מצב קלט משותף"
 
+# Machine translation, not proofread.
 #: mozc_engine.h:75
 msgid "Vertical candidate list"
-msgstr ""
+msgstr "רשימת מועמדים אנכית"
 
 msgid "Add a word..."
 msgstr "הוספת מילה..."
+
+# Machine translation, not proofread.
+msgid "Traditional kanji (Kyūjitai)"
+msgstr "קאנג׳י מסורתי (Kyūjitai)"
+
+# Machine translation, not proofread.
+msgid "Live conversion"
+msgstr "המרה חיה"
+
+# Machine translation, not proofread.
+msgid "Privacy mode"
+msgstr "מצב פרטיות"
+
+# Machine translation, not proofread.
+msgid "Odoriji (iteration marks)"
+msgstr "אודוריג׳י (סימני חזרה)"
+
+# Machine translation, not proofread.
+msgid "Reconversion"
+msgstr "המרה מחדש"
+
+# Machine translation, not proofread.
+msgid "Preferences..."
+msgstr "העדפות..."
+
+# Machine translation, not proofread.
+msgid "Dictionary Tool..."
+msgstr "כלי המילון..."

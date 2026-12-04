@@ -150,3 +150,23 @@ msgstr "Добавить слово..."
 
 msgid "Dictionary Tool..."
 msgstr "Инструмент словаря..."
+
+# Machine translation, not proofread.
+msgid "Traditional kanji (Kyūjitai)"
+msgstr "Традиционные кандзи (Kyūjitai)"
+
+# Machine translation, not proofread.
+msgid "Live conversion"
+msgstr "Преобразование на лету"
+
+# Machine translation, not proofread.
+msgid "Privacy mode"
+msgstr "Приватный режим"
+
+# Machine translation, not proofread.
+msgid "Odoriji (iteration marks)"
+msgstr "Одоридзи (знаки повтора)"
+
+# Machine translation, not proofread.
+msgid "Reconversion"
+msgstr "Повторное преобразование"
