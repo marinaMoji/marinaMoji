@@ -15,6 +15,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <optional>
 #include <string>
 
 #include "base/file_util.h"
@@ -65,6 +66,9 @@ MozcEngine* g_engine = nullptr;
 TrackableObjectReference<InputContext> g_ic;
 std::unique_ptr<EventSourceTime> g_gtk_pump;
 guint g_pending_hide_id = 0;
+// Composer child processes and result deliveries still outstanding.
+int g_composer_jobs = 0;
+constexpr uint64_t kGtkPumpIntervalUsec = 20 * 1000;
 constexpr guint kHideDelayMs = 250;
 
 bool g_dark = false;
@@ -96,15 +100,34 @@ void PumpGtkEvents() {
   }
 }
 
+// Whether anything still depends on the GTK main loop being run.
+bool GtkPumpNeeded() {
+  return (g_window != nullptr && gtk_widget_get_visible(g_window)) ||
+         MozcSymbolsPaletteVisible() || g_pending_hide_id != 0 ||
+         g_composer_jobs > 0;
+}
+
+// Starts the timer, or restarts it after it stopped itself.
 void EnsureGtkPump(Instance* instance) {
-  if (g_gtk_pump || instance == nullptr) {
+  if (g_gtk_pump) {
+    if (!g_gtk_pump->isEnabled()) {
+      g_gtk_pump->setNextInterval(kGtkPumpIntervalUsec);
+      g_gtk_pump->setEnabled(true);
+    }
+    return;
+  }
+  if (instance == nullptr) {
     return;
   }
   g_gtk_pump = instance->eventLoop().addTimeEvent(
-      CLOCK_MONOTONIC, now(CLOCK_MONOTONIC), 20 * 1000,
+      CLOCK_MONOTONIC, now(CLOCK_MONOTONIC) + kGtkPumpIntervalUsec, 0,
       [](EventSourceTime* source, uint64_t) {
         PumpGtkEvents();
-        source->setNextInterval(20 * 1000);
+        if (GtkPumpNeeded()) {
+          source->setNextInterval(kGtkPumpIntervalUsec);
+        } else {
+          source->setEnabled(false);
+        }
         return true;
       });
   if (g_gtk_pump) {
@@ -466,23 +489,26 @@ void ReshowToolbarAfterComposer() {
   MozcToolbarShow(g_engine, ic);
 }
 
+void FinishComposerDelivery(PendingComposerFlush* pending) {
+  --g_composer_jobs;
+  ReshowToolbarAfterComposer();
+  delete pending;
+}
+
 gboolean OnPendingComposerFlush(gpointer data) {
   auto* pending = static_cast<PendingComposerFlush*>(data);
   InputContext* target = pending->target.get();
   if (target == nullptr) {  // Closed meanwhile: drop the result.
-    ReshowToolbarAfterComposer();
-    delete pending;
+    FinishComposerDelivery(pending);
     return G_SOURCE_REMOVE;
   }
   if (g_engine != nullptr &&
       g_engine->TryFlushPendingToolbarCommit(target)) {
-    ReshowToolbarAfterComposer();
-    delete pending;
+    FinishComposerDelivery(pending);
     return G_SOURCE_REMOVE;
   }
   if (--pending->attempts_left <= 0) {
-    ReshowToolbarAfterComposer();
-    delete pending;
+    FinishComposerDelivery(pending);
     return G_SOURCE_REMOVE;
   }
   return G_SOURCE_CONTINUE;
@@ -504,6 +530,7 @@ void FinishComposerRead(ComposerChild* child, GIOChannel* source) {
       g_timeout_add(200, OnPendingComposerFlush, pending);
     }
   } else {
+    --g_composer_jobs;
     ReshowToolbarAfterComposer();
   }
   g_io_channel_shutdown(source, FALSE, nullptr);
@@ -531,6 +558,7 @@ gboolean OnComposerOutput(GIOChannel* source, GIOCondition condition,
 
 void OnComposerChildExited(GPid pid, gint /*status*/, gpointer /*data*/) {
   g_spawn_close_pid(pid);
+  --g_composer_jobs;
 }
 
 void OnComposerClicked(GtkWidget*, gpointer) {
@@ -562,6 +590,7 @@ void OnComposerClicked(GtkWidget*, gpointer) {
     ReshowToolbarAfterComposer();
     return;
   }
+  g_composer_jobs += 2;  // The child itself, and delivery of its output.
   g_child_watch_add(pid, OnComposerChildExited, nullptr);
   GIOChannel* channel = g_io_channel_unix_new(out_fd);
   g_io_channel_set_encoding(channel, nullptr, nullptr);
@@ -630,19 +659,36 @@ GtkWidget* MakeIconButton(const char* name, const char* icon,
   return btn;
 }
 
+// The toolbar positions itself, which needs X11 (XWayland under Wayland).
+// GDK_BACKEND is set only while GTK opens its display: left in place it would
+// apply to all of fcitx5 and everything fcitx5 starts.
+bool InitGtkOnX11() {
+  const char* display = g_getenv("DISPLAY");
+  const bool force_x11 = display != nullptr && display[0] != '\0';
+  const char* current = g_getenv("GDK_BACKEND");
+  const std::optional<std::string> saved =
+      current ? std::optional<std::string>(current) : std::nullopt;
+  if (force_x11) {
+    g_setenv("GDK_BACKEND", "x11", TRUE);
+  }
+  int argc = 0;
+  char** argv = nullptr;
+  const bool ok = gtk_init_check(&argc, &argv);
+  if (force_x11) {
+    if (saved) {
+      g_setenv("GDK_BACKEND", saved->c_str(), TRUE);
+    } else {
+      g_unsetenv("GDK_BACKEND");
+    }
+  }
+  return ok;
+}
+
 void EnsureToolbarWindow() {
   if (g_window != nullptr) {
     return;
   }
-  if (g_getenv("DISPLAY") != nullptr && g_getenv("DISPLAY")[0] != '\0') {
-    const char* backend = g_getenv("GDK_BACKEND");
-    if (backend == nullptr || g_ascii_strcasecmp(backend, "x11") != 0) {
-      g_setenv("GDK_BACKEND", "x11", TRUE);
-    }
-  }
-  int argc = 0;
-  char** argv = nullptr;
-  if (!gtk_init_check(&argc, &argv)) {
+  if (!InitGtkOnX11()) {
     FCITX_ERROR() << "marinamoji toolbar: gtk_init_check failed";
     return;
   }
