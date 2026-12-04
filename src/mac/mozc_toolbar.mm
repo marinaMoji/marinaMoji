@@ -1876,8 +1876,8 @@ void MozcSymbolsPalettePreviewShow() {
   objc_setAssociatedObject(self, "symbolsPaletteCtrl", ctrl,
                            OBJC_ASSOCIATION_RETAIN_NONATOMIC);
   g_symbols_palette_visible = true;
-  [ctrl showWindow:nil];
-  [ctrl.window makeKeyAndOrderFront:nil];
+  // Order the panel front without making it key: the application being typed in
+  // has to keep keyboard focus so that a clicked symbol can be inserted.
   [ctrl.window orderFrontRegardless];
 }
 
