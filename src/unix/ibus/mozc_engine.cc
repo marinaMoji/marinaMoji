@@ -102,9 +102,10 @@ const absl::Duration kSyncDataInterval = absl::Minutes(5);
 // rather than a genuine focus change. See odoriji_property_show_time_.
 const absl::Duration kOdorijiPropertyFocusOutGrace = absl::Milliseconds(500);
 
-// Ctrl+Shift+7/8: candidate window (or toolbar) can bounce focus for a beat
-// even with WindowDoesNotAcceptFocus. Suppress Hide/Revert so IBus does not
-// PREEDIT_COMMIT into a half-deleted buffer (stray newline).
+  // Ctrl+Shift+7/8 and Reconversion (menu or key): candidate window / panel
+  // menu can bounce focus for a beat. Suppress Hide/Revert so IBus does not
+  // PREEDIT_COMMIT into a half-deleted buffer (stray newline) or RevertSession
+  // a just-started reverse conversion after delete_surrounding (empty buffer).
 const absl::Duration kRelatedCandidatesFocusOutGrace =
     absl::Milliseconds(600);
 
@@ -483,6 +484,9 @@ void MozcEngine::FocusOut(IbusEngineWrapper* engine) {
     // Drop the IBus preedit *without* committing. Focus bounce after
     // delete_surrounding(0) otherwise PREEDIT_COMMITs into the hole and can
     // leave a stray newline; keeping the Mozc conversion + candidate list.
+    // Same grace covers CONVERT_REVERSE (Reconversion menu / Reconvert key):
+    // RevertSession would cancel the conversion *without* restoring
+    // source_text, so a prior delete_surrounding left an empty buffer.
     // Also skip the toolbar hide — that brief gear flash is what users see.
     MaybeLogIbusDebug("engine.selection",
                       "focus_out_suppress_related_candidates");
@@ -1795,19 +1799,27 @@ bool MozcEngine::ExecuteCallback(IbusEngineWrapper* engine,
   const bool related_or_components =
       callback_command.type() == commands::SessionCommand::CONVERT_RELATED ||
       callback_command.type() == commands::SessionCommand::CONVERT_COMPONENTS;
+  const bool is_convert_reverse =
+      callback_command.type() == commands::SessionCommand::CONVERT_REVERSE;
   const bool replace_selection =
-      callback_command.type() == commands::SessionCommand::CONVERT_REVERSE ||
+      is_convert_reverse ||
       (related_or_components &&
        (new_output.has_preedit() || new_output.has_candidate_window()));
   // Preceding delete (offset < 0) is the well-tested path. Forward delete
   // (offset == 0) is required when Wayland leaves the caret at the *start*
   // of the highlight. Related/components defer the delete until a candidate
-  // is committed so Escape leaves the original character visible. CONVERT_
-  // REVERSE still deletes immediately (classic reconvert).
+  // is committed so Escape leaves the original character visible.
+  //
+  // CONVERT_REVERSE used to delete immediately (classic reconvert). On GNOME
+  // Wayland the IBus panel menu (and sometimes the candidate window) bounces
+  // FocusOut within a few ms; FocusOut → RevertSession then canceled the
+  // conversion without restoring source_text, so the buffer stayed empty
+  // ("reconversion changes the characters, then deletes them"). Defer the
+  // delete like related/components and arm the same FocusOut grace below.
   if (replace_selection && resolved_selection.can_delete &&
       resolved_selection.deletion_offset <= 0 &&
       resolved_selection.deletion_length > 0) {
-    if (related_or_components) {
+    if (related_or_components || is_convert_reverse) {
       pending_selection_deletion_.active = true;
       pending_selection_deletion_.can_delete = true;
       pending_selection_deletion_.offset = resolved_selection.deletion_offset;
@@ -1824,7 +1836,7 @@ bool MozcEngine::ExecuteCallback(IbusEngineWrapper* engine,
     }
   }
 
-  if (related_or_components) {
+  if (related_or_components || is_convert_reverse) {
     related_candidates_show_time_ = Clock::GetAbslTime();
   }
 

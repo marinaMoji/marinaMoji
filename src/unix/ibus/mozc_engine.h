@@ -290,14 +290,16 @@ class MozcEngine : public EngineInterface {
   // if it lands within the debounce window below.
   absl::Time odoriji_property_show_time_;
 
-  // marinaMoji: set when Ctrl+Shift+7/8 just opened a candidate list. A brief
-  // FocusOut (candidate/toolbar) must not Hide/Revert or the preedit is
-  // PREEDIT_COMMIT'd into a buffer that already lost the selection.
+  // marinaMoji: set when Ctrl+Shift+7/8 or CONVERT_REVERSE just opened a
+  // candidate/preedit list. A brief FocusOut (panel menu / candidate/toolbar)
+  // must not Hide/Revert or the preedit is PREEDIT_COMMIT'd into a buffer that
+  // already lost the selection (or Revert wipes reconvert without restore).
   absl::Time related_candidates_show_time_ = absl::InfinitePast();
 
-  // marinaMoji: related/components leave the selection in the document until
-  // the user picks a candidate. Deletion range is stored here and applied in
-  // UpdateResult; Escape clears it without deleting.
+  // marinaMoji: related/components/reconvert leave the selection in the
+  // document until the user picks a candidate (or commits reconvert). Deletion
+  // range is stored here and applied in UpdateResult; Escape / suppressed
+  // FocusOut clears it without deleting.
   struct PendingSelectionDeletion {
     bool active = false;
     bool can_delete = false;

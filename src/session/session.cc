@@ -1721,7 +1721,10 @@ bool Session::Revert(commands::Command* command) {
 
   command->mutable_output()->set_consumed(true);
   ClearUndoContext();
-  keep_app_selection_ = false;
+  // Same as EditCancel: reverse conversion must put source_text back when the
+  // IME already deleted the selection. Linux IBus FocusOut → RevertSession
+  // used to cancel without restoring, leaving an empty buffer after reconvert.
+  TryCancelConvertReverse(command);
 
   SetStateToPredompositionAndCancel(context_.get());
   Output(command);
