@@ -2,21 +2,9 @@
 
 Upstream commits not yet in marinaMoji. Sorted from commit messages and file overlap, with targeted checks of the "Ask you" areas. Not every diff has been read. Edit the groups as you see fit.
 
-## Agreed in principle, with conditions (12)
+## Agreed in principle, with conditions (6)
 
 Decided 2026-12-04. Each needs the stated work first.
-
-### Windows language bar removal. We have our own toolbar. Upstream keeps the taskbar mode button; our edits to the removed legacy buttons go with them. Needs a Windows test of the mode icon, its menu and hiding it. Tracked in #180.
-
-- `6a4cd6294` Remove legacy LangBar support in Windows (#1599)
-- `66ebd06df` Remove legacy images used by the removed legacy LangBar.
-- `8e9b62176` Fold TipLangBarToggleButton into TipLangBarButton (#1614)
-- `ddb881ad5` Remove unused visibility specs (last referenced in codebase over 205 days ago)
-
-### Windows text renderer. Needs Windows testing, including missing-font detection and the variant palette. Tracked in #179.
-
-- `777853eba` Share a single `TextRenderer` among Win32 windows (#1615)
-- `955b59193` Remove `GdiTextRenderer` (#1628)
 
 ### macOS installer. Ours is deliberately robust: show that the upstream version does everything ours does BEFORE removing any code.
 
@@ -38,7 +26,7 @@ Decided 2026-12-04. Each needs the stated work first.
 
 - `0136c3578` Update the version: 3.34.6345 → 3.35.6354
 
-## Done (51)
+## Done (57)
 
 Applied and pushed 2026-12-04. Tested locally on macOS; CI passed afterwards.
 
@@ -113,6 +101,15 @@ Applied and pushed 2026-12-04. Tested locally on macOS; CI passed afterwards.
 - `64c4cb9de` Rename the internal SPELLING_CORRECTION attributes to READING_CORRECTION.
 - `0ee75dd8f` Select platform IPC backends via mozc_select in ipc/BUILD.
 - `e8463bd27` Remove unused C++ header codegen modes from data generators
+
+### Windows language bar removal (#180) and text renderer (#179). Hand-tested on Windows ARM64; mode icon themes not tested (Windows not activated). Rebased onto the Reconversion menu item after that test.
+
+- `6a4cd6294` Remove legacy LangBar support in Windows (#1599)
+- `66ebd06df` Remove legacy images used by the removed legacy LangBar.
+- `8e9b62176` Fold TipLangBarToggleButton into TipLangBarButton (#1614)
+- `ddb881ad5` Remove unused visibility specs (last referenced in codebase over 205 days ago)
+- `777853eba` Share a single `TextRenderer` among Win32 windows (#1615)
+- `955b59193` Remove `GdiTextRenderer` (#1628)
 
 ## Take with a platform check (13)
 

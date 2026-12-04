@@ -10,6 +10,13 @@ changed and, where it isn't obvious, why.
 
 ## Unreleased (2026-12-04)
 
+### Windows: legacy Language Bar removed, one text renderer
+
+Ported from upstream. The extra buttons on the old floating Language Bar are
+gone; the taskbar mode button and its menu stay. The candidate windows share
+one DirectWrite text renderer and the GDI fallback is gone, so if Direct2D or
+DirectWrite cannot start there is no candidate window.
+
 ### Upstream cleanup, stage 3
 
 No intended behaviour change. More platform and channel checks are `if
