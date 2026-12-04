@@ -44,6 +44,7 @@
 #include "base/file_util.h"
 #include "base/system_util.h"
 #include "protocol/commands.pb.h"
+#include "protocol/config.pb.h"
 #include "unix/fcitx5/i18nwrapper.h"
 #include "unix/fcitx5/mozc_client_interface.h"
 #include "unix/fcitx5/mozc_client_pool.h"
@@ -69,7 +70,8 @@ FCITX_CONFIG_ENUM_NAME_WITH_I18N(ExpandMode, N_("Always"), N_("On Focus"),
 
 FCITX_CONFIG_ENUM_NAME_WITH_I18N(CompositionMode, N_("Direct"), N_("Hiragana"),
                                  N_("Full Katakana"), N_("Half ASCII"),
-                                 N_("Full ASCII"), N_("Half Katakana"));
+                                 N_("Full ASCII"), N_("Half Katakana"),
+                                 N_("Manyoshu"));
 
 FCITX_CONFIGURATION(
     MozcEngineConfig, const std::string toolPath_ = mozc::FileUtil::JoinPath(
@@ -115,6 +117,22 @@ class MozcModeSubAction : public SimpleAction {
  private:
   MozcEngine* engine_;
   mozc::commands::CompositionMode mode_;
+};
+
+// Checkable SessionCommand toggle (traditional kanji, live conversion, privacy).
+class MozcToggleSubAction : public SimpleAction {
+ public:
+  using ConfigGetter = bool (*)(const mozc::config::Config&);
+  MozcToggleSubAction(MozcEngine* engine,
+                      mozc::commands::SessionCommand::CommandType type,
+                      ConfigGetter getter, const char* label);
+  bool isChecked(fcitx::InputContext* ic) const override;
+  void activate(fcitx::InputContext* ic) override;
+
+ private:
+  MozcEngine* engine_;
+  mozc::commands::SessionCommand::CommandType type_;
+  ConfigGetter getter_;
 };
 
 class MozcEngine final : public InputMethodEngineV2 {
@@ -168,6 +186,11 @@ class MozcEngine final : public InputMethodEngineV2 {
   SimpleAction configToolAction_, dictionaryToolAction_, addWordAction_,
       aboutAction_;
   SimpleAction separatorAction_;
+  SimpleAction odorijiPaletteAction_;
+  SimpleAction reconversionAction_;
+  std::unique_ptr<MozcToggleSubAction> traditionalKanjiAction_;
+  std::unique_ptr<MozcToggleSubAction> liveConversionAction_;
+  std::unique_ptr<MozcToggleSubAction> privacyModeAction_;
   Menu toolMenu_;
   MozcEngineConfig config_;
   bool deactivating_ = false;

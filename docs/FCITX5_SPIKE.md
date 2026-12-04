@@ -102,11 +102,15 @@ Sources: [`src/unix/fcitx5/`](../src/unix/fcitx5/), `@fcitx5` in [`src/MODULE.ba
 - Debian package / `//unix:package` integration
 - Fcitx4
 
+## Commands (follow-up)
+
+Number-row chords + status-menu marina actions are wired; see
+[FCITX5_COMMANDS.md](FCITX5_COMMANDS.md). Toolbar / Symbols Palette chrome is still out of scope.
+
 ## Suggested next step
 
-On a real Linux Fcitx5 desktop (or a richer Docker desktop image):
+On a real Linux Fcitx5 desktop:
 
-1. Install with the scripts above (as a normal user session).
-2. Select **marinaMoji** in `fcitx5-configtool`.
-3. Type a short conversion in a GTK/Qt app.
-4. Port marina-specific UI/commands from `unix/ibus/`.
+1. Reinstall the rebuilt `fcitx5-marinamoji.so`.
+2. Confirm Ctrl+Shift+3 (shin/kyū), Ctrl+Shift+4 (Manyōshū), Ctrl+Shift+1 (odoriji).
+3. Optionally design Fcitx-native chrome for toolbar/palette later.

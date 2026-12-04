@@ -95,6 +95,28 @@ mozc_cc_library(
 )
 
 mozc_cc_library(
+    name = "fcitx_physical_slot",
+    srcs = ["fcitx_physical_slot.cc"],
+    hdrs = ["fcitx_physical_slot.h"],
+    deps = [
+        "//protocol:config_cc_proto",
+    ],
+)
+
+mozc_cc_library(
+    name = "marina_number_row_dispatcher",
+    srcs = ["marina_number_row_dispatcher.cc"],
+    hdrs = ["marina_number_row_dispatcher.h"],
+    deps = [
+        ":fcitx_physical_slot",
+        ":mozc_client_interface",
+        "//protocol:commands_cc_proto",
+        "//protocol:config_cc_proto",
+        "//session:marina_number_row_bindings_util",
+    ],
+)
+
+mozc_cc_library(
     name = "mozc_engine",
     srcs = [
         "mozc_engine.cc",
@@ -109,6 +131,7 @@ mozc_cc_library(
     deps = [
         ":fcitx_key_util",
         ":i18nwrapper",
+        ":marina_number_row_dispatcher",
         ":mozc_client_pool",
         ":surrounding_text_util",
         "//base:init_mozc",
@@ -119,6 +142,7 @@ mozc_cc_library(
         "//base:vlog",
         "//protocol:candidate_window_cc_proto",
         "//protocol:commands_cc_proto",
+        "//protocol:config_cc_proto",
         "@fcitx5",
     ] + select({
         ":without_server": [

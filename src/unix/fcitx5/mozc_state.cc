@@ -49,17 +49,49 @@
 
 #include "absl/log/check.h"
 #include "absl/log/log.h"
+#include "absl/time/clock.h"
+#include "absl/time/time.h"
 #include "base/process.h"
 #include "base/vlog.h"
 #include "protocol/commands.pb.h"
 #include "protocol/config.pb.h"
 #include "unix/fcitx5/fcitx_key_event_handler.h"
 #include "unix/fcitx5/i18nwrapper.h"
+#include "unix/fcitx5/marina_number_row_dispatcher.h"
 #include "unix/fcitx5/mozc_engine.h"
 #include "unix/fcitx5/mozc_response_parser.h"
 #include "unix/fcitx5/surrounding_text_util.h"
 
 namespace fcitx {
+namespace {
+
+bool HasModifier(const mozc::commands::KeyEvent& key,
+                 mozc::commands::KeyEvent::ModifierKey modifier) {
+  for (int i = 0; i < key.modifier_keys_size(); ++i) {
+    if (key.modifier_keys(i) == modifier) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Modifier-only events that must reach the server even in DIRECT (IBus parity).
+// Left Shift: Direct ↔ Hiragana. Right Shift: macron / Manyōshū. Ctrl+Left
+// Shift: related toggle path. Ctrl+Alt+Right Shift also tags RIGHT_SHIFT.
+bool IsShiftTapForSession(const mozc::commands::KeyEvent& key) {
+  if (key.has_key_code() || key.has_special_key()) {
+    return false;
+  }
+  if (HasModifier(key, mozc::commands::KeyEvent::RIGHT_SHIFT)) {
+    return true;
+  }
+  if (HasModifier(key, mozc::commands::KeyEvent::LEFT_SHIFT)) {
+    return true;
+  }
+  return false;
+}
+
+}  // namespace
 
 MozcState::MozcState(InputContext* ic, MozcEngine* engine)
     : ic_(ic), engine_(engine), handler_(std::make_unique<KeyEventHandler>()) {
@@ -125,8 +157,11 @@ bool MozcState::TrySendKeyEvent(InputContext* ic,
     return false;
   }
 
+  // Shift taps are session-level (not SessionCommands): Left = Direct toggle,
+  // Right = macron/Manyōshū. They must reach the server from DIRECT, same as
+  // IBus is_shift_toggle bypass of the inactive/Direct gate.
   if ((composition_mode_ == mozc::commands::DIRECT) &&
-      !client->IsDirectModeCommand(event)) {
+      !client->IsDirectModeCommand(event) && !IsShiftTapForSession(event)) {
     MOZC_VLOG(1) << "In DIRECT mode. Not consumed.";
     return false;  // not consumed.
   }
@@ -228,6 +263,33 @@ bool MozcState::ProcessKeyEvent(KeySym sym, uint32_t keycode, KeyStates state,
     if (!title_.empty() || !description_.empty()) {
       DisplayUsage();
       return true;
+    }
+  }
+
+  // marinaMoji: Ctrl(+Shift)+number-row bindings (shared with IBus/Windows).
+  // Fcitx 5.1 has no key-repeat flag; debounce ~300ms like IBus.
+  if (!is_key_up) {
+    const bool ctrl = state.test(KeyState::Ctrl);
+    const bool alt = state.test(KeyState::Alt);
+    const bool shift = state.test(KeyState::Shift);
+    if (ctrl && !alt) {
+      mozc::config::Config config;
+      if (GetClient()->GetConfig(&config)) {
+        const int64_t now_ms = absl::ToUnixMillis(absl::Now());
+        constexpr int64_t kDebounceMs = 300;
+        const bool is_autorepeat =
+            keycode == last_marina_nr_keycode_ &&
+            (now_ms - last_marina_nr_ms_) < kDebounceMs;
+        const bool is_open = composition_mode_ != mozc::commands::DIRECT;
+        mozc::commands::Output raw_response;
+        if (DispatchMarinaNumberRowShortcut(
+                keycode, ctrl, alt, shift, is_autorepeat, is_open,
+                composition_mode_, config, GetClient(), &raw_response)) {
+          last_marina_nr_ms_ = now_ms;
+          last_marina_nr_keycode_ = keycode;
+          return ParseResponse(raw_response);
+        }
+      }
     }
   }
 
@@ -383,7 +445,10 @@ void MozcState::SetCompositionMode(mozc::commands::CompositionMode mode,
 }
 
 void MozcState::SendCompositionMode(mozc::commands::CompositionMode mode) {
-  // Send the SWITCH_COMPOSITION_MODE command.
+  // marinaMoji: IBus remaps UI "Katakana" to Manyōshū; do the same here.
+  if (mode == mozc::commands::FULL_KATAKANA) {
+    mode = mozc::commands::MANYOSHU;
+  }
   std::string error;
   mozc::commands::Output raw_response;
   if (TrySendCompositionMode(mode, &raw_response, &error)) {

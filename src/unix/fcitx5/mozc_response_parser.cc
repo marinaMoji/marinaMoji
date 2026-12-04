@@ -338,12 +338,20 @@ void MozcResponseParser::ExecuteCallback(const mozc::commands::Output& response,
   switch (callback_command.type()) {
     case mozc::commands::SessionCommand::UNDO:
       break;
-    case mozc::commands::SessionCommand::CONVERT_REVERSE: {
+    case mozc::commands::SessionCommand::CONVERT_REVERSE:
+    case mozc::commands::SessionCommand::CONVERT_RELATED:
+    case mozc::commands::SessionCommand::CONVERT_COMPONENTS: {
+      // marinaMoji: related/components use the same selection fill-in as
+      // reconversion. Fcitx has no AT-SPI fallback; surrounding text only.
       if (!GetSurroundingText(ic, &surrounding_text_info,
                               engine_->clipboardAddon())) {
         return;
       }
-
+      if (surrounding_text_info.selection_text.empty()) {
+        LOG(WARNING) << "Callback " << callback_command.type()
+                     << " requires a non-empty selection";
+        return;
+      }
       session_command.set_text(surrounding_text_info.selection_text);
       break;
     }
@@ -358,20 +366,17 @@ void MozcResponseParser::ExecuteCallback(const mozc::commands::Output& response,
     return;
   }
 
-  if (callback_command.type() ==
-      mozc::commands::SessionCommand::CONVERT_REVERSE) {
-    // We need to remove selected text as a first step of reconversion.
+  const bool is_convert_reverse =
+      callback_command.type() ==
+      mozc::commands::SessionCommand::CONVERT_REVERSE;
+  // Delete the selection immediately for reconversion. Related/components keep
+  // the source visible until a candidate is committed (IBus parity).
+  if (is_convert_reverse) {
     mozc::commands::DeletionRange* range = new_output.mutable_deletion_range();
-    // Use DeletionRange field to remove the selected text.
-    // For forward selection (that is, |relative_selected_length > 0|), the
-    // offset should be a negative value to delete preceding text.
-    // For backward selection (that is, |relative_selected_length < 0|),
-    // IBus and/or some applications seem to expect |offset == 0| somehow.
     const int32_t offset =
         surrounding_text_info.relative_selected_length > 0
-            ? -surrounding_text_info
-                   .relative_selected_length  // forward selection
-            : 0;                              // backward selection
+            ? -surrounding_text_info.relative_selected_length
+            : 0;
     range->set_offset(offset);
     range->set_length(abs(surrounding_text_info.relative_selected_length));
   }
@@ -392,8 +397,9 @@ bool MozcResponseParser::ParseResponse(const mozc::commands::Output& response,
   // SWITCH_COMPOSITION_MODE request only contains mode and id fields.
   if (response.has_mode()) {
     mozc_state->SetCompositionMode(
-        response.mode(), !engine_->deactivating() &&
-                             engine_->instance()->inputMethod(ic) == "mozc");
+        response.mode(),
+        !engine_->deactivating() &&
+            engine_->instance()->inputMethod(ic) == "marinamoji");
   }
 
   if (!response.consumed()) {

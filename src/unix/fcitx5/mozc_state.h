@@ -159,6 +159,9 @@ class MozcState : public InputContextProperty {
   std::string url_;  // URL to be opened by a browser.
   std::string description_;
   std::string title_;
+  // marinaMoji: debounce same-key Ctrl(+Shift)+number-row (no isRepeat API).
+  int64_t last_marina_nr_ms_ = 0;
+  uint32_t last_marina_nr_keycode_ = 0;
 };
 
 }  // namespace fcitx

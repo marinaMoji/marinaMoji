@@ -36,7 +36,10 @@
 #include <fcitx/userinterface.h>
 #include <fcitx/userinterfacemanager.h>
 
+#include <cmath>
 #include <cstddef>
+#include <cstdint>
+#include <cstdlib>
 #include <memory>
 #include <string>
 
@@ -48,6 +51,7 @@
 #include "unix/fcitx5/mozc_client_pool.h"
 #include "unix/fcitx5/mozc_response_parser.h"
 #include "unix/fcitx5/mozc_state.h"
+#include "unix/fcitx5/surrounding_text_util.h"
 
 namespace fcitx {
 
@@ -124,12 +128,49 @@ MozcModeSubAction::MozcModeSubAction(MozcEngine* engine,
 
 bool MozcModeSubAction::isChecked(InputContext* ic) const {
   auto* mozc_state = engine_->mozcState(ic);
-  return mozc_state->GetCompositionMode() == mode_;
+  const auto current = mozc_state->GetCompositionMode();
+  // marinaMoji: UI Katakana and Manyōshū share the same checked state.
+  if (mode_ == mozc::commands::FULL_KATAKANA ||
+      mode_ == mozc::commands::MANYOSHU) {
+    return current == mozc::commands::FULL_KATAKANA ||
+           current == mozc::commands::MANYOSHU;
+  }
+  return current == mode_;
 }
 
 void MozcModeSubAction::activate(InputContext* ic) {
   auto* mozc_state = engine_->mozcState(ic);
+  // SendCompositionMode remaps FULL_KATAKANA → MANYOSHU.
   mozc_state->SendCompositionMode(mode_);
+}
+
+MozcToggleSubAction::MozcToggleSubAction(
+    MozcEngine* engine, mozc::commands::SessionCommand::CommandType type,
+    ConfigGetter getter, const char* label)
+    : engine_(engine), type_(type), getter_(getter) {
+  setShortText(_(label));
+  setLongText(_(label));
+  setCheckable(true);
+}
+
+bool MozcToggleSubAction::isChecked(InputContext* ic) const {
+  mozc::config::Config config;
+  if (!engine_->mozcState(ic)->GetClient()->GetConfig(&config)) {
+    return false;
+  }
+  return getter_(config);
+}
+
+void MozcToggleSubAction::activate(InputContext* ic) {
+  auto* mozc_state = engine_->mozcState(ic);
+  mozc::commands::SessionCommand command;
+  command.set_type(type_);
+  mozc::commands::Output output;
+  if (mozc_state->SendCommand(command, &output)) {
+    engine_->parser()->ParseResponse(output, ic);
+  }
+  // Refresh check marks on the status menu.
+  update(ic);
 }
 
 // This array must correspond with the CompositionMode enum in the
@@ -152,10 +193,11 @@ MozcEngine::MozcEngine(Instance* instance)
       client_(createClient()),
       factory_([this](InputContext& ic) { return new MozcState(&ic, this); }) {
   pool_ = std::make_unique<MozcClientPool>(GetSharedStatePolicy());
+  // marinaMoji: Manyōshū instead of Full Katakana in the mode menu.
   for (auto command :
        {mozc::commands::DIRECT, mozc::commands::HIRAGANA,
-        mozc::commands::FULL_KATAKANA, mozc::commands::FULL_ASCII,
-        mozc::commands::HALF_ASCII, mozc::commands::HALF_KATAKANA}) {
+        mozc::commands::MANYOSHU, mozc::commands::HALF_ASCII,
+        mozc::commands::FULL_ASCII, mozc::commands::HALF_KATAKANA}) {
     modeActions_.push_back(std::make_unique<MozcModeSubAction>(this, command));
   }
 
@@ -165,12 +207,17 @@ MozcEngine::MozcEngine(Instance* instance)
   toolAction_.setLongText(_("marinaMoji Settings"));
   toolAction_.setIcon("fcitx_mozc_tool");
 
-  int i = 0;
-  for (auto& modeAction : modeActions_) {
-    instance_->userInterfaceManager().registerAction(
-        kPropCompositionModes[i].name, modeAction.get());
-    toolMenu_.addAction(modeAction.get());
-    i++;
+  {
+    const mozc::commands::CompositionMode modes[] = {
+        mozc::commands::DIRECT,     mozc::commands::HIRAGANA,
+        mozc::commands::MANYOSHU,   mozc::commands::HALF_ASCII,
+        mozc::commands::FULL_ASCII, mozc::commands::HALF_KATAKANA};
+    for (size_t i = 0; i < modeActions_.size() && i < FCITX_ARRAY_SIZE(modes);
+         ++i) {
+      instance_->userInterfaceManager().registerAction(
+          kPropCompositionModes[modes[i]].name, modeActions_[i].get());
+      toolMenu_.addAction(modeActions_[i].get());
+    }
   }
 
   separatorAction_.setSeparator(true);
@@ -186,6 +233,70 @@ MozcEngine::MozcEngine(Instance* instance)
       fcitxVersion && *fcitxVersion >= version) {
     toolMenu_.addAction(&separatorAction_);
   }
+
+  traditionalKanjiAction_ = std::make_unique<MozcToggleSubAction>(
+      this, mozc::commands::SessionCommand::TOGGLE_TRADITIONAL_KANJI,
+      [](const mozc::config::Config& c) { return c.use_traditional_kanji(); },
+      N_("Traditional Kanji"));
+  liveConversionAction_ = std::make_unique<MozcToggleSubAction>(
+      this, mozc::commands::SessionCommand::TOGGLE_LIVE_CONVERSION,
+      [](const mozc::config::Config& c) { return c.use_live_conversion(); },
+      N_("Live Conversion"));
+  privacyModeAction_ = std::make_unique<MozcToggleSubAction>(
+      this, mozc::commands::SessionCommand::TOGGLE_PRIVACY_MODE,
+      [](const mozc::config::Config& c) { return c.incognito_mode(); },
+      N_("Privacy Mode"));
+
+  instance_->userInterfaceManager().registerAction(
+      "mozc-traditional-kanji", traditionalKanjiAction_.get());
+  instance_->userInterfaceManager().registerAction(
+      "mozc-live-conversion", liveConversionAction_.get());
+  instance_->userInterfaceManager().registerAction("mozc-privacy-mode",
+                                                   privacyModeAction_.get());
+  toolMenu_.addAction(traditionalKanjiAction_.get());
+  toolMenu_.addAction(liveConversionAction_.get());
+  toolMenu_.addAction(privacyModeAction_.get());
+
+  instance_->userInterfaceManager().registerAction("mozc-odoriji-palette",
+                                                   &odorijiPaletteAction_);
+  odorijiPaletteAction_.setShortText(_("Odoriji Palette"));
+  odorijiPaletteAction_.connect<SimpleAction::Activated>([this](InputContext* ic) {
+    auto* mozc_state = mozcState(ic);
+    mozc::commands::SessionCommand command;
+    command.set_type(mozc::commands::SessionCommand::SHOW_ODORIJI_PALETTE);
+    mozc::commands::Output output;
+    if (mozc_state->SendCommand(command, &output)) {
+      parser_->ParseResponse(output, ic);
+    }
+  });
+  toolMenu_.addAction(&odorijiPaletteAction_);
+
+  instance_->userInterfaceManager().registerAction("mozc-reconversion",
+                                                   &reconversionAction_);
+  reconversionAction_.setShortText(_("Reconversion"));
+  reconversionAction_.connect<SimpleAction::Activated>([this](InputContext* ic) {
+    SurroundingTextInfo surrounding_text_info;
+    if (!GetSurroundingText(ic, &surrounding_text_info, clipboardAddon())) {
+      return;
+    }
+    auto* mozc_state = mozcState(ic);
+    mozc::commands::SessionCommand command;
+    command.set_type(mozc::commands::SessionCommand::CONVERT_REVERSE);
+    command.set_text(surrounding_text_info.selection_text);
+    mozc::commands::Output output;
+    if (!mozc_state->SendCommand(command, &output)) {
+      return;
+    }
+    mozc::commands::DeletionRange* range = output.mutable_deletion_range();
+    const int32_t offset =
+        surrounding_text_info.relative_selected_length > 0
+            ? -surrounding_text_info.relative_selected_length
+            : 0;
+    range->set_offset(offset);
+    range->set_length(abs(surrounding_text_info.relative_selected_length));
+    parser_->ParseResponse(output, ic);
+  });
+  toolMenu_.addAction(&reconversionAction_);
 
   instance_->userInterfaceManager().registerAction("mozc-tool-config",
                                                    &configToolAction_);

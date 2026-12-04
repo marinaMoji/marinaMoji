@@ -346,6 +346,13 @@ bool KeyTranslator::Translate(KeySym keyval, uint32_t keycode,
     // Convert Fcitx modifier key to mask (e.g. FcitxKey_Shift_L to
     // KeyState::Shift)
     modifiers |= it->second;
+    // Record which physical Shift so session can match LeftShift/RightShift
+    // taps (Direct toggle, Manyōshū/macron, lock). Mirrors IBus key_translator.
+    if (keyval == FcitxKey_Shift_R) {
+      out_event->add_modifier_keys(commands::KeyEvent::RIGHT_SHIFT);
+    } else if (keyval == FcitxKey_Shift_L) {
+      out_event->add_modifier_keys(commands::KeyEvent::LEFT_SHIFT);
+    }
   } else if (auto it = kSpecialKeyMap->find(keyval);
              it != kSpecialKeyMap->end()) {
     out_event->set_special_key(it->second);
