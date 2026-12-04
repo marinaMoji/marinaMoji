@@ -112,6 +112,10 @@ class TipEditSession {
   // next keystroke happens to refresh the UI.
   static bool ShowOdorijiPaletteAsync(TipTextService* text_service);
 
+  // marinaMoji: reconverts the focused document's selection from the langbar
+  // menu, along the same CONVERT_REVERSE callback path as the key binding.
+  static bool ReconvertFromMenu(TipTextService* text_service);
+
   // marinaMoji: opens the Keyboard Shortcuts window, or closes it if it is
   // already open, from the langbar menu. Does what the toolbar's click does
   // (flip the focused context's shortcuts-window flag, then refresh the UI),

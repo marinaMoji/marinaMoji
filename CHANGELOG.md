@@ -10,6 +10,11 @@ changed and, where it isn't obvious, why.
 
 ## Unreleased (2026-12-04)
 
+### Windows: Reconversion (再変換) in the input method menus
+
+Reconverts the selected text, like the Reconvert key binding, matching the
+macOS and Linux menus.
+
 ### macOS: the symbols palette no longer takes keyboard focus
 
 Opening the palette from the toolbar made it the key window, so a symbol could

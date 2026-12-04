@@ -1036,6 +1036,8 @@ class TipTextServiceImpl
         PostUIUpdateMessage();
         return S_OK;
       }
+      case TipLangBarCallback::kReconversion:
+        return TipEditSession::ReconvertFromMenu(this) ? S_OK : E_FAIL;
       case TipLangBarCallback::kOdoriji:
         // marinaMoji: must run as an edit session on the focused context, not
         // as a bare SendCommand -- see TipEditSession::ShowOdorijiPaletteAsync.

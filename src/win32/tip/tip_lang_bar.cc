@@ -188,6 +188,8 @@ HRESULT TipLangBar::InitLangBar(TipLangBarCallback* text_service) {
         {kTipLangBarItemTypeRadioChecked, TipLangBarCallback::kDirect,
          IDS_DIRECT, IDI_DIRECT_NT, IDI_DIRECT},
         {kTipLangBarItemTypeSeparator, 0, 0, 0, 0},
+        {kTipLangBarItemTypeDefault, TipLangBarCallback::kReconversion,
+         IDS_RECONVERSION, 0, 0},
         {kTipLangBarItemTypeDefault, TipLangBarCallback::kTraditionalKanji,
          IDS_TRADITIONAL_KANJI, 0, 0},
         {kTipLangBarItemTypeDefault, TipLangBarCallback::kOdoriji,
@@ -248,6 +250,8 @@ HRESULT TipLangBar::InitLangBar(TipLangBarCallback* text_service) {
         {kTipLangBarItemTypeDefault, TipLangBarCallback::kDirect, IDS_DIRECT,
          IDI_DIRECT_NT, IDI_DIRECT},
         {kTipLangBarItemTypeSeparator, 0, 0, 0, 0},
+        {kTipLangBarItemTypeDefault, TipLangBarCallback::kReconversion,
+         IDS_RECONVERSION, 0, 0},
         {kTipLangBarItemTypeDefault, TipLangBarCallback::kTraditionalKanji,
          IDS_TRADITIONAL_KANJI, 0, 0},
         {kTipLangBarItemTypeDefault, TipLangBarCallback::kOdoriji,
@@ -294,6 +298,8 @@ HRESULT TipLangBar::InitLangBar(TipLangBarCallback* text_service) {
     // Add the "Tool" button.
     // TODO(yukawa): Make an Icon for kWordRegister.
     const TipLangBarMenuItem kToolMenu[] = {
+        {kTipLangBarItemTypeDefault, TipLangBarCallback::kReconversion,
+         IDS_RECONVERSION, 0, 0},
         {kTipLangBarItemTypeDefault, TipLangBarCallback::kTraditionalKanji,
          IDS_TRADITIONAL_KANJI, 0, 0},
         {kTipLangBarItemTypeDefault, TipLangBarCallback::kOdoriji,

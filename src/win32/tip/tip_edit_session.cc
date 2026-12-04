@@ -1100,6 +1100,25 @@ bool TipEditSession::ShowOdorijiPaletteAsync(TipTextService* text_service) {
   return OnSessionCommandAsync(text_service, context.get(), command);
 }
 
+bool TipEditSession::ReconvertFromMenu(TipTextService* text_service) {
+  ITfThreadMgr* thread_mgr = text_service->GetThreadManager();
+  if (thread_mgr == nullptr) {
+    return false;
+  }
+  wil::com_ptr_nothrow<ITfDocumentMgr> document;
+  if (FAILED(thread_mgr->GetFocus(&document)) || document == nullptr) {
+    return false;
+  }
+  wil::com_ptr_nothrow<ITfContext> context;
+  if (FAILED(document->GetBase(&context)) || context == nullptr) {
+    return false;
+  }
+  Output output;
+  output.mutable_callback()->mutable_session_command()->set_type(
+      SessionCommand::CONVERT_REVERSE);
+  return OnOutputReceivedAsync(text_service, context.get(), std::move(output));
+}
+
 bool TipEditSession::ToggleShortcutsWindowAsync(TipTextService* text_service) {
   ITfThreadMgr* thread_mgr = text_service->GetThreadManager();
   if (thread_mgr == nullptr) {
