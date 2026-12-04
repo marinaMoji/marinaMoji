@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component type="addon">
+  <id>org.fcitx.Fcitx5.Addon.marinaMoji</id>
+  <extends>org.fcitx.Fcitx5</extends>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>BSD-3-Clause</project_license>
+  <name>marinaMoji for Fcitx 5</name>
+  <summary>Japanese input method for historical / scholarly text (Mozc-based)</summary>
+  <developer id="org.marinamoji">
+    <name>marinaMoji</name>
+  </developer>
+  <url type="homepage">https://github.com/marinaMoji/marinaMoji</url>
+  <url type="bugtracker">https://github.com/marinaMoji/marinaMoji/issues</url>
+  <url type="vcs-browser">https://github.com/marinaMoji/marinaMoji</url>
+  <project_group>marinaMoji</project_group>
+  <releases>
+    <release version="0.0.1" date="2026-05-04"></release>
+  </releases>
+</component>

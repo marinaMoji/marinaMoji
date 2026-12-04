@@ -832,6 +832,14 @@ bool TipEditSession::OnRendererCallbackAsync(TipTextService* text_service,
       command.set_type(type);
       return OnSessionCommandAsync(text_service, context, command);
     }
+    case SessionCommand::CONVERT_REVERSE: {
+      // marinaMoji: "Reconversion" from the toolbar's context menu. Same
+      // callback path as ReconvertFromMenu(), which reads the selection.
+      Output output;
+      output.mutable_callback()->mutable_session_command()->set_type(
+          SessionCommand::CONVERT_REVERSE);
+      return OnOutputReceivedAsync(text_service, context, std::move(output));
+    }
     case SessionCommand::OPEN_CHARACTER_COMPOSER: {
       // marinaMoji: toolbar "Character composer" click. The renderer runs in a
       // locked-down job and cannot start a process, so the TIP (which runs in

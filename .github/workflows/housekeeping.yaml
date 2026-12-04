@@ -1,0 +1,46 @@
+name: Prune old workflow runs
+
+# The policy is in scripts/prune_workflow_runs.py.
+#
+# The weekly run only deletes when the repository variable PRUNE_RUNS_ENABLED
+# is "true"; until then it is a dry run. A manual run is a dry run unless its
+# "delete" box is ticked.
+
+on:
+  schedule:
+    - cron: '41 3 * * 1'  # Mondays
+  workflow_dispatch:
+    inputs:
+      delete:
+        description: 'Really delete (unticked: only list what would go)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: prune-workflow-runs
+  cancel-in-progress: false
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prune
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DELETE: ${{ (github.event_name == 'schedule' && vars.PRUNE_RUNS_ENABLED == 'true') || inputs.delete == true }}
+        run: |
+          set -euo pipefail
+          flags=()
+          if [ "$DELETE" = "true" ]; then flags+=(--delete); fi
+          python3 scripts/prune_workflow_runs.py ${flags[@]+"${flags[@]}"}

@@ -239,6 +239,16 @@ pkg_config_repository(
     ],
 )
 
+# Fcitx 5 (build-only spike: unix/fcitx5 addon)
+pkg_config_repository(
+    name = "fcitx5",
+    exec_os = ["linux"],
+    packages = [
+        "Fcitx5Core",
+        "Fcitx5Module",
+    ],
+)
+
 # OpenCC (kyūjitai conversion via jp2t when MOZC_USE_OPENCC is defined)
 # Linux: system libopencc via pkg-config (dynamic linking).
 pkg_config_repository(

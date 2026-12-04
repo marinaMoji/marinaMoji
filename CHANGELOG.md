@@ -10,6 +10,11 @@ changed and, where it isn't obvious, why.
 
 ## Unreleased (2026-12-04)
 
+### Windows: Reconversion in the toolbar's right-click menu
+
+It was only in the taskbar button's menu, which is not shown while the toolbar
+is.
+
 ### Windows: the add-word dialog no longer takes 10 seconds to open
 
 Before showing itself the dialog asks the focused window to copy its

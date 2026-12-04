@@ -11,7 +11,7 @@ third-party apt repo — those stay in [`../linux/`](../linux/).
 | Item | Issue | Status |
 | --- | --- | --- |
 | `debian/` scaffold | #52 | Done |
-| Offline build with Debian's Bazel and `-dev` packages | #53 | Done on sid, arm64; amd64 not yet built |
+| Offline build with Debian's Bazel and `-dev` packages | #53 | Done on sid, amd64 and arm64 |
 | Maintainer QA (Docker smoke, sbuild notes) | #55 | Docker path; sbuild untried |
 | `+ds1` orig + `orig-thirdparty` component | #52/#53 | Done, see [DFSG.md](DFSG.md) |
 | Package split | #59 | Later |

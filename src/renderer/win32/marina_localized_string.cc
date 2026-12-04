@@ -48,6 +48,7 @@ constexpr LocalizedEntry kEntries[] = {
      L"ライブ変換"},
     {L"MM.SymbolsPalette", L"Symbols Palette", L"Palette de symboles",
      L"記号パレット"},
+    {L"MM.Reconversion", L"Reconversion", L"Reconversion", L"再変換"},
     {L"MM.RegisterWord", L"Add Word...", L"Ajouter un mot...", L"単語登録..."},
     {L"MM.DictionaryTool", L"Dictionary Tool...", L"Outil dictionnaire...",
      L"辞書ツール..."},

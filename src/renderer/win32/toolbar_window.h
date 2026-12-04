@@ -282,6 +282,7 @@ class ToolbarWindow : public ATL::CWindowImpl<ToolbarWindow, ATL::CWindow,
   void SendLaunchWordRegisterDialog();
   void SendOpenCharacterComposer();
   void SendLaunchDictionaryTool();
+  void SendReconversion();
   void SendLaunchConfigDialog();
   void SendToggleSymbolsPalette();
   void SendToggleShortcutsWindow();

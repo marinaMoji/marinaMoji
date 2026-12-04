@@ -64,7 +64,6 @@ pins 34) and Abseil. Ported upstream changes can break this.
 
 ## Open before an upload
 
-* **amd64** has not been built.
 * **Tests** are not run during the package build.
 * **Package split** (#59): data, server, renderer and GUI are one package.
 * **Sponsor and NEW** (#61).

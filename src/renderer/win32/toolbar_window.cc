@@ -66,6 +66,7 @@ constexpr int kContextMenuDictionaryTool = 101;
 constexpr int kContextMenuSettings = 102;
 constexpr int kContextMenuShortcuts = 103;
 constexpr int kContextMenuHideToolbar = 104;
+constexpr int kContextMenuReconversion = 105;
 
 int PickIconSizeTier(int target) {
   int best = kIconSizeTiers[0];
@@ -1158,6 +1159,9 @@ void ToolbarWindow::ShowContextMenu(const CPoint& client_point) {
   // right-click on the dict button), and the only other way to turn the
   // toolbar off is the TSF language-bar menu, which is effectively hidden on
   // Windows 11 -- so both live here.
+  ::AppendMenuW(menu.get(), MF_STRING, kContextMenuReconversion,
+                MarinaLocalizedString(L"MM.Reconversion"));
+  ::AppendMenuW(menu.get(), MF_SEPARATOR, 0, nullptr);
   ::AppendMenuW(menu.get(), MF_STRING, kContextMenuDictionaryTool,
                 MarinaLocalizedString(L"MM.DictionaryTool"));
   ::AppendMenuW(menu.get(), MF_STRING, kContextMenuShortcuts,
@@ -1172,6 +1176,9 @@ void ToolbarWindow::ShowContextMenu(const CPoint& client_point) {
   ClientToScreen(&screen_point);
 
   switch (TrackMenu(menu.get(), screen_point)) {
+    case kContextMenuReconversion:
+      SendReconversion();
+      break;
     case kContextMenuDictionaryTool:
       SendLaunchDictionaryTool();
       break;
@@ -1209,6 +1216,17 @@ void ToolbarWindow::SendTurnOffIme() {
   }
   commands::SessionCommand command;
   command.set_type(commands::SessionCommand::TURN_OFF_IME);
+  commands::Output output;
+  send_command_interface_->SendCommand(command, &output);
+}
+
+void ToolbarWindow::SendReconversion() {
+  if (send_command_interface_ == nullptr) {
+    return;
+  }
+  // No text: the TIP reads the application's selection itself.
+  commands::SessionCommand command;
+  command.set_type(commands::SessionCommand::CONVERT_REVERSE);
   commands::Output output;
   send_command_interface_->SendCommand(command, &output);
 }

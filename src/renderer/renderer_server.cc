@@ -114,8 +114,10 @@ class RendererServerSendCommand : public client::SendCommandInterface {
       case commands::SessionCommand::SHOW_SHORTCUTS_WINDOW:
       case commands::SessionCommand::HIDE_SHORTCUTS_WINDOW:
       case commands::SessionCommand::HIDE_TOOLBAR:
+      case commands::SessionCommand::CONVERT_REVERSE:
         // marinaMoji: floating toolbar button and context-menu clicks (mode
-        // switch, shin-kyu toggle, add word, dictionary tool, settings, hide),
+        // switch, shin-kyu toggle, add word, reconversion, dictionary tool,
+        // settings, hide),
         // Symbols Palette and Shortcuts window open/close signals,
         // Symbols Palette commits (including odoriji via
         // INSERT_ODORIJI_DEFAULT with |id|), in addition to the original
