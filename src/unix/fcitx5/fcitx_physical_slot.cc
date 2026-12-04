@@ -61,20 +61,23 @@ std::optional<MarinaPhysicalSlot> FcitxKeycodeToPhysicalSlot(uint32_t keycode) {
   if (keycode == 0) {
     return std::nullopt;
   }
-  if (keycode == kEvdevKeyBackspace) {
-    return std::nullopt;
-  }
-  if (const auto slot = SlotFromEvdevCode(keycode); slot.has_value()) {
-    return slot;
-  }
-  if (keycode > kX11KeycodeOffset) {
+  // Prefer X11 (evdev+8) when the value looks like an X11 keycode. Trying
+  // raw-evdev first mis-maps X11 KEY_1 (10) → SLOT_9 and rejects X11 KEY_5
+  // (14) as Backspace (evdev 14). Wayland/evdev paths still work via the
+  // fallback below (number-row codes 2–11 are < 10).
+  if (keycode >= kX11KeycodeOffset + kEvdevKey1) {
     const uint32_t evdev_code = keycode - kX11KeycodeOffset;
     if (evdev_code == kEvdevKeyBackspace) {
       return std::nullopt;
     }
-    return SlotFromEvdevCode(evdev_code);
+    if (const auto slot = SlotFromEvdevCode(evdev_code); slot.has_value()) {
+      return slot;
+    }
   }
-  return std::nullopt;
+  if (keycode == kEvdevKeyBackspace) {
+    return std::nullopt;
+  }
+  return SlotFromEvdevCode(keycode);
 }
 
 MarinaShortcutModifier FcitxModifiersToMarinaModifier(bool ctrl, bool shift) {

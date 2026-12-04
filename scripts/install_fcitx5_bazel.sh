@@ -27,6 +27,14 @@ if [[ -z "$FCITX_LIBDIR" ]]; then
 fi
 install -D -m 755 "$SO" "${FCITX_LIBDIR}/fcitx5/fcitx5-marinamoji.so"
 
+# Fcitx prefers ~/.local/lib/fcitx5 over the system libdir. If a local copy
+# exists (e.g. from an earlier spike), refresh it so sudo install is not masked.
+LOCAL_SO="${HOME}/.local/lib/fcitx5/fcitx5-marinamoji.so"
+if [[ -e "$LOCAL_SO" ]]; then
+  install -D -m 755 "$SO" "$LOCAL_SO"
+  echo "install_fcitx5_bazel.sh: also refreshed $LOCAL_SO (overrides system)"
+fi
+
 (
   cd "$SRC"
   PREFIX="$PREFIX" bash "${ROOT}/scripts/install_fcitx5_data.sh"

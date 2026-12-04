@@ -393,18 +393,42 @@ bool MozcResponseParser::ParseResponse(const mozc::commands::Output& response,
 
   UpdateDeletionRange(response, ic);
 
-  // We should check the mode field first since the response for a
-  // SWITCH_COMPOSITION_MODE request only contains mode and id fields.
-  if (response.has_mode()) {
-    mozc_state->SetCompositionMode(
-        response.mode(),
-        !engine_->deactivating() &&
-            engine_->instance()->inputMethod(ic) == "marinamoji");
+  // Prefer status.activated when present (IBus PropertyHandler parity): while
+  // IME is off, output.mode is DIRECT but status.mode stays the comeback mode.
+  const bool update_ui = !engine_->deactivating() &&
+                         engine_->instance()->inputMethod(ic) == "marinamoji";
+  if (response.has_status()) {
+    if (response.status().activated()) {
+      const auto mode = response.status().has_mode() ? response.status().mode()
+                        : response.has_mode()        ? response.mode()
+                                                     : mozc_state->GetCompositionMode();
+      mozc_state->SetCompositionMode(mode, update_ui);
+    } else {
+      mozc_state->SetCompositionMode(mozc::commands::DIRECT, update_ui);
+    }
+  } else if (response.has_mode()) {
+    // SWITCH_COMPOSITION_MODE responses often only contain mode + id.
+    mozc_state->SetCompositionMode(response.mode(), update_ui);
   }
 
   if (!response.consumed()) {
     // The key was not consumed by Mozc.
     return false;
+  }
+
+  // Traditional Kanji / Live Conversion toggles return an updated config and
+  // otherwise leave the preedit unchanged — surface a short cue so Ctrl+Shift+3
+  // does not look like a dead key on Fcitx (no toolbar checkbox).
+  if (response.has_config()) {
+    if (response.config().has_use_traditional_kanji()) {
+      mozc_state->SetAuxString(response.config().use_traditional_kanji()
+                                   ? "Traditional kanji (kyū)"
+                                   : "Modern kanji (shin)");
+    } else if (response.config().has_use_live_conversion()) {
+      mozc_state->SetAuxString(response.config().use_live_conversion()
+                                   ? "Live conversion on"
+                                   : "Live conversion off");
+    }
   }
 
   if (response.has_result()) {

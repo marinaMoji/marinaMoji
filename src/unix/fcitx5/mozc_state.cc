@@ -267,7 +267,7 @@ bool MozcState::ProcessKeyEvent(KeySym sym, uint32_t keycode, KeyStates state,
   }
 
   // marinaMoji: Ctrl(+Shift)+number-row bindings (shared with IBus/Windows).
-  // Fcitx 5.1 has no key-repeat flag; debounce ~300ms like IBus.
+  // Prefer KeyState::Repeat when available (Fcitx ≥5.0.4); else debounce ~300ms.
   if (!is_key_up) {
     const bool ctrl = state.test(KeyState::Ctrl);
     const bool alt = state.test(KeyState::Alt);
@@ -278,8 +278,9 @@ bool MozcState::ProcessKeyEvent(KeySym sym, uint32_t keycode, KeyStates state,
         const int64_t now_ms = absl::ToUnixMillis(absl::Now());
         constexpr int64_t kDebounceMs = 300;
         const bool is_autorepeat =
-            keycode == last_marina_nr_keycode_ &&
-            (now_ms - last_marina_nr_ms_) < kDebounceMs;
+            state.test(KeyState::Repeat) ||
+            (keycode == last_marina_nr_keycode_ &&
+             (now_ms - last_marina_nr_ms_) < kDebounceMs);
         const bool is_open = composition_mode_ != mozc::commands::DIRECT;
         mozc::commands::Output raw_response;
         if (DispatchMarinaNumberRowShortcut(
@@ -287,6 +288,11 @@ bool MozcState::ProcessKeyEvent(KeySym sym, uint32_t keycode, KeyStates state,
                 composition_mode_, config, GetClient(), &raw_response)) {
           last_marina_nr_ms_ = now_ms;
           last_marina_nr_keycode_ = keycode;
+          // IBus runs GetKeyEvent *before* the dispatcher, so the digit clears
+          // pending modifier-only state. We dispatch first; without Clear(),
+          // the later Shift/Ctrl key-up is treated as a Left-Shift tap and
+          // immediately undoes TURN_OFF_IME (Ctrl+Shift+5 looks like a no-op).
+          handler_->Clear();
           return ParseResponse(raw_response);
         }
       }
