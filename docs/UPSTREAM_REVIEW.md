@@ -38,7 +38,7 @@ Decided 2026-12-04. Each needs the stated work first.
 
 - `0136c3578` Update the version: 3.34.6345 → 3.35.6354
 
-## Done (31)
+## Done (40)
 
 Applied and pushed 2026-12-04. Tested locally on macOS; CI passed afterwards.
 
@@ -85,22 +85,26 @@ Applied and pushed 2026-12-04. Tested locally on macOS; CI passed afterwards.
 - `f687b9739` Remove unused Bazel configs, redundant prod branch, and unused defines.
 - `517a127cb` Update Android NDK from r29 to r30 (#1570)
 
-## Take later, as one cleanup batch (21)
-
-No intended behaviour change. Many files overlap with ours, so conflicts are likely.
-
-### #ifdef to if constexpr and port predicates.
+### Cleanup stage 1: platform checks and tests. 223 tests pass on macOS; not yet run in CI.
 
 - `31c3111e6` Replace #if defined with if constexpr in Client::LaunchTool
 - `8ac1a4314` Replace #ifdef with if constexpr in ConfigHandlerTest.GetDefaultConfig
 - `5e5495c6f` Replace #ifdef __APPLE__ with if constexpr in ClientTest
 - `4ca23628b` Replace #ifdef with if constexpr in engine_output_test
 - `a9d9d7055` Replace #if __APPLE__ with if constexpr in session_regression_test
-- `b62cc45c4` Replace Qt #ifdef with if constexpr in GUI components
 - `7a09b288a` Replace #if defined(__APPLE__) with if constexpr in Client::ResetHistory.
 - `d100dfb99` Replace #ifdef _WIN32 with port::IsWindows() in ipc_test.
+- `cfa3dec89` Remove EXPECT_TRUE around void SetConfig calls in ConfigHandlerTest. (already covered by our test; not applied)
+- `0d3edacf1` Clarify Windows timestamp resolution comment in UserDictionaryTest.
+
+## Take later, as one cleanup batch (12)
+
+No intended behaviour change. Many files overlap with ours, so conflicts are likely.
+
+### #ifdef to if constexpr and port predicates.
+
+- `b62cc45c4` Replace Qt #ifdef with if constexpr in GUI components
 - `1d46afa24` Replace Qt #ifdef with if constexpr in GUI dialogs and widgets.
-- `cfa3dec89` Remove EXPECT_TRUE around void SetConfig calls in ConfigHandlerTest.
 - `29072a93e` Replace CHANNEL_DEV preprocessor macros with port predicates in gui.
 - `b3cd3edd0` Replace CHANNEL_DEV preprocessor macros with port predicates in engine.
 
@@ -114,7 +118,6 @@ No intended behaviour change. Many files overlap with ours, so conflicts are lik
 - `64c4cb9de` Rename the internal SPELLING_CORRECTION attributes to READING_CORRECTION.
 - `0ee75dd8f` Select platform IPC backends via mozc_select in ipc/BUILD.
 - `e8463bd27` Remove unused C++ header codegen modes from data generators
-- `0d3edacf1` Clarify Windows timestamp resolution comment in UserDictionaryTest.
 
 ## Take with a platform check (13)
 
