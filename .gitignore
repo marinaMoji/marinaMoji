@@ -32,6 +32,16 @@ MODULE.bazel.lock
 /packaging/debian/third_party/platforms/BUILD
 /packaging/debian/third_party/platforms/host/constraints.bzl
 
+# debhelper output from building the package in place, and the top-level
+# `debian` symlink used to run it.
+/debian
+/packaging/debian/.debhelper/
+/packaging/debian/marinamoji/
+/packaging/debian/debhelper-build-stamp
+/packaging/debian/files
+/packaging/debian/*.debhelper
+/packaging/debian/*.substvars
+
 # Local artifacts from packaging/debian/qa/docker_qa.sh
 /dist/
 
