@@ -528,7 +528,6 @@ mozc_cc_library(
         "//engine:__pkg__",
     ],
     deps = [
-        "//base:port",
         ":attribute",
         ":caching_connector",
         ":connector",
@@ -542,6 +541,7 @@ mozc_cc_library(
         ":segmenter",
         ":segments",
         "//base:japanese_util",
+        "//base:port",
         "//base:util",
         "//base:vlog",
         "//base/container:trie",
