@@ -45,7 +45,7 @@ jobs:
           python-version: '3.14'
 
       - name: Install Dependencies
-        shell: cmd
+        shell: pwsh
         working-directory: .\src
         # This command uses src/third_party_cache as the download cache.
         run: |
@@ -66,7 +66,7 @@ jobs:
 
       - name: Build Qt
         if: steps.qt_cache.outputs.cache-hit != 'true'
-        shell: cmd
+        shell: pwsh
         working-directory: .\src
         run: |
           python build_tools/build_qt.py --release --confirm_license
@@ -80,10 +80,10 @@ jobs:
 
       # This is needed only for GitHub Actions where free disk space is quite limited.
       - name: Delete Qt src to save disk space
-        shell: cmd
+        shell: pwsh
         working-directory: .\src
         run: |
-          if exist third_party\qt_src rmdir third_party\qt_src /s /q
+          if (Test-Path third_party\qt_src) { Remove-Item third_party\qt_src -Recurse -Force }
 
       # Bazel's disk cache, so a run only compiles what changed. Every job
       # restores the newest cache for its architecture, but only the test job
@@ -101,12 +101,12 @@ jobs:
             bazel-disk-${{ runner.os }}-${{ runner.arch }}-
 
       - name: build artifacts
-        shell: cmd
+        shell: pwsh
         working-directory: .\src
         env:
           ANDROID_NDK_HOME: ""
         run: |
-          bazelisk build package --config release_build --config x86_simd --disk_cache=%GITHUB_WORKSPACE%\.bazel_disk_cache
+          bazelisk build package --config release_build --config x86_simd "--disk_cache=$env:GITHUB_WORKSPACE\.bazel_disk_cache"
 
       - name: upload marinaMoji-windows-x86_64
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
@@ -140,7 +140,7 @@ jobs:
           python-version: '3.14'
 
       - name: Install Dependencies
-        shell: cmd
+        shell: pwsh
         working-directory: .\src
         # This command uses src/third_party_cache as the download cache.
         run: |
@@ -161,7 +161,7 @@ jobs:
 
       - name: Build Qt
         if: steps.qt_cache.outputs.cache-hit != 'true'
-        shell: cmd
+        shell: pwsh
         working-directory: .\src
         run: |
           python build_tools/build_qt.py --release --confirm_license
@@ -175,10 +175,10 @@ jobs:
 
       # This is needed only for GitHub Actions where free disk space is quite limited.
       - name: Delete Qt src to save disk space
-        shell: cmd
+        shell: pwsh
         working-directory: .\src
         run: |
-          if exist third_party\qt_src rmdir third_party\qt_src /s /q
+          if (Test-Path third_party\qt_src) { Remove-Item third_party\qt_src -Recurse -Force }
 
       # Bazel's disk cache, so a run only compiles what changed. Every job
       # restores the newest cache for its architecture, but only the test job
@@ -196,12 +196,12 @@ jobs:
             bazel-disk-${{ runner.os }}-${{ runner.arch }}-
 
       - name: build artifacts
-        shell: cmd
+        shell: pwsh
         working-directory: .\src
         env:
           ANDROID_NDK_HOME: ""
         run: |
-          bazelisk build package --config release_build --disk_cache=%GITHUB_WORKSPACE%\.bazel_disk_cache
+          bazelisk build package --config release_build "--disk_cache=$env:GITHUB_WORKSPACE\.bazel_disk_cache"
 
       - name: upload marinaMoji-windows-arm64
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
@@ -238,7 +238,7 @@ jobs:
           python-version: '3.14'
 
       - name: Install Dependencies
-        shell: cmd
+        shell: pwsh
         working-directory: .\src
         # This command uses src/third_party_cache as the download cache.
         run: |
@@ -260,13 +260,13 @@ jobs:
             bazel-disk-${{ runner.os }}-${{ runner.arch }}-
 
       - name: runtests
-        shell: cmd
+        shell: pwsh
         working-directory: .\src
         env:
           ANDROID_NDK_HOME: ""
         run: |
-          rem This job does not build Qt, so skip the Qt-based character composer.
-          bazelisk test -c dbg --config x86_simd --test_output=errors --build_tests_only --build_event_json_file=bep.jsonl --disk_cache=%GITHUB_WORKSPACE%\.bazel_disk_cache -- ... -//gui/character_composer/...
+          # This job does not build Qt, so skip the Qt-based character composer.
+          bazelisk test -c dbg --config x86_simd --test_output=errors --build_tests_only --build_event_json_file=bep.jsonl "--disk_cache=$env:GITHUB_WORKSPACE\.bazel_disk_cache" -- ... "-//gui/character_composer/..."
 
       - name: Save Bazel disk cache
         if: success() && github.ref == 'refs/heads/master'
@@ -290,10 +290,10 @@ jobs:
 
       - name: Collect failing test logs
         if: failure()
-        shell: cmd
+        shell: pwsh
         working-directory: .\src
         run: |
-          python build_tools\collect_test_logs.py --bep bep.jsonl --out "%GITHUB_WORKSPACE%\test_logs"
+          python build_tools\collect_test_logs.py --bep bep.jsonl --out "$env:GITHUB_WORKSPACE\test_logs"
 
       - name: Upload failing test logs
         if: failure()
@@ -331,7 +331,7 @@ jobs:
           python-version: '3.14'
 
       - name: Install Dependencies
-        shell: cmd
+        shell: pwsh
         working-directory: .\src
         # This command uses src/third_party_cache as the download cache.
         run: |
@@ -353,13 +353,13 @@ jobs:
             bazel-disk-${{ runner.os }}-${{ runner.arch }}-
 
       - name: runtests
-        shell: cmd
+        shell: pwsh
         working-directory: .\src
         env:
           ANDROID_NDK_HOME: ""
         run: |
-          rem This job does not build Qt, so skip the Qt-based character composer.
-          bazelisk test -c dbg --test_output=errors --build_tests_only --build_event_json_file=bep.jsonl --disk_cache=%GITHUB_WORKSPACE%\.bazel_disk_cache -- ... -//gui/character_composer/...
+          # This job does not build Qt, so skip the Qt-based character composer.
+          bazelisk test -c dbg --test_output=errors --build_tests_only --build_event_json_file=bep.jsonl "--disk_cache=$env:GITHUB_WORKSPACE\.bazel_disk_cache" -- ... "-//gui/character_composer/..."
 
       # TEMPORARY diagnostics for the LLVM 22 "absolute path inclusion" failure.
       # Remove once that is fixed.
@@ -404,10 +404,10 @@ jobs:
 
       - name: Collect failing test logs
         if: failure()
-        shell: cmd
+        shell: pwsh
         working-directory: .\src
         run: |
-          python build_tools\collect_test_logs.py --bep bep.jsonl --out "%GITHUB_WORKSPACE%\test_logs"
+          python build_tools\collect_test_logs.py --bep bep.jsonl --out "$env:GITHUB_WORKSPACE\test_logs"
 
       - name: Upload failing test logs
         if: failure()
@@ -445,7 +445,7 @@ jobs:
           python-version: '3.14'
 
       - name: Install Dependencies
-        shell: cmd
+        shell: pwsh
         working-directory: .\src
         # This command uses src/third_party_cache as the download cache.
         run: |
@@ -479,7 +479,7 @@ jobs:
           python-version: '3.14'
 
       - name: Install Dependencies
-        shell: cmd
+        shell: pwsh
         working-directory: .\src
         # This command uses src/third_party_cache as the download cache.
         run: |
