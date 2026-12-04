@@ -422,6 +422,10 @@ bool MozcState::ParseResponse(const mozc::commands::Output& raw_response) {
   }
   OpenUrl();
   DrawAll();
+  // A toggle, whether from a shortcut or the menu, returns the new config.
+  if (raw_response.has_config()) {
+    engine_->togglesUpdated(ic_);
+  }
   if (oldMode != composition_mode_ && aux_.empty() && preedit_.empty() &&
       !ic_->inputPanel().candidateList()) {
     engine_->instance()->showInputMethodInformation(ic_);

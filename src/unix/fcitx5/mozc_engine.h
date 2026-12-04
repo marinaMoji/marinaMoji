@@ -176,6 +176,8 @@ class MozcEngine final : public InputMethodEngineV2 {
   AddonInstance* clipboardAddon();
 
   void compositionModeUpdated(InputContext* ic);
+  // Refreshes the check marks after the configuration changed.
+  void togglesUpdated(InputContext* ic);
 
   void SyncData(bool force);
 

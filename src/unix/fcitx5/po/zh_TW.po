@@ -101,8 +101,8 @@ msgid "Initial Mode"
 msgstr "初始模式"
 
 #: org.fcitx.Fcitx5.Addon.Mozc.metainfo.xml.in:8
-msgid "Japanese input method based on marinaMoji"
-msgstr "基於 marinaMoji 的日語輸入法"
+msgid "Japanese input method based on Mozc"
+msgstr "基於 Mozc 的日語輸入法"
 
 #: mozc_engine.cc:158 mozc_engine.cc:159
 msgid "marinaMoji Settings"
@@ -142,3 +142,12 @@ msgstr "共享輸入狀態"
 #: mozc_engine.h:88
 msgid "Vertical candidate list"
 msgstr "垂直候選字列表"
+
+msgid "Preferences..."
+msgstr "設定工具..."
+
+msgid "Add a word..."
+msgstr "添加單詞..."
+
+msgid "Dictionary Tool..."
+msgstr "字典工具..."

@@ -137,5 +137,14 @@ msgid "marinaMoji for Fcitx 5"
 msgstr "marinaMoji Fcitx 5-ისთვის"
 
 #: org.fcitx.Fcitx5.Addon.Mozc.metainfo.xml.in:8
-msgid "Japanese input method based on marinaMoji"
-msgstr "marinaMoji-ზე დაფუძნებული იაპონური ენის შეყვანის მეთოდი"
+msgid "Japanese input method based on Mozc"
+msgstr "Mozc-ზე დაფუძნებული იაპონური ენის შეყვანის მეთოდი"
+
+msgid "Preferences..."
+msgstr "მორგების პროგრამა..."
+
+msgid "Add a word..."
+msgstr "სიტყვის დამატება..."
+
+msgid "Dictionary Tool..."
+msgstr "ლექსიკონის პროგრამა..."

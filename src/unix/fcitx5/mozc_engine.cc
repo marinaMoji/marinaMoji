@@ -186,9 +186,6 @@ void MozcToggleSubAction::activate(InputContext* ic) {
   if (mozc_state->SendCommand(command, &output)) {
     mozc_state->ParseResponse(output);
   }
-  // Refresh check marks on kimpanel / tray status menus.
-  update(ic);
-  ic->updateUserInterface(UserInterfaceComponent::StatusArea);
 }
 
 // This array must correspond with the CompositionMode enum in the
@@ -439,6 +436,15 @@ void MozcEngine::compositionModeUpdated(InputContext* ic) {
   }
   if (modeAction_) {
     modeAction_->update(ic);
+  }
+  ic->updateUserInterface(UserInterfaceComponent::StatusArea);
+}
+
+void MozcEngine::togglesUpdated(InputContext* ic) {
+  for (auto* action :
+       {traditionalKanjiAction_.get(), liveConversionAction_.get(),
+        privacyModeAction_.get()}) {
+    action->update(ic);
   }
   ic->updateUserInterface(UserInterfaceComponent::StatusArea);
 }

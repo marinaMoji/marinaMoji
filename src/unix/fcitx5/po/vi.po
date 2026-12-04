@@ -135,5 +135,8 @@ msgid "marinaMoji for Fcitx 5"
 msgstr ""
 
 #: org.fcitx.Fcitx5.Addon.Mozc.metainfo.xml.in:8
-msgid "Japanese input method based on marinaMoji"
-msgstr "Kiểu gõ Tiếng Nhật dựa trên marinaMoji"
+msgid "Japanese input method based on Mozc"
+msgstr "Kiểu gõ Tiếng Nhật dựa trên Mozc"
+
+msgid "Preferences..."
+msgstr "Công Cụ Cấu Hình..."

@@ -92,7 +92,7 @@ msgid "Initial Mode"
 msgstr ""
 
 #: org.fcitx.Fcitx5.Addon.Mozc.metainfo.xml.in:8
-msgid "Japanese input method based on marinaMoji"
+msgid "Japanese input method based on Mozc"
 msgstr ""
 
 #: mozc_engine.cc:147 mozc_engine.cc:148
@@ -134,20 +134,29 @@ msgstr ""
 msgid "Vertical candidate list"
 msgstr ""
 
-msgid "Traditional Kanji"
-msgstr ""
-
-msgid "Live Conversion"
-msgstr ""
-
-msgid "Privacy Mode"
-msgstr ""
-
-msgid "Odoriji Palette"
-msgstr ""
-
 msgid "Reconversion"
 msgstr ""
 
 msgid "Manyoshu"
+msgstr ""
+
+msgid "Traditional kanji (Kyūjitai)"
+msgstr ""
+
+msgid "Live conversion"
+msgstr ""
+
+msgid "Privacy mode"
+msgstr ""
+
+msgid "Odoriji (iteration marks)"
+msgstr ""
+
+msgid "Preferences..."
+msgstr ""
+
+msgid "Add a word..."
+msgstr ""
+
+msgid "Dictionary Tool..."
 msgstr ""

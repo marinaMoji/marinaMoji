@@ -17,11 +17,15 @@ Copyright: 2010-2021, Google Inc.
            2012-2023, Weng Xuetian <wengxt@gmail.com>
            2017-2020, CSSlayer <wengxt@gmail.com>
            2024-2026, Daniel Patrick Morgan and marinaMoji contributors
-License: BSD-3-Clause and LGPL-2+
+           2008, Google Inc. (Protocol Buffers)
+           Google Inc. (Abseil)
+           1995-2022, Jean-loup Gailly and Mark Adler
+License: BSD-3-Clause and LGPL-2+ and Apache-2.0 and MIT and Zlib
 Comment:
  The Fcitx5 addon (marinamoji-fcitx5) is derived from fcitx5-mozc. Parts of it
  (mozc_engine.cc, mozc_engine.h, mozc_engine_factory.cc, i18nwrapper.h) are
- LGPL-2+, so the linked addon is distributed under both.
+ LGPL-2+, so the linked addon is distributed under both. It also statically
+ links Abseil, Protocol Buffers (including utf8_range, MIT) and zlib.
 
 Files: usr/share/locale/*/LC_MESSAGES/fcitx5-marinamoji.mo
 Copyright: 2017-2026, the translators named in src/unix/fcitx5/po

@@ -97,7 +97,7 @@ msgid "Initial Mode"
 msgstr ""
 
 #: org.fcitx.Fcitx5.Addon.Mozc.metainfo.xml.in:8
-msgid "Japanese input method based on marinaMoji"
+msgid "Japanese input method based on Mozc"
 msgstr ""
 
 #: mozc_engine.cc:156 mozc_engine.cc:157
@@ -138,3 +138,12 @@ msgstr ""
 #: mozc_engine.h:87
 msgid "Vertical candidate list"
 msgstr ""
+
+msgid "Preferences..."
+msgstr "Yapılandırma Aracı..."
+
+msgid "Add a word..."
+msgstr "Sözcük Ekle..."
+
+msgid "Dictionary Tool..."
+msgstr "Sözcük Aracı..."

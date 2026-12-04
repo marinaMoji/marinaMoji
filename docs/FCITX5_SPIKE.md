@@ -86,6 +86,7 @@ Beyond usual marina Linux build deps, need:
 | `fcitx5` `fcitx5-modules` | runtime load smoke |
 | `dbus-x11` `xvfb` | headless session |
 | `libopencc-dev` | link `OpenccRewriter` (tables still installed separately) |
+| `gettext` | `msgfmt`, compiles the translations |
 
 Verified: Fcitx5 **5.1.7** on Ubuntu 24.04 (Docker); **5.1.12** on Debian 13 desktop.
 
