@@ -134,6 +134,6 @@ sudo apt install ./dist/marinamoji_*.deb ./dist/marinamoji-fcitx5_*.deb
 - Floating toolbar / Symbols Palette / Shortcuts viewer / Character Composer (IBus chrome)
 - Fcitx4
 
-## Suggested next step
+## KDE chrome
 
-Optionally design Fcitx-native chrome for toolbar/palette if keyboard + status menu are not enough.
+No floating toolbar. KDE uses Fcitx **Kimpanel** + a flat macOS-style `StatusArea` (mode, traditional kanji, odoriji, live conversion, privacy, reconversion, preferences / dictionary / add word / about). See [FCITX5_COMMANDS.md](FCITX5_COMMANDS.md).

@@ -36,15 +36,24 @@ Not SessionCommands — the Fcitx translator tags `LEFT_SHIFT` / `RIGHT_SHIFT`, 
 
 Avoid binding Fcitx **AltTriggerKeys** to `Shift_L` if you want Left-Shift mode switching (Fcitx would steal the tap).
 
-## Status menu
+## Status area (macOS-style flat menu)
 
-Under **marinaMoji Settings**:
+On **KDE**, enable the **Kimpanel** Fcitx5 UI addon (Fcitx5 config → Addons / UI). Kimpanel draws each `StatusArea` action as a panel control when marinaMoji is active. Order matches the **macOS IME menu** (flat — no Tools submenu):
 
-- Modes: Direct, Hiragana, **Manyoshu**, Half/Full ASCII, Half Katakana  
-  (`FULL_KATAKANA` UI still remaps to `MANYOSHU` if activated)
-- Toggles: Traditional Kanji, Live Conversion, Privacy Mode
-- Odoriji Palette, Reconversion
-- Tools: Configuration, Dictionary, Add Word, About (`mozc_tool` spawn)
+| Panel / menu item | Behavior |
+|-------------------|----------|
+| **Mode** (label/icon tracks あ / 万 / A …) | Submenu: Direct, Hiragana, **Manyoshu**, Half/Full ASCII, Half Katakana |
+| **Traditional kanji (Kyūjitai)** | Checkable shin/kyū toggle |
+| **Odoriji (iteration marks)** | Opens the session odoriji candidate list |
+| **Live conversion** | Checkable toggle |
+| **Privacy mode** | Checkable toggle |
+| **Reconversion** | Convert selected surrounding text |
+| **Preferences...** | `mozc_tool` config dialog |
+| **Add a word...** | Word register dialog |
+| **Dictionary Tool...** | Dictionary tool |
+| **About marinaMoji** | About dialog |
+
+Toolbar / Keyboard Shortcuts from macOS are omitted (no Fcitx chrome for those yet). On non-KDE desktops the same flat list appears in the Fcitx **tray** menu. `FULL_KATAKANA` in the UI still remaps to `MANYOSHU` if activated.
 
 ## Selection callbacks
 

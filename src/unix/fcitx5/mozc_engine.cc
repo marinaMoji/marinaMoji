@@ -23,7 +23,6 @@
 #include <fcitx-config/rawconfig.h>
 #include <fcitx-utils/log.h>
 #include <fcitx-utils/macros.h>
-#include <fcitx-utils/semver.h>
 #include <fcitx-utils/stringutils.h>
 #include <fcitx/action.h>
 #include <fcitx/addoninstance.h>
@@ -144,6 +143,24 @@ void MozcModeSubAction::activate(InputContext* ic) {
   mozc_state->SendCompositionMode(mode_);
 }
 
+MozcModeAction::MozcModeAction(MozcEngine* engine) : engine_(engine) {}
+
+std::string MozcModeAction::shortText(InputContext* ic) const {
+  const auto mode = engine_->mozcState(ic)->GetCompositionMode();
+  const auto& info = kPropCompositionModes[mode];
+  return stringutils::concat(info.label, " - ", _(info.description));
+}
+
+std::string MozcModeAction::longText(InputContext* ic) const {
+  const auto mode = engine_->mozcState(ic)->GetCompositionMode();
+  return _(kPropCompositionModes[mode].description);
+}
+
+std::string MozcModeAction::icon(InputContext* ic) const {
+  const auto mode = engine_->mozcState(ic)->GetCompositionMode();
+  return kPropCompositionModes[mode].icon;
+}
+
 MozcToggleSubAction::MozcToggleSubAction(
     MozcEngine* engine, mozc::commands::SessionCommand::CommandType type,
     ConfigGetter getter, const char* label)
@@ -169,8 +186,9 @@ void MozcToggleSubAction::activate(InputContext* ic) {
   if (mozc_state->SendCommand(command, &output)) {
     mozc_state->ParseResponse(output);
   }
-  // Refresh check marks on the status menu.
+  // Refresh check marks on kimpanel / tray status menus.
   update(ic);
+  ic->updateUserInterface(UserInterfaceComponent::StatusArea);
 }
 
 // This array must correspond with the CompositionMode enum in the
@@ -201,12 +219,13 @@ MozcEngine::MozcEngine(Instance* instance)
     modeActions_.push_back(std::make_unique<MozcModeSubAction>(this, command));
   }
 
-  instance_->inputContextManager().registerProperty("marinamojiState", &factory_);
-  instance_->userInterfaceManager().registerAction("marinamoji-tool", &toolAction_);
-  toolAction_.setShortText(_("marinaMoji Settings"));
-  toolAction_.setLongText(_("marinaMoji Settings"));
-  toolAction_.setIcon("fcitx_marinamoji_tool");
+  instance_->inputContextManager().registerProperty("marinamojiState",
+                                                    &factory_);
 
+  // Kimpanel / tray: live mode button with checkable submenu (Anthy/SKK style).
+  modeAction_ = std::make_unique<MozcModeAction>(this);
+  instance_->userInterfaceManager().registerAction("marinamoji-mode",
+                                                   modeAction_.get());
   {
     const mozc::commands::CompositionMode modes[] = {
         mozc::commands::DIRECT,     mozc::commands::HIRAGANA,
@@ -216,36 +235,26 @@ MozcEngine::MozcEngine(Instance* instance)
          ++i) {
       instance_->userInterfaceManager().registerAction(
           kPropCompositionModes[modes[i]].name, modeActions_[i].get());
-      toolMenu_.addAction(modeActions_[i].get());
+      modeMenu_.addAction(modeActions_[i].get());
     }
   }
+  modeAction_->setMenu(&modeMenu_);
 
-  separatorAction_.setSeparator(true);
-  instance_->userInterfaceManager().registerAction("marinamoji-separator",
-                                                   &separatorAction_);
-
-  SemanticVersion version;
-  version.setMajor(5);
-  version.setMinor(0);
-  version.setPatch(22);
-  // Where we fix the support for separator
-  if (auto fcitxVersion = SemanticVersion::parse(Instance::version());
-      fcitxVersion && *fcitxVersion >= version) {
-    toolMenu_.addAction(&separatorAction_);
-  }
-
+  // Flat status actions in macOS IME menu order (no Tools submenu).
+  // Mode stays top-level for Fcitx/kimpanel; macOS temporarily hides its mode
+  // submenu for an IMK bug, but the intended order still starts with Input Mode.
   traditionalKanjiAction_ = std::make_unique<MozcToggleSubAction>(
       this, mozc::commands::SessionCommand::TOGGLE_TRADITIONAL_KANJI,
       [](const mozc::config::Config& c) { return c.use_traditional_kanji(); },
-      N_("Traditional Kanji"));
+      N_("Traditional kanji (Kyūjitai)"));
   liveConversionAction_ = std::make_unique<MozcToggleSubAction>(
       this, mozc::commands::SessionCommand::TOGGLE_LIVE_CONVERSION,
       [](const mozc::config::Config& c) { return c.use_live_conversion(); },
-      N_("Live Conversion"));
+      N_("Live conversion"));
   privacyModeAction_ = std::make_unique<MozcToggleSubAction>(
       this, mozc::commands::SessionCommand::TOGGLE_PRIVACY_MODE,
       [](const mozc::config::Config& c) { return c.incognito_mode(); },
-      N_("Privacy Mode"));
+      N_("Privacy mode"));
 
   instance_->userInterfaceManager().registerAction(
       "marinamoji-traditional-kanji", traditionalKanjiAction_.get());
@@ -253,23 +262,20 @@ MozcEngine::MozcEngine(Instance* instance)
       "marinamoji-live-conversion", liveConversionAction_.get());
   instance_->userInterfaceManager().registerAction("marinamoji-privacy-mode",
                                                    privacyModeAction_.get());
-  toolMenu_.addAction(traditionalKanjiAction_.get());
-  toolMenu_.addAction(liveConversionAction_.get());
-  toolMenu_.addAction(privacyModeAction_.get());
 
   instance_->userInterfaceManager().registerAction("marinamoji-odoriji-palette",
                                                    &odorijiPaletteAction_);
-  odorijiPaletteAction_.setShortText(_("Odoriji Palette"));
-  odorijiPaletteAction_.connect<SimpleAction::Activated>([this](InputContext* ic) {
-    auto* mozc_state = mozcState(ic);
-    mozc::commands::SessionCommand command;
-    command.set_type(mozc::commands::SessionCommand::SHOW_ODORIJI_PALETTE);
-    mozc::commands::Output output;
-    if (mozc_state->SendCommand(command, &output)) {
-      mozc_state->ParseResponse(output);
-    }
-  });
-  toolMenu_.addAction(&odorijiPaletteAction_);
+  odorijiPaletteAction_.setShortText(_("Odoriji (iteration marks)"));
+  odorijiPaletteAction_.connect<SimpleAction::Activated>(
+      [this](InputContext* ic) {
+        auto* mozc_state = mozcState(ic);
+        mozc::commands::SessionCommand command;
+        command.set_type(mozc::commands::SessionCommand::SHOW_ODORIJI_PALETTE);
+        mozc::commands::Output output;
+        if (mozc_state->SendCommand(command, &output)) {
+          mozc_state->ParseResponse(output);
+        }
+      });
 
   instance_->userInterfaceManager().registerAction("marinamoji-reconversion",
                                                    &reconversionAction_);
@@ -296,29 +302,28 @@ MozcEngine::MozcEngine(Instance* instance)
     range->set_length(abs(surrounding_text_info.relative_selected_length));
     mozc_state->ParseResponse(output);
   });
-  toolMenu_.addAction(&reconversionAction_);
 
   instance_->userInterfaceManager().registerAction("marinamoji-tool-config",
                                                    &configToolAction_);
-  configToolAction_.setShortText(_("Configuration Tool"));
+  configToolAction_.setShortText(_("Preferences..."));
   configToolAction_.setIcon("fcitx_marinamoji_properties");
   configToolAction_.connect<SimpleAction::Activated>([](InputContext*) {
     mozc::Process::SpawnMozcProcess("mozc_tool", "--mode=config_dialog");
   });
 
+  instance_->userInterfaceManager().registerAction("marinamoji-tool-add",
+                                                   &addWordAction_);
+  addWordAction_.setShortText(_("Add a word..."));
+  addWordAction_.connect<SimpleAction::Activated>([](InputContext*) {
+    mozc::Process::SpawnMozcProcess("mozc_tool", "--mode=word_register_dialog");
+  });
+
   instance_->userInterfaceManager().registerAction("marinamoji-tool-dict",
                                                    &dictionaryToolAction_);
-  dictionaryToolAction_.setShortText(_("Dictionary Tool"));
+  dictionaryToolAction_.setShortText(_("Dictionary Tool..."));
   dictionaryToolAction_.setIcon("fcitx_marinamoji_dictionary");
   dictionaryToolAction_.connect<SimpleAction::Activated>([](InputContext*) {
     mozc::Process::SpawnMozcProcess("mozc_tool", "--mode=dictionary_tool");
-  });
-
-  instance_->userInterfaceManager().registerAction("marinamoji-tool-add",
-                                                   &addWordAction_);
-  addWordAction_.setShortText(_("Add Word"));
-  addWordAction_.connect<SimpleAction::Activated>([](InputContext*) {
-    mozc::Process::SpawnMozcProcess("mozc_tool", "--mode=word_register_dialog");
   });
 
   instance_->userInterfaceManager().registerAction("marinamoji-tool-about",
@@ -327,13 +332,6 @@ MozcEngine::MozcEngine(Instance* instance)
   aboutAction_.connect<SimpleAction::Activated>([](InputContext*) {
     mozc::Process::SpawnMozcProcess("mozc_tool", "--mode=about_dialog");
   });
-
-  toolMenu_.addAction(&configToolAction_);
-  toolMenu_.addAction(&dictionaryToolAction_);
-  toolMenu_.addAction(&addWordAction_);
-  toolMenu_.addAction(&aboutAction_);
-
-  toolAction_.setMenu(&toolMenu_);
 
   globalConfigReloadHandle_ =
       instance_->watchEvent(EventType::GlobalConfigReloaded,
@@ -365,7 +363,19 @@ void MozcEngine::activate(const fcitx::InputMethodEntry& /*entry*/,
   auto* ic = event.inputContext();
   auto* mozc_state = mozcState(ic);
   mozc_state->FocusIn();
-  ic->statusArea().addAction(StatusGroup::InputMethod, &toolAction_);
+  // Flat StatusArea in macOS IME menu order. Kimpanel shows each as a panel
+  // control; tray UIs list them in the same order (no nested Tools menu).
+  auto& status = ic->statusArea();
+  status.addAction(StatusGroup::InputMethod, modeAction_.get());
+  status.addAction(StatusGroup::InputMethod, traditionalKanjiAction_.get());
+  status.addAction(StatusGroup::InputMethod, &odorijiPaletteAction_);
+  status.addAction(StatusGroup::InputMethod, liveConversionAction_.get());
+  status.addAction(StatusGroup::InputMethod, privacyModeAction_.get());
+  status.addAction(StatusGroup::InputMethod, &reconversionAction_);
+  status.addAction(StatusGroup::InputMethod, &configToolAction_);
+  status.addAction(StatusGroup::InputMethod, &addWordAction_);
+  status.addAction(StatusGroup::InputMethod, &dictionaryToolAction_);
+  status.addAction(StatusGroup::InputMethod, &aboutAction_);
 }
 void MozcEngine::deactivate(const fcitx::InputMethodEntry& /*entry*/,
                             fcitx::InputContextEvent& event) {
@@ -415,7 +425,8 @@ std::string MozcEngine::subMode(const fcitx::InputMethodEntry& /*entry*/,
 std::string MozcEngine::subModeIconImpl(
     const fcitx::InputMethodEntry& /*unused*/, fcitx::InputContext& ic) {
   auto* mozc_state = mozcState(&ic);
-  return _(kPropCompositionModes[mozc_state->GetCompositionMode()].icon);
+  // Icon ids must not go through gettext.
+  return kPropCompositionModes[mozc_state->GetCompositionMode()].icon;
 }
 
 MozcState* MozcEngine::mozcState(InputContext* ic) {
@@ -425,6 +436,9 @@ MozcState* MozcEngine::mozcState(InputContext* ic) {
 void MozcEngine::compositionModeUpdated(InputContext* ic) {
   for (const auto& modeAction : modeActions_) {
     modeAction->update(ic);
+  }
+  if (modeAction_) {
+    modeAction_->update(ic);
   }
   ic->updateUserInterface(UserInterfaceComponent::StatusArea);
 }

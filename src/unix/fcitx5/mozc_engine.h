@@ -120,6 +120,18 @@ class MozcModeSubAction : public SimpleAction {
   mozc::commands::CompositionMode mode_;
 };
 
+// Top-level kimpanel/tray mode button; label and icon track the current mode.
+class MozcModeAction : public Action {
+ public:
+  explicit MozcModeAction(MozcEngine* engine);
+  std::string shortText(InputContext* ic) const override;
+  std::string longText(InputContext* ic) const override;
+  std::string icon(InputContext* ic) const override;
+
+ private:
+  MozcEngine* engine_;
+};
+
 // Checkable SessionCommand toggle (traditional kanji, live conversion, privacy).
 class MozcToggleSubAction : public SimpleAction {
  public:
@@ -180,19 +192,19 @@ class MozcEngine final : public InputMethodEngineV2 {
   std::unique_ptr<MozcClientInterface> client_;
   std::unique_ptr<MozcClientPool> pool_;
   FactoryFor<MozcState> factory_;
-  SimpleAction toolAction_;
+  std::unique_ptr<MozcModeAction> modeAction_;
   std::vector<std::unique_ptr<MozcModeSubAction>> modeActions_;
   std::unique_ptr<HandlerTableEntry<EventHandler>> globalConfigReloadHandle_;
 
-  SimpleAction configToolAction_, dictionaryToolAction_, addWordAction_,
-      aboutAction_;
-  SimpleAction separatorAction_;
+  // Flat status actions (macOS IME menu order; no Tools submenu).
   SimpleAction odorijiPaletteAction_;
   SimpleAction reconversionAction_;
+  SimpleAction configToolAction_, addWordAction_, dictionaryToolAction_,
+      aboutAction_;
   std::unique_ptr<MozcToggleSubAction> traditionalKanjiAction_;
   std::unique_ptr<MozcToggleSubAction> liveConversionAction_;
   std::unique_ptr<MozcToggleSubAction> privacyModeAction_;
-  Menu toolMenu_;
+  Menu modeMenu_;
   MozcEngineConfig config_;
   bool deactivating_ = false;
 
