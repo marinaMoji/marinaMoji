@@ -8,6 +8,10 @@
 #include "testing/gunit.h"
 #include "testing/mozctest.h"
 
+// If <windows.h> was included, undefine its function-name macros so
+// FileUtil method names are not renamed to *W.
+#undef CreateDirectory
+
 namespace mozc::client {
 namespace {
 
