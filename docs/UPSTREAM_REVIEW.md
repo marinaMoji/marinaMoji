@@ -105,7 +105,7 @@ Applied and pushed 2026-12-04. Tested locally on macOS; CI passed afterwards.
 - `80c3d406d` Modernize callables, stringification, and string helpers.
 - `c4dc76778` Migrate UTF-8 iteration to Utf8AsChars32 and Utf8AsUnicodeChar.
 
-### Cleanup stage 3. 250 tests pass on macOS (10 skipped). Linux and Windows not built before pushing; settings and dictionary windows not hand-tested.
+### Cleanup stage 3. 250 tests pass on macOS (10 skipped). Linux and Windows not built before pushing; settings and dictionary windows not hand-tested. The `config_dialog.cc` part of `1d46afa24` was not applied.
 
 - `b62cc45c4` Replace Qt #ifdef with if constexpr in GUI components
 - `1d46afa24` Replace Qt #ifdef with if constexpr in GUI dialogs and widgets.

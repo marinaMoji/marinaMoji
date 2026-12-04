@@ -16,7 +16,8 @@ No intended behaviour change. More platform and channel checks are `if
 constexpr` in the GUI and engine, the internal `SPELLING_CORRECTION`
 attributes are now `READING_CORRECTION`, IPC backends are selected in the
 build file, and unused C++ header code generators are gone. Where our GUI code
-differs from upstream, ours was kept. The dev-channel GUI commit was skipped.
+differs from upstream, ours was kept, and the settings
+dialog (`config_dialog.cc`) is unchanged. The dev-channel GUI commit was skipped.
 
 ### Windows: Reconversion (再変換) in the input method menus
 
