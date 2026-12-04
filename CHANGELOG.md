@@ -10,6 +10,20 @@ changed and, where it isn't obvious, why.
 
 ## Unreleased (2026-12-04)
 
+### macOS: the symbols palette no longer takes keyboard focus
+
+Opening the palette from the toolbar made it the key window, so a symbol could
+not be inserted until you clicked back into the application you were typing in.
+
+### Upstream cleanup, stages 1 and 2
+
+No intended behaviour change. Platform checks in client, config, engine,
+session and IPC code and tests use `if constexpr` (31c3111e6, 8ac1a4314,
+5e5495c6f, 4ca23628b, a9d9d7055, 7a09b288a, d100dfb99, 0d3edacf1). C++20
+modernisation (ea787fe73, 242f6f967, c655cefdb, 80c3d406d, c4dc76778), which
+removes `base/strings/assign.h`. Our IBus message translator was kept as it was.
+Stage 2 was tested by hand on macOS only (#181).
+
 ### Debian source package builds with Debian's own tools
 
 `packaging/debian` now builds offline with Debian sid's Bazel 7.7 and `-dev`

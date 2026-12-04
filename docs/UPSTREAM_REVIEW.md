@@ -38,7 +38,7 @@ Decided 2026-12-04. Each needs the stated work first.
 
 - `0136c3578` Update the version: 3.34.6345 → 3.35.6354
 
-## Done (40)
+## Done (45)
 
 Applied and pushed 2026-12-04. Tested locally on macOS; CI passed afterwards.
 
@@ -85,7 +85,7 @@ Applied and pushed 2026-12-04. Tested locally on macOS; CI passed afterwards.
 - `f687b9739` Remove unused Bazel configs, redundant prod branch, and unused defines.
 - `517a127cb` Update Android NDK from r29 to r30 (#1570)
 
-### Cleanup stage 1: platform checks and tests. 223 tests pass on macOS; not yet run in CI.
+### Cleanup stage 1: platform checks and tests. 223 tests pass on macOS; CI passed.
 
 - `31c3111e6` Replace #if defined with if constexpr in Client::LaunchTool
 - `8ac1a4314` Replace #ifdef with if constexpr in ConfigHandlerTest.GetDefaultConfig
@@ -97,7 +97,15 @@ Applied and pushed 2026-12-04. Tested locally on macOS; CI passed afterwards.
 - `cfa3dec89` Remove EXPECT_TRUE around void SetConfig calls in ConfigHandlerTest. (already covered by our test; not applied)
 - `0d3edacf1` Clarify Windows timestamp resolution comment in UserDictionaryTest.
 
-## Take later, as one cleanup batch (12)
+### Cleanup stage 2: C++20 modernisation. Hand-tested on macOS; Linux and Windows hand tests in #181.
+
+- `ea787fe73` Modernize synchronization, attributes, and CoreFoundation RAII.
+- `242f6f967` Replace mozc::strings::Assign with direct std::string assignment.
+- `c655cefdb` Replace node-based maps with flat containers and .contains().
+- `80c3d406d` Modernize callables, stringification, and string helpers.
+- `c4dc76778` Migrate UTF-8 iteration to Utf8AsChars32 and Utf8AsUnicodeChar.
+
+## Take later, as one cleanup batch (7)
 
 No intended behaviour change. Many files overlap with ours, so conflicts are likely.
 
@@ -110,11 +118,6 @@ No intended behaviour change. Many files overlap with ours, so conflicts are lik
 
 ### C++20 modernisation and renames. Check against Debian tools.
 
-- `ea787fe73` Modernize synchronization, attributes, and CoreFoundation RAII.
-- `242f6f967` Replace mozc::strings::Assign with direct std::string assignment.
-- `c655cefdb` Replace node-based maps with flat containers and .contains().
-- `80c3d406d` Modernize callables, stringification, and string helpers.
-- `c4dc76778` Migrate UTF-8 iteration to Utf8AsChars32 and Utf8AsUnicodeChar.
 - `64c4cb9de` Rename the internal SPELLING_CORRECTION attributes to READING_CORRECTION.
 - `0ee75dd8f` Select platform IPC backends via mozc_select in ipc/BUILD.
 - `e8463bd27` Remove unused C++ header codegen modes from data generators
