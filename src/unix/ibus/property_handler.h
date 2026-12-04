@@ -105,6 +105,8 @@ class PropertyHandler {
   void AppendCompositionPropertyToPanel();
   // Appends tool properties into panel
   void AppendToolPropertyToPanel();
+  // Appends Reconversion (handled by MozcEngine via CONVERT_REVERSE).
+  void AppendReconversionPropertyToPanel();
   // Appends Traditional kanji (Shin/Kyu) toggle property into panel
   void AppendTraditionalKanjiPropertyToPanel();
   void AppendOdorijiPalettePropertyToPanel();
@@ -121,6 +123,7 @@ class PropertyHandler {
   IbusPropListWrapper prop_root_;
   IbusPropertyWrapper prop_composition_mode_;
   IbusPropertyWrapper prop_mozc_tool_;
+  IbusPropertyWrapper prop_reconversion_;
   IbusPropertyWrapper prop_traditional_kanji_;
   IbusPropertyWrapper prop_odoriji_palette_;
   IbusPropertyWrapper prop_privacy_mode_;

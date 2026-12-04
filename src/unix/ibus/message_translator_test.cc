@@ -87,6 +87,12 @@ TEST(LocaleBasedMessageTranslatorTest, KnownFrenchLocaleName) {
   EXPECT_EQ(translator.MaybeTranslate("Keyboard Shortcuts"),
             "Raccourcis clavier");
   EXPECT_EQ(translator.MaybeTranslate("Input Mode"), "Mode de saisie");
+  EXPECT_EQ(translator.MaybeTranslate("Reconversion"), "Reconversion");
+}
+
+TEST(LocaleBasedMessageTranslatorTest, ReconversionJapaneseLabel) {
+  LocaleBasedMessageTranslator translator("ja_JP.UTF-8");
+  EXPECT_EQ(translator.MaybeTranslate("Reconversion"), "再変換");
 }
 
 }  // namespace ibus

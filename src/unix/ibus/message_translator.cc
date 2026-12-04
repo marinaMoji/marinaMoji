@@ -66,6 +66,7 @@ const TranslationMap kUTF8JapaneseMap[] = {
     {"Odoriji (iteration marks)", "踊り字（繰り返し記号）"},
     {"Privacy mode", "プライバシーモード"},
     {"Keyboard Shortcuts", "キーボードショートカット"},
+    {"Reconversion", "再変換"},
 #ifdef MARINAMOJI
     {"About marinaMoji", "marinaMoji について"},
 #elif defined(GOOGLE_JAPANESE_INPUT_BUILD)
@@ -94,6 +95,7 @@ const TranslationMap kUTF8FrenchMap[] = {
     {"Odoriji (iteration marks)", "Odoriji (marques d'itération)"},
     {"Privacy mode", "Mode confidentialité"},
     {"Keyboard Shortcuts", "Raccourcis clavier"},
+    {"Reconversion", "Reconversion"},
 #ifdef MARINAMOJI
     {"About marinaMoji", "À propos de marinaMoji"},
 #elif defined(GOOGLE_JAPANESE_INPUT_BUILD)

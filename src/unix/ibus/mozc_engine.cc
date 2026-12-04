@@ -1074,6 +1074,18 @@ void MozcEngine::PropertyActivate(IbusEngineWrapper* engine,
     MozcShortcutsWindowShow();
     return;
   }
+  // Reconversion: same path as the Reconvert key binding (CONVERT_REVERSE
+  // callback → ResolveSelectionForCommand → surrounding / wl-paste / AT-SPI /
+  // caret). On Wayland, selection often needs wl-clipboard (`wl-paste`).
+  if (property_name != nullptr &&
+      strcmp(property_name, "Option.Reconversion") == 0) {
+    commands::Output output;
+    commands::SessionCommand* session_command =
+        output.mutable_callback()->mutable_session_command();
+    session_command->set_type(commands::SessionCommand::CONVERT_REVERSE);
+    ExecuteCallback(engine, output);
+    return;
+  }
   // Odoriji palette button: same as Ctrl+Shift+2 (open iteration marks palette).
   if (property_name != nullptr &&
       strcmp(property_name, "Option.OdorijiPalette") == 0) {

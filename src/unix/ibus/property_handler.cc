@@ -188,6 +188,7 @@ PropertyHandler::PropertyHandler(
 
   AppendCompositionPropertyToPanel();
   AppendToolPropertyToPanel();
+  AppendReconversionPropertyToPanel();
   AppendTraditionalKanjiPropertyToPanel();
   AppendOdorijiPalettePropertyToPanel();
   AppendPrivacyModePropertyToPanel();
@@ -207,6 +208,8 @@ PropertyHandler::~PropertyHandler() {
 
   // The ref counter will drop to one.
   prop_mozc_tool_.Unref();
+
+  prop_reconversion_.Unref();
 
   // The ref counter will drop to one.
   prop_traditional_kanji_.Unref();
@@ -334,6 +337,15 @@ void PropertyHandler::AppendToolPropertyToPanel() {
   prop_mozc_tool_.RefSink();
 
   prop_root_.Append(&prop_mozc_tool_);
+}
+
+void PropertyHandler::AppendReconversionPropertyToPanel() {
+  // Label matches macOS MM.Reconversion / Config.xib ("Reconversion" / 再変換).
+  const std::string label = translator_->MaybeTranslate("Reconversion");
+  prop_reconversion_.Initialize("Option.Reconversion", PROP_TYPE_NORMAL, label,
+                                "" /* icon */, PROP_STATE_UNCHECKED, nullptr);
+  prop_reconversion_.RefSink();
+  prop_root_.Append(&prop_reconversion_);
 }
 
 void PropertyHandler::AppendTraditionalKanjiPropertyToPanel() {
