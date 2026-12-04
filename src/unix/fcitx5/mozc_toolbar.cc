@@ -9,6 +9,8 @@
 
 #include <fcitx-utils/event.h>
 #include <fcitx-utils/log.h>
+#include <fcitx-utils/trackableobject.h>
+#include <fcitx/inputcontext.h>
 #include <fcitx/instance.h>
 
 #include <algorithm>
@@ -59,7 +61,8 @@ GtkWidget* g_composer_btn = nullptr;
 GtkWidget* g_dict_cell = nullptr;
 
 MozcEngine* g_engine = nullptr;
-InputContext* g_ic = nullptr;
+// Null once the window it belongs to has been destroyed.
+TrackableObjectReference<InputContext> g_ic;
 std::unique_ptr<EventSourceTime> g_gtk_pump;
 guint g_pending_hide_id = 0;
 constexpr guint kHideDelayMs = 250;
@@ -71,11 +74,20 @@ int g_drag_offset_y = 0;
 mozc::commands::CompositionMode g_last_mode = mozc::commands::HIRAGANA;
 GtkCssProvider* g_css = nullptr;
 
+void SetCurrentInputContext(InputContext* ic) {
+  if (ic != nullptr) {
+    g_ic = ic->watch();
+  } else {
+    g_ic.unwatch();
+  }
+}
+
 MozcState* CurrentState() {
-  if (g_engine == nullptr || g_ic == nullptr) {
+  InputContext* ic = g_ic.get();
+  if (g_engine == nullptr || ic == nullptr) {
     return nullptr;
   }
-  return g_engine->mozcState(g_ic);
+  return g_engine->mozcState(ic);
 }
 
 void PumpGtkEvents() {
@@ -150,19 +162,35 @@ void SetButtonIcon(GtkButton* btn, const char* svg_name) {
 }
 
 bool IsSystemThemeDark() {
+  // g_settings_new() and g_settings_get_*() abort the process, here fcitx5, if
+  // the schema or key is not installed, so look before asking.
+  GSettingsSchemaSource* source = g_settings_schema_source_get_default();
+  GSettingsSchema* schema =
+      source ? g_settings_schema_source_lookup(
+                   source, "org.gnome.desktop.interface", TRUE)
+             : nullptr;
+  if (!schema) {
+    return false;
+  }
+  const bool has_color_scheme =
+      g_settings_schema_has_key(schema, "color-scheme");
+  const bool has_gtk_theme = g_settings_schema_has_key(schema, "gtk-theme");
+  g_settings_schema_unref(schema);
   GSettings* settings = g_settings_new("org.gnome.desktop.interface");
   if (!settings) {
     return false;
   }
   bool dark = false;
-  gchar* color_scheme = g_settings_get_string(settings, "color-scheme");
+  gchar* color_scheme =
+      has_color_scheme ? g_settings_get_string(settings, "color-scheme")
+                       : nullptr;
   if (color_scheme) {
     if (g_str_equal(color_scheme, "prefer-dark")) {
       dark = true;
     }
     g_free(color_scheme);
   }
-  if (!dark) {
+  if (!dark && has_gtk_theme) {
     gchar* gtk_theme = g_settings_get_string(settings, "gtk-theme");
     if (gtk_theme) {
       for (char* p = gtk_theme; *p; ++p) {
@@ -396,7 +424,7 @@ void OnLiveClicked(GtkWidget*, gpointer) {
 }
 
 void OnSymbolsClicked(GtkWidget*, gpointer) {
-  MozcSymbolsPaletteShow(g_engine, g_ic, g_dark);
+  MozcSymbolsPaletteShow(g_engine, g_ic.get(), g_dark);
 }
 
 // Left click = Add Word; right click = Dictionary Tool (IBus parity).
@@ -419,25 +447,35 @@ gboolean OnDictButtonPress(GtkWidget*, GdkEventButton* event, gpointer) {
 // Character composer: mozc_tool prints the chosen character on stdout.
 struct ComposerChild {
   std::string output;
+  // The window the composer was opened from; the result goes nowhere else.
+  TrackableObjectReference<InputContext> target;
 };
 
 constexpr size_t kMaxComposerResultBytes = 32;
 
 struct PendingComposerFlush {
   int attempts_left = 0;
+  TrackableObjectReference<InputContext> target;
 };
 
 void ReshowToolbarAfterComposer() {
-  if (g_engine == nullptr || g_ic == nullptr) {
+  InputContext* ic = g_ic.get();
+  if (g_engine == nullptr || ic == nullptr) {
     return;
   }
-  MozcToolbarShow(g_engine, g_ic);
+  MozcToolbarShow(g_engine, ic);
 }
 
 gboolean OnPendingComposerFlush(gpointer data) {
   auto* pending = static_cast<PendingComposerFlush*>(data);
+  InputContext* target = pending->target.get();
+  if (target == nullptr) {  // Closed meanwhile: drop the result.
+    ReshowToolbarAfterComposer();
+    delete pending;
+    return G_SOURCE_REMOVE;
+  }
   if (g_engine != nullptr &&
-      g_engine->TryFlushPendingToolbarCommit(g_ic)) {
+      g_engine->TryFlushPendingToolbarCommit(target)) {
     ReshowToolbarAfterComposer();
     delete pending;
     return G_SOURCE_REMOVE;
@@ -457,9 +495,10 @@ void FinishComposerRead(ComposerChild* child, GIOChannel* source) {
   }
   if (!text.empty() && text.size() <= kMaxComposerResultBytes &&
       g_utf8_validate(text.data(), static_cast<gssize>(text.size()), nullptr) &&
-      g_engine != nullptr) {
-    g_engine->QueueToolbarTextUntilFocusIn(g_ic, text);
+      g_engine != nullptr && child->target.isValid()) {
+    g_engine->QueueToolbarTextUntilFocusIn(child->target.get(), text);
     auto* pending = new PendingComposerFlush;
+    pending->target = child->target;
     pending->attempts_left = 15;  // 15 × 200 ms ≈ 3 s
     if (OnPendingComposerFlush(pending) == G_SOURCE_CONTINUE) {
       g_timeout_add(200, OnPendingComposerFlush, pending);
@@ -501,6 +540,8 @@ void OnComposerClicked(GtkWidget*, gpointer) {
     g_app_info_launch_default_for_uri("https://zi.tools/", nullptr, nullptr);
     return;
   }
+  // Taken now: the composer window takes focus and clears the current one.
+  const TrackableObjectReference<InputContext> target = g_ic;
   MozcSymbolsPaletteHide(/*force=*/true);
   if (g_window != nullptr) {
     CancelPendingHide();
@@ -528,7 +569,8 @@ void OnComposerClicked(GtkWidget*, gpointer) {
   g_io_channel_set_close_on_unref(channel, TRUE);
   g_io_add_watch_full(channel, G_PRIORITY_DEFAULT,
                       static_cast<GIOCondition>(G_IO_IN | G_IO_HUP | G_IO_ERR),
-                      OnComposerOutput, new ComposerChild(), nullptr);
+                      OnComposerOutput, new ComposerChild{{}, target},
+                      nullptr);
   g_io_channel_unref(channel);
 }
 
@@ -804,7 +846,9 @@ void RefreshIconsFromState() {
 void MozcToolbarShow(MozcEngine* engine, InputContext* ic) {
   CancelPendingHide();
   g_engine = engine;
-  g_ic = ic;
+  SetCurrentInputContext(ic);
+  // An open palette follows the window the user is typing in.
+  MozcSymbolsPaletteSetInputContext(ic);
   if (engine != nullptr) {
     EnsureGtkPump(engine->instance());
   }
@@ -821,10 +865,10 @@ void MozcToolbarShow(MozcEngine* engine, InputContext* ic) {
 }
 
 void MozcToolbarHide(InputContext* ic) {
-  if (ic != nullptr && g_ic != nullptr && ic != g_ic) {
+  if (ic != nullptr && g_ic.get() != nullptr && ic != g_ic.get()) {
     return;
   }
-  g_ic = nullptr;
+  g_ic.unwatch();
   if (g_window != nullptr && g_pending_hide_id == 0) {
     g_pending_hide_id = g_timeout_add(kHideDelayMs, HideTimeoutCb, nullptr);
   }
@@ -832,7 +876,7 @@ void MozcToolbarHide(InputContext* ic) {
 
 void MozcToolbarUpdate(MozcEngine* engine, InputContext* ic) {
   g_engine = engine;
-  g_ic = ic;
+  SetCurrentInputContext(ic);
   RefreshIconsFromState();
   PumpGtkEvents();
 }

@@ -10,7 +10,7 @@ pkgdesc='Fcitx5 addon for marinaMoji (floating GTK toolbar)'
 arch=('x86_64' 'aarch64')
 url='https://github.com/marinaMoji/marinaMoji'
 license=('BSD-3-Clause' 'LGPL-2.0-or-later' 'Apache-2.0' 'MIT' 'Zlib')
-depends=("marinamoji=${pkgver}" 'fcitx5' 'hicolor-icon-theme')
+depends=("marinamoji=${pkgver}" 'fcitx5' 'gtk3' 'librsvg' 'hicolor-icon-theme')
 makedepends=('bazel' 'python' 'unzip' 'fcitx5' 'gettext' 'librsvg' 'gtk3')
 conflicts=('marinamoji-fcitx5-bin')
 source=("marinaMoji-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")

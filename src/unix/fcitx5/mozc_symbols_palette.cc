@@ -6,6 +6,8 @@
 #include "unix/fcitx5/mozc_symbols_palette.h"
 
 #include <fcitx-utils/log.h>
+#include <fcitx-utils/trackableobject.h>
+#include <fcitx/inputcontext.h>
 
 #include <fstream>
 #include <set>
@@ -38,7 +40,8 @@ namespace {
 using mozc::ibus::MarinaLocalizedString;
 
 MozcEngine* g_engine = nullptr;
-InputContext* g_ic = nullptr;
+// Null once the window it belongs to has been destroyed.
+TrackableObjectReference<InputContext> g_ic;
 bool g_dark = false;
 
 GtkWidget* g_symbols_window = nullptr;
@@ -467,9 +470,10 @@ gboolean OnSymbolsWindowMotion(GtkWidget* /*widget*/, GdkEventMotion* event,
 
 void OnSymbolButtonClicked(GtkButton* /*button*/, gpointer user_data) {
   SymbolButtonData* data = static_cast<SymbolButtonData*>(user_data);
-  if (!data || !g_engine) return;
+  InputContext* ic = g_ic.get();
+  if (!data || !g_engine || ic == nullptr) return;
   if (data->is_odoriji) {
-    MozcState* state = g_engine->mozcState(g_ic);
+    MozcState* state = g_engine->mozcState(ic);
     if (state == nullptr) return;
     mozc::commands::SessionCommand command;
     command.set_type(mozc::commands::SessionCommand::INSERT_ODORIJI_DEFAULT);
@@ -479,7 +483,7 @@ void OnSymbolButtonClicked(GtkButton* /*button*/, gpointer user_data) {
       state->ParseResponse(output);
     }
   } else {
-    g_engine->CommitToolbarText(g_ic, data->text);
+    g_engine->CommitToolbarText(ic, data->text);
   }
   if (g_symbols_pin_check &&
       !gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(g_symbols_pin_check))) {
@@ -692,9 +696,17 @@ void ShowSymbolsPaletteInternal() {
 
 void MozcSymbolsPaletteShow(MozcEngine* engine, InputContext* ic, bool dark) {
   g_engine = engine;
-  g_ic = ic;
+  MozcSymbolsPaletteSetInputContext(ic);
   g_dark = dark;
   ShowSymbolsPaletteInternal();
+}
+
+void MozcSymbolsPaletteSetInputContext(InputContext* ic) {
+  if (ic != nullptr) {
+    g_ic = ic->watch();
+  } else {
+    g_ic.unwatch();
+  }
 }
 
 void MozcSymbolsPaletteHide(bool force) {
@@ -715,6 +727,7 @@ bool MozcSymbolsPaletteVisible() { return g_symbols_palette_visible; }
 #else
 
 void MozcSymbolsPaletteShow(MozcEngine*, InputContext*, bool) {}
+void MozcSymbolsPaletteSetInputContext(InputContext*) {}
 void MozcSymbolsPaletteHide(bool) {}
 bool MozcSymbolsPaletteVisible() { return false; }
 

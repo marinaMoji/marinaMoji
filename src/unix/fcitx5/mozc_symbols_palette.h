@@ -14,6 +14,9 @@ class InputContext;
 // Shows (or raises) the multi-tab symbols palette. Odoriji lives here as a tab.
 void MozcSymbolsPaletteShow(MozcEngine* engine, InputContext* ic, bool dark);
 
+// Sets where picked symbols go; nullptr means nowhere.
+void MozcSymbolsPaletteSetInputContext(InputContext* ic);
+
 // Hides the palette. force=true also closes a pinned palette.
 void MozcSymbolsPaletteHide(bool force = false);
 

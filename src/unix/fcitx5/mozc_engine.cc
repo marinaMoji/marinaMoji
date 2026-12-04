@@ -502,14 +502,15 @@ bool MozcEngine::CommitToolbarText(InputContext* ic, std::string_view text) {
   if (text.empty()) {
     return false;
   }
-  if (ic == nullptr || !ic->hasFocus()) {
-    pending_toolbar_commit_ = std::string(text);
-    pending_toolbar_ic_ = ic;
-    pending_toolbar_commit_time_ = mozc::Clock::GetAbslTime();
+  if (ic == nullptr) {
+    return false;
+  }
+  if (!ic->hasFocus()) {
+    QueueToolbarTextUntilFocusIn(ic, text);
     return false;
   }
   pending_toolbar_commit_.clear();
-  pending_toolbar_ic_ = nullptr;
+  pending_toolbar_ic_.unwatch();
   pending_toolbar_commit_time_ = absl::InfinitePast();
   mozcState(ic)->SetResultString(std::string(text));
   return true;
@@ -517,11 +518,11 @@ bool MozcEngine::CommitToolbarText(InputContext* ic, std::string_view text) {
 
 void MozcEngine::QueueToolbarTextUntilFocusIn(InputContext* ic,
                                               std::string_view text) {
-  if (text.empty()) {
+  if (text.empty() || ic == nullptr) {
     return;
   }
   pending_toolbar_commit_ = std::string(text);
-  pending_toolbar_ic_ = ic;
+  pending_toolbar_ic_ = ic->watch();
   pending_toolbar_commit_time_ = mozc::Clock::GetAbslTime();
 }
 
@@ -540,20 +541,21 @@ void MozcEngine::MaybeFlushPendingToolbarCommit(InputContext* ic) {
   if (pending_toolbar_commit_.empty() || ic == nullptr) {
     return;
   }
-  if (pending_toolbar_ic_ != nullptr && pending_toolbar_ic_ != ic) {
+  // Only the window it was meant for; if that is gone, it expires unused.
+  if (pending_toolbar_ic_.get() != ic) {
     return;
   }
   const absl::Time now = mozc::Clock::GetAbslTime();
   if (pending_toolbar_commit_time_ != absl::InfinitePast() &&
       now - pending_toolbar_commit_time_ > kPendingToolbarCommitGrace) {
     pending_toolbar_commit_.clear();
-    pending_toolbar_ic_ = nullptr;
+    pending_toolbar_ic_.unwatch();
     pending_toolbar_commit_time_ = absl::InfinitePast();
     return;
   }
   const std::string text = std::move(pending_toolbar_commit_);
   pending_toolbar_commit_.clear();
-  pending_toolbar_ic_ = nullptr;
+  pending_toolbar_ic_.unwatch();
   pending_toolbar_commit_time_ = absl::InfinitePast();
   mozcState(ic)->SetResultString(text);
 }

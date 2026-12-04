@@ -26,6 +26,7 @@
 #include <fcitx-utils/handlertable.h>
 #include <fcitx-utils/key.h>
 #include <fcitx-utils/stringutils.h>
+#include <fcitx-utils/trackableobject.h>
 #include <fcitx/action.h>
 #include <fcitx/addonfactory.h>
 #include <fcitx/addoninstance.h>
@@ -224,7 +225,7 @@ class MozcEngine final : public InputMethodEngineV2 {
   // Character composer / symbols insert while the focused app is briefly away.
   std::string pending_toolbar_commit_;
   absl::Time pending_toolbar_commit_time_ = absl::InfinitePast();
-  InputContext* pending_toolbar_ic_ = nullptr;
+  TrackableObjectReference<InputContext> pending_toolbar_ic_;
 
   FCITX_ADDON_DEPENDENCY_LOADER(clipboard, instance_->addonManager());
 };
