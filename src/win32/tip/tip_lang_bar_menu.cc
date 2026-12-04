@@ -455,8 +455,8 @@ void TipLangBarButton::RefreshMenuState(HINSTANCE instance) {
         data->text_id_ = lang_bar_callback_->IsToolbarVisible()
                              ? IDS_HIDE_TOOLBAR
                              : IDS_SHOW_TOOLBAR;
-        data->length_ = ::LoadString(instance, data->text_id_, &data->text_[0],
-                                     std::size(data->text_));
+        ::LoadString(instance, data->text_id_, &data->text_[0],
+                     std::size(data->text_));
         break;
       default:
         break;
