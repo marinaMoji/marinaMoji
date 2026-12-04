@@ -266,6 +266,17 @@ MozcEngine::MozcEngine(Instance* instance)
   odorijiPaletteAction_.connect<SimpleAction::Activated>(
       [this](InputContext* ic) {
         auto* mozc_state = mozcState(ic);
+        // Match shortcut behavior: if IME is effectively off (Direct),
+        // turn it on first so SHOW_ODORIJI_PALETTE can produce candidates.
+        if (mozc_state->GetCompositionMode() == mozc::commands::DIRECT) {
+          mozc::commands::SessionCommand on_command;
+          on_command.set_type(mozc::commands::SessionCommand::TURN_ON_IME);
+          on_command.set_composition_mode(mozc::commands::HIRAGANA);
+          mozc::commands::Output on_output;
+          if (mozc_state->SendCommand(on_command, &on_output)) {
+            mozc_state->ParseResponse(on_output);
+          }
+        }
         mozc::commands::SessionCommand command;
         command.set_type(mozc::commands::SessionCommand::SHOW_ODORIJI_PALETTE);
         mozc::commands::Output output;
@@ -372,7 +383,6 @@ void MozcEngine::activate(const fcitx::InputMethodEntry& /*entry*/,
   status.addAction(StatusGroup::InputMethod, &configToolAction_);
   status.addAction(StatusGroup::InputMethod, &addWordAction_);
   status.addAction(StatusGroup::InputMethod, &dictionaryToolAction_);
-  status.addAction(StatusGroup::InputMethod, &aboutAction_);
 }
 void MozcEngine::deactivate(const fcitx::InputMethodEntry& /*entry*/,
                             fcitx::InputContextEvent& event) {
