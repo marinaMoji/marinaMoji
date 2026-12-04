@@ -260,13 +260,14 @@ jobs:
             bazel-disk-${{ runner.os }}-${{ runner.arch }}-
 
       - name: runtests
-        shell: pwsh
+        shell: cmd
+        # Not pwsh: it drops the "--" that the exclusion pattern needs.
         working-directory: .\src
         env:
           ANDROID_NDK_HOME: ""
         run: |
-          # This job does not build Qt, so skip the Qt-based character composer.
-          bazelisk test -c dbg --config x86_simd --test_output=errors --build_tests_only --build_event_json_file=bep.jsonl "--disk_cache=$env:GITHUB_WORKSPACE\.bazel_disk_cache" -- ... "-//gui/character_composer/..."
+          rem This job does not build Qt, so skip the Qt-based character composer.
+          bazelisk test -c dbg --config x86_simd --test_output=errors --build_tests_only --build_event_json_file=bep.jsonl --disk_cache=%GITHUB_WORKSPACE%\.bazel_disk_cache -- ... -//gui/character_composer/...
 
       - name: Save Bazel disk cache
         if: success() && github.ref == 'refs/heads/master'
@@ -353,13 +354,14 @@ jobs:
             bazel-disk-${{ runner.os }}-${{ runner.arch }}-
 
       - name: runtests
-        shell: pwsh
+        shell: cmd
+        # Not pwsh: it drops the "--" that the exclusion pattern needs.
         working-directory: .\src
         env:
           ANDROID_NDK_HOME: ""
         run: |
-          # This job does not build Qt, so skip the Qt-based character composer.
-          bazelisk test -c dbg --test_output=errors --build_tests_only --build_event_json_file=bep.jsonl "--disk_cache=$env:GITHUB_WORKSPACE\.bazel_disk_cache" -- ... "-//gui/character_composer/..."
+          rem This job does not build Qt, so skip the Qt-based character composer.
+          bazelisk test -c dbg --test_output=errors --build_tests_only --build_event_json_file=bep.jsonl --disk_cache=%GITHUB_WORKSPACE%\.bazel_disk_cache -- ... -//gui/character_composer/...
 
       # TEMPORARY diagnostics for the LLVM 22 "absolute path inclusion" failure.
       # Remove once that is fixed.
