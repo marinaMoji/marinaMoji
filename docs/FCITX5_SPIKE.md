@@ -1,14 +1,15 @@
 # Fcitx5 (build, install, desktop QA)
 
-**Status:** usable on a real Fcitx5 desktop. Builds and loads in Ubuntu Docker smoke; verified interactively on Debian 13 (Trixie) arm64 with KDE/X11 — conversion, number-row commands, Shift taps, Direct, Manyōshū, odoriji, and shin→kyū (OpenCC) all work. Shipped as a separate package: `//unix:fcitx5_package` → `fcitx5.zip` → `marinamoji-fcitx5` (Depends on `marinamoji` + `fcitx5`). The main `marinamoji` package is IBus-only and Suggests `marinamoji-fcitx5`.
+**Status:** usable on a real Fcitx5 desktop. Builds and loads in Ubuntu Docker smoke; verified interactively on Debian 13 (Trixie) arm64 with KDE/X11 and GNOME — conversion, number-row commands, Shift taps, Direct, Katakana (internal `MANYOSHU`), odoriji, shin→kyū (OpenCC), and the floating GTK toolbar (mode menu, Symbols Palette, Character Composer) all work. Shipped as a separate package: `//unix:fcitx5_package` → `fcitx5.zip` → `marinamoji-fcitx5` (Depends on `marinamoji` + `fcitx5`; shlibs pull in GTK3 / librsvg for the toolbar). The main `marinamoji` package is IBus-only and Suggests `marinamoji-fcitx5`.
 
-Command reference: [FCITX5_COMMANDS.md](FCITX5_COMMANDS.md).
+Command reference: [FCITX5_COMMANDS.md](FCITX5_COMMANDS.md). Toolbar behaviour: [GTK_TOOLBAR.md](GTK_TOOLBAR.md).
 
 ## Goals (met)
 
 1. Compile `fcitx5-marinamoji.so` against the marinaMoji engine tree.
 2. Install the addon + `mozc_server` (+ OpenCC tables) and prove Fcitx5 loads `marinamoji`.
 3. Exercise marina keyboard commands and shin/kyū on a real session.
+4. Floating toolbar parity with IBus (except Shortcuts, which live elsewhere on all platforms).
 
 ## Quick commands
 
@@ -55,6 +56,7 @@ Then add **marinaMoji** in `fcitx5-configtool` (Japanese) if it is not already i
 | `/usr/share/fcitx5/inputmethod/marinamoji.conf` | Input method entry |
 | `/usr/lib/marinamoji/mozc_server` | Engine process |
 | `/usr/lib/marinamoji/opencc/marinaShin2Kyu*.{json,ocd2}` | Shin→kyū tables (`OpenccRewriter`) |
+| `/usr/share/ibus-marinamoji/*.svg` | Toolbar icons (from the main `marinamoji` package) |
 
 Plain `/usr/lib/fcitx5/` is **not** enough on Debian/Ubuntu multiarch.
 
@@ -68,6 +70,7 @@ Plain `/usr/lib/fcitx5/` is **not** enough on Debian/Ubuntu multiarch.
 | `Do not execute Mozc server as high authority` | Run Fcitx5 / smoke as a **non-root** user (`mozc_server` refuses root) |
 | Ctrl+Shift+5 (Direct) looks like a no-op | Number-row dispatch runs *before* `KeyEventHandler`; must `Clear()` pending modifiers so Shift-up is not treated as a Left-Shift tap that undoes Direct. |
 | Ctrl+Shift+3 toggles cue but candidates stay shin | Install OpenCC tables under `/usr/lib/marinamoji/opencc/`, then `killall mozc_server` (converter path is cached on first use). |
+| Toolbar SIGSEGV on first focus | Do not call toolbar/UI updates from the `MozcState` constructor (`UpdatePreeditMethod(/*update_ui=*/false)`); the InputContext property is still being registered. |
 | D-Bus / Wayland noise in Docker | `dbus-run-session` + `fcitx5 --disable=wayland` + Xvfb |
 | Bazel `bazel-bin` vanishes with the container | Smoke copies artifacts to `packaging/linux/.fcitx5-smoke-artifacts/` and uses a persistent `--output_base` |
 | `E: Unable to locate package openjdk-17-jdk` on Debian 13 | Use `openjdk-21-jdk` (or `default-jdk`) |
@@ -84,6 +87,7 @@ Beyond usual marina Linux build deps, need:
 | `libfcitx5utils-dev` | utils headers |
 | `fcitx5-modules-dev` | `Fcitx5Module.pc` |
 | `fcitx5` `fcitx5-modules` | runtime load smoke |
+| `libgtk-3-dev` `librsvg2-dev` | floating toolbar in the addon |
 | `dbus-x11` `xvfb` | headless session |
 | `libopencc-dev` | link `OpenccRewriter` (tables still installed separately) |
 | `gettext` | `msgfmt`, compiles the translations |
@@ -104,7 +108,7 @@ Icons are installed into hicolor as `fcitx_marinamoji*`.
 
 ## API / compatibility fixes (build)
 
-1. **Manyōshū mode** — added to `kPropCompositionModes` (`NUM_OF_COMPOSITIONS == 7`).
+1. **Katakana mode** — UI label is always **Katakana**; the session mode is internal `MANYOSHU` (replaces stock full katakana). `FULL_KATAKANA` menu picks remap to `MANYOSHU`. Array still has `NUM_OF_COMPOSITIONS == 7`.
 2. **`CandidateWord::setComment`** — missing on Fcitx 5.1.x; comments folded into candidate text.
 
 Sources: [`src/unix/fcitx5/`](../src/unix/fcitx5/), `@fcitx5` in [`src/MODULE.bazel`](../src/MODULE.bazel).
@@ -117,12 +121,12 @@ Sources: [`src/unix/fcitx5/`](../src/unix/fcitx5/), `@fcitx5` in [`src/MODULE.ba
 | `usr/share/fcitx5/addon/marinamoji.conf` | unchanged |
 | `usr/share/fcitx5/inputmethod/marinamoji.conf` | unchanged |
 
-OpenCC tables and `mozc_server` live in the main `marinamoji` package (`//unix:package`). `marinamoji-fcitx5` Depends on `marinamoji (= same version)` so the addon always matches the server.
+OpenCC tables, `mozc_server`, and toolbar SVG icons live in the main `marinamoji` package (`//unix:package`). `marinamoji-fcitx5` Depends on `marinamoji (= same version)` so the addon always matches the server and can load icons from `/usr/share/ibus-marinamoji/`.
 
 Build both packages:
 
 ```bash
-bazelisk build //unix:package //unix:fcitx5_package --config release_build
+bazelisk build //unix:package //unix:fcitx5_package --config=oss_linux -c opt
 bash packaging/linux/build_deb.sh --zip src/bazel-bin/unix/mozc.zip \
   --version 0.1.0 --arch amd64 --package marinamoji --output-dir dist
 bash packaging/linux/build_deb.sh --zip src/bazel-bin/unix/fcitx5.zip \
@@ -130,11 +134,15 @@ bash packaging/linux/build_deb.sh --zip src/bazel-bin/unix/fcitx5.zip \
 sudo apt install ./dist/marinamoji_*.deb ./dist/marinamoji-fcitx5_*.deb
 ```
 
+After install, **fully restart** Fcitx5 (`killall fcitx5; fcitx5 -d`) and remove any stale `~/.local/lib/fcitx5/fcitx5-marinamoji.so` if you were testing Bazel installs.
+
 ## Still out of scope
 
-- Floating toolbar / Symbols Palette / Shortcuts viewer / Character Composer (IBus chrome)
+- Shortcuts viewer on the toolbar (moved to Preferences / other platforms)
 - Fcitx4
 
-## KDE chrome
+## Chrome
 
-No floating toolbar. KDE uses Fcitx **Kimpanel** + a flat macOS-style `StatusArea` (mode, traditional kanji, odoriji, live conversion, privacy, reconversion, preferences / dictionary / add word / about). See [FCITX5_COMMANDS.md](FCITX5_COMMANDS.md).
+**Floating toolbar** (GTK): logo, mode menu, shin/kyū, live conversion, Symbols Palette, dictionary (add word / dictionary tool), Character Composer. Shown when marinaMoji is active in a focused field. See [GTK_TOOLBAR.md](GTK_TOOLBAR.md).
+
+**KDE Kimpanel / tray StatusArea** (still present): flat macOS-style actions (mode, traditional kanji, odoriji, live conversion, privacy, reconversion, preferences / dictionary / add word). See [FCITX5_COMMANDS.md](FCITX5_COMMANDS.md).

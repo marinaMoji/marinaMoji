@@ -1,6 +1,6 @@
-# Fcitx5 marina commands (no toolbar)
+# Fcitx5 marina commands
 
-Command surface for [`src/unix/fcitx5/`](../src/unix/fcitx5/), matching IBus **without** the floating toolbar / Symbols Palette chrome. Desktop QA: see [FCITX5_SPIKE.md](FCITX5_SPIKE.md).
+Command surface for [`src/unix/fcitx5/`](../src/unix/fcitx5/), matching IBus including the floating toolbar (Symbols Palette and Character Composer; no Shortcuts button). Desktop QA: see [FCITX5_SPIKE.md](FCITX5_SPIKE.md). Toolbar details: [GTK_TOOLBAR.md](GTK_TOOLBAR.md).
 
 ## Number-row (shared bindings)
 
@@ -9,7 +9,7 @@ Defaults come from [`session/marina_number_row_bindings_util`](../src/session/ma
 | Action | Default chord | SessionCommand |
 |--------|---------------|----------------|
 | Hiragana ↔ Direct | Ctrl+Shift+5 | `TURN_ON_IME` / `TURN_OFF_IME` |
-| Manyōshū ↔ Hiragana | Ctrl+Shift+4 | `SWITCH_COMPOSITION_MODE` |
+| Katakana ↔ Hiragana | Ctrl+Shift+4 | `SWITCH_COMPOSITION_MODE` (internal `MANYOSHU`) |
 | Insert default odoriji | Ctrl+Shift+1 | `INSERT_ODORIJI_DEFAULT` |
 | Show odoriji palette | Ctrl+Shift+2 | `SHOW_ODORIJI_PALETTE` |
 | Traditional kanji (shin/kyū) | Ctrl+Shift+3 | `TOGGLE_TRADITIONAL_KANJI` |
@@ -22,7 +22,7 @@ Hook: [`MozcState::ProcessKeyEvent`](../src/unix/fcitx5/mozc_state.cc) → [`Dis
 
 Autorepeat: prefer Fcitx `KeyState::Repeat` (≥5.0.4); otherwise same-key presses within ~300ms are debounced. After a chord is consumed, the key handler calls `Clear()` so a following Shift-up is not mistaken for a Left-Shift tap (that bug made Direct look broken).
 
-Shin/kyū needs OpenCC tables at `/usr/lib/marinamoji/opencc/` (installed by `install_marinamoji_server_bazel.sh`). The toggle shows a short aux cue; conversion changes appear on the **next** Space conversion. Restart `mozc_server` after first installing the tables.
+Shin/kyū needs OpenCC tables at `/usr/lib/marinamoji/opencc/` (installed by `install_marinamoji_server_bazel.sh` / the `marinamoji` package). The toggle shows a short aux cue; conversion changes appear on the **next** Space conversion. Restart `mozc_server` after first installing the tables.
 
 ## Shift taps (session-level)
 
@@ -31,10 +31,26 @@ Not SessionCommands — the Fcitx translator tags `LEFT_SHIFT` / `RIGHT_SHIFT`, 
 | Gesture | Behavior |
 |---------|----------|
 | Left Shift tap | Direct ↔ Hiragana |
-| Right Shift tap | Manyōshū / macron dead key (context-dependent) |
-| Ctrl+Alt+Right Shift | Manyōshū lock |
+| Right Shift tap | Katakana / macron dead key (context-dependent; session mode `MANYOSHU`) |
+| Ctrl+Alt+Right Shift | Katakana lock |
 
 Avoid binding Fcitx **AltTriggerKeys** to `Shift_L` if you want Left-Shift mode switching (Fcitx would steal the tap).
+
+## Floating toolbar
+
+Shown when marinaMoji is active in a focused text field (GTK; icons from `/usr/share/ibus-marinamoji/`). Order:
+
+| Control | Behavior |
+|---------|----------|
+| Logo | Drag handle |
+| Mode cell (あ / ア / A …) | Popup: Direct, Hiragana, **Katakana**, Latin, Wide Latin, Half-width katakana |
+| Shin/kyū | Toggle traditional kanji |
+| Live conversion | Toggle |
+| Symbols | Opens the Symbols Palette (Odoriji / Kaeriten / Symbols / User tabs) |
+| Dictionary | Left-click Add Word; right-click Dictionary Tool |
+| Character Composer | Spawns `mozc_tool --mode=character_composer`; inserts on return to the field |
+
+Katakana in the menu remaps to internal `MANYOSHU` (same as IBus). Shortcuts are **not** on the toolbar.
 
 ## Status area (macOS-style flat menu)
 
@@ -42,7 +58,7 @@ On **KDE**, enable the **Kimpanel** Fcitx5 UI addon (Fcitx5 config → Addons / 
 
 | Panel / menu item | Behavior |
 |-------------------|----------|
-| **Mode** (label/icon tracks あ / 万 / A …) | Submenu: Direct, Hiragana, **Manyoshu**, Half/Full ASCII, Half Katakana |
+| **Mode** (label/icon tracks あ / ア / A …) | Submenu: Direct, Hiragana, **Katakana**, Half/Full ASCII, Half Katakana |
 | **Traditional kanji (Kyūjitai)** | Checkable shin/kyū toggle |
 | **Odoriji (iteration marks)** | Opens the session odoriji candidate list |
 | **Live conversion** | Checkable toggle |
@@ -51,9 +67,8 @@ On **KDE**, enable the **Kimpanel** Fcitx5 UI addon (Fcitx5 config → Addons / 
 | **Preferences...** | `mozc_tool` config dialog |
 | **Add a word...** | Word register dialog |
 | **Dictionary Tool...** | Dictionary tool |
-| **About marinaMoji** | About dialog |
 
-Toolbar / Keyboard Shortcuts from macOS are omitted (no Fcitx chrome for those yet). On non-KDE desktops the same flat list appears in the Fcitx **tray** menu. `FULL_KATAKANA` in the UI still remaps to `MANYOSHU` if activated.
+On non-KDE desktops the same flat list appears in the Fcitx **tray** menu. UI “Katakana” always activates `MANYOSHU`.
 
 ## Selection callbacks
 
@@ -89,6 +104,13 @@ killall mozc_server   # if OpenCC tables were just added
 
 `install_fcitx5_bazel.sh` also refreshes `~/.local/lib/fcitx5/fcitx5-marinamoji.so` when that override exists (Fcitx loads it in preference to `/usr`).
 
-## Not included (chrome)
+## Packages
 
-Floating toolbar, Symbols Palette window, Shortcuts viewer, Character Composer UI.
+```bash
+bazelisk build //unix:package //unix:fcitx5_package --config=oss_linux -c opt
+bash packaging/linux/build_deb.sh --zip src/bazel-bin/unix/mozc.zip \
+  --version 0.1.0 --arch amd64 --package marinamoji --output-dir dist
+bash packaging/linux/build_deb.sh --zip src/bazel-bin/unix/fcitx5.zip \
+  --version 0.1.0 --arch amd64 --package marinamoji-fcitx5 --output-dir dist
+sudo apt install ./dist/marinamoji_*.deb ./dist/marinamoji-fcitx5_*.deb
+```

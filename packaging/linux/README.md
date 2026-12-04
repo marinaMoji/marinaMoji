@@ -7,7 +7,7 @@ Two packages ship from separate Bazel zips:
 | Package | Bazel target | Zip | Contents |
 | --- | --- | --- | --- |
 | `marinamoji` | `//unix:package` | `mozc.zip` | IBus engine, server, tools, OpenCC tables, Emacs helper |
-| `marinamoji-fcitx5` | `//unix:fcitx5_package` | `fcitx5.zip` | Fcitx5 addon (Depends on `marinamoji` + `fcitx5`) |
+| `marinamoji-fcitx5` | `//unix:fcitx5_package` | `fcitx5.zip` | Fcitx5 addon + floating GTK toolbar (Depends on `marinamoji` + `fcitx5`; shlibs include GTK3/librsvg) |
 
 `build_deb.sh --package marinamoji|marinamoji-fcitx5` wraps each zip. The
 release workflow builds both for amd64 and arm64.
@@ -91,8 +91,10 @@ behaviour, use the project’s WP7 testing checklist.
 3. If marinaMoji is missing from input sources, run `ibus write-cache` and
    `ibus restart` (or re-login), then add **marinaMoji** in Settings.
 4. Type in a text field and confirm conversion works.
-5. (Optional) `sudo apt install ./marinamoji-fcitx5_*.deb`, restart Fcitx5,
-   enable marinaMoji in `fcitx5-configtool`.
+5. (Optional) `sudo apt install ./marinamoji-fcitx5_*.deb`, fully restart
+   Fcitx5 (`killall fcitx5; fcitx5 -d`), enable marinaMoji in
+   `fcitx5-configtool`, and confirm the floating toolbar appears in a
+   focused text field.
 6. Install a newer `.deb` over the old one (upgrade path).
 7. `sudo apt remove marinamoji-fcitx5 marinamoji` — engines gone after cache
    refresh; user config under `~/.config/marinamoji/` should remain.

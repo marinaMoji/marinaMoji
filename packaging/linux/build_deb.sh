@@ -245,8 +245,10 @@ Installed-Size: $INSTALLED_SIZE
 Depends: $DEPS
 Homepage: https://marinamoji.crcao.fr
 Description: Fcitx5 addon for marinaMoji
- Fcitx5 input-method addon for marinaMoji. Requires the marinamoji package
- for mozc_server and shin/kyū OpenCC tables. Enable marinaMoji in
+ Fcitx5 input-method addon for marinaMoji, including the floating GTK
+ toolbar (mode menu, shin/kyū, live conversion, Symbols Palette,
+ Character Composer). Requires the marinamoji package for mozc_server,
+ toolbar icons, and shin/kyū OpenCC tables. Enable marinaMoji in
  fcitx5-configtool after install (restart Fcitx5 if needed).
 EOF
 
