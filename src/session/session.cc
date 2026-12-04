@@ -1048,7 +1048,7 @@ bool Session::SendKeyDirectInputState(commands::Command* command) {
     case keymap::DirectInputState::COMPOSITION_MODE_HIRAGANA:
       return CompositionModeHiragana(command);
     case keymap::DirectInputState::COMPOSITION_MODE_FULL_KATAKANA:
-      return CompositionModeFullKatakana(command);
+      return CompositionModeManyoshu(command);
     case keymap::DirectInputState::COMPOSITION_MODE_HALF_KATAKANA:
       return CompositionModeHalfKatakana(command);
     case keymap::DirectInputState::COMPOSITION_MODE_FULL_ALPHANUMERIC:
@@ -1143,7 +1143,7 @@ bool Session::SendKeyPrecompositionState(commands::Command* command) {
     case keymap::PrecompositionState::COMPOSITION_MODE_HIRAGANA:
       return CompositionModeHiragana(command);
     case keymap::PrecompositionState::COMPOSITION_MODE_FULL_KATAKANA:
-      return CompositionModeFullKatakana(command);
+      return CompositionModeManyoshu(command);
     case keymap::PrecompositionState::COMPOSITION_MODE_HALF_KATAKANA:
       return CompositionModeHalfKatakana(command);
     case keymap::PrecompositionState::COMPOSITION_MODE_FULL_ALPHANUMERIC:
@@ -1334,7 +1334,7 @@ bool Session::SendKeyCompositionState(commands::Command* command) {
       return CompositionModeHiragana(command);
 
     case keymap::CompositionState::COMPOSITION_MODE_FULL_KATAKANA:
-      return CompositionModeFullKatakana(command);
+      return CompositionModeManyoshu(command);
 
     case keymap::CompositionState::COMPOSITION_MODE_HALF_KATAKANA:
       return CompositionModeHalfKatakana(command);
@@ -1511,7 +1511,7 @@ bool Session::SendKeyConversionState(commands::Command* command) {
       return CompositionModeHiragana(command);
 
     case keymap::ConversionState::COMPOSITION_MODE_FULL_KATAKANA:
-      return CompositionModeFullKatakana(command);
+      return CompositionModeManyoshu(command);
 
     case keymap::ConversionState::COMPOSITION_MODE_HALF_KATAKANA:
       return CompositionModeHalfKatakana(command);
@@ -3087,41 +3087,33 @@ bool Session::CompositionModeSwitchKanaType(commands::Command* command) {
 
   command->mutable_output()->set_consumed(true);
 
-  transliteration::TransliterationType current_type =
+  // Hiragana -> Katakana -> half-width Katakana -> Hiragana.  marinaMoji's
+  // Katakana is the MANYOSHU mode, whose composer input mode is Hiragana.
+  const transliteration::TransliterationType current_type =
       context_->composer().GetInputMode();
-  transliteration::TransliterationType next_type;
 
   switch (current_type) {
     case transliteration::HIRAGANA:
-      next_type = transliteration::FULL_KATAKANA;
-      break;
+      if (!manyoshu_mode_) {
+        return CompositionModeManyoshu(command);
+      }
+      return CompositionModeHalfKatakana(command);
 
     case transliteration::FULL_KATAKANA:
-      next_type = transliteration::HALF_KATAKANA;
-      break;
+      return CompositionModeHalfKatakana(command);
 
     case transliteration::HALF_KATAKANA:
-      next_type = transliteration::HIRAGANA;
-      break;
+      return CompositionModeHiragana(command);
 
     case transliteration::HALF_ASCII:
     case transliteration::FULL_ASCII:
-      next_type = current_type;
+      // The temporary mode should not be overridden.
+      SwitchInputMode(current_type, context_->mutable_composer());
       break;
 
     default:
       LOG(ERROR) << "Unknown input mode: " << current_type;
-      // don't change input mode
-      next_type = current_type;
       break;
-  }
-
-  // The temporary mode should not be overridden.
-  SwitchInputMode(next_type, context_->mutable_composer());
-  if (next_type == transliteration::HIRAGANA ||
-      next_type == transliteration::FULL_KATAKANA ||
-      next_type == transliteration::HALF_KATAKANA) {
-    context_->mutable_composer()->SetOutputMode(next_type);
   }
   OutputFromState(command);
   return true;

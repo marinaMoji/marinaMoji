@@ -6,6 +6,14 @@
 - **Preedit:** All preedit is shown in **full-width katakana** (converted from the internal hiragana).
 - **Candidates:** All candidate text is shown in **katakana or kanji** (no hiragana). Any hiragana in a candidate is converted to katakana. Duplicates are then removed by normalized value: only the first occurrence of each resulting string is kept (e.g. "このもの" and "コノモノ" both become "コノモノ", and only one entry is shown).
 
+## Classic katakana is retired
+
+This is the mode users see as **Katakana**. Stock Mozc's full-width katakana
+mode (`FULL_KATAKANA`) is no longer offered: menus, the **Katakana** key and
+the kana-type cycle (**Muhenkan** in the MS-IME keymap) all select this mode
+instead. `FULL_KATAKANA` stays in the protocol and session code to ease
+upstream merges. F7 conversion to full-width katakana is unchanged.
+
 ## How to use
 
 1. **From the IME menu:** Choose **万葉集** (or “万”) in the composition mode menu (same place as Hiragana, Katakana, etc.).

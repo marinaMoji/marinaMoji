@@ -62,8 +62,6 @@ enum class ExpandMode { Always, OnFocus, Hotkey };
 
 enum class SharedStatePolicy { FollowGlobalConfig, All, Program, No };
 
-using CompositionMode = mozc::commands::CompositionMode;
-
 FCITX_CONFIG_ENUM_NAME_WITH_I18N(SharedStatePolicy,
                                  N_("Follow Global Configuration"), N_("All"),
                                  N_("Program"), N_("No"));
@@ -71,12 +69,50 @@ FCITX_CONFIG_ENUM_NAME_WITH_I18N(SharedStatePolicy,
 FCITX_CONFIG_ENUM_NAME_WITH_I18N(ExpandMode, N_("Always"), N_("On Focus"),
                                  N_("Hotkey"));
 
-// MANYOSHU is the real katakana composition mode; the old full-katakana slot
-// stays in the enum for proto layout but is labeled the same for config UI.
-FCITX_CONFIG_ENUM_NAME_WITH_I18N(CompositionMode, N_("Direct"), N_("Hiragana"),
+// Choices for the initial mode.  Classic full-width katakana is retired, so
+// "Katakana" means MANYOSHU.
+enum class InitialMode {
+  Direct,
+  Hiragana,
+  Katakana,
+  HalfASCII,
+  FullASCII,
+  HalfKatakana,
+};
+
+FCITX_CONFIG_ENUM_NAME_WITH_I18N(InitialMode, N_("Direct"), N_("Hiragana"),
                                  N_("Katakana"), N_("Half ASCII"),
-                                 N_("Full ASCII"), N_("Half Katakana"),
-                                 N_("Katakana"));
+                                 N_("Full ASCII"), N_("Half Katakana"));
+
+// Also reads the two names that earlier versions saved for katakana.
+struct InitialModeMarshaller : public DefaultMarshaller<InitialMode> {
+  bool unmarshall(InitialMode& value, const RawConfig& config,
+                  bool partial) const override {
+    if (config.value() == "Full Katakana" || config.value() == "Manyoshu") {
+      value = InitialMode::Katakana;
+      return true;
+    }
+    return DefaultMarshaller<InitialMode>::unmarshall(value, config, partial);
+  }
+};
+
+inline mozc::commands::CompositionMode ToCompositionMode(InitialMode mode) {
+  switch (mode) {
+    case InitialMode::Direct:
+      return mozc::commands::DIRECT;
+    case InitialMode::Hiragana:
+      return mozc::commands::HIRAGANA;
+    case InitialMode::Katakana:
+      return mozc::commands::MANYOSHU;
+    case InitialMode::HalfASCII:
+      return mozc::commands::HALF_ASCII;
+    case InitialMode::FullASCII:
+      return mozc::commands::FULL_ASCII;
+    case InitialMode::HalfKatakana:
+      return mozc::commands::HALF_KATAKANA;
+  }
+  return mozc::commands::HIRAGANA;
+}
 
 FCITX_CONFIGURATION(
     MozcEngineConfig, const std::string toolPath_ = mozc::FileUtil::JoinPath(
@@ -85,9 +121,10 @@ FCITX_CONFIGURATION(
       return stringutils::concat(toolPath_, " ", arg);
     }
 
-    OptionWithAnnotation<CompositionMode, CompositionModeI18NAnnotation>
+    Option<InitialMode, NoConstrain<InitialMode>, InitialModeMarshaller,
+           InitialModeI18NAnnotation>
         initialMode{this, "InitialMode", _("Initial Mode"),
-                    mozc::commands::HIRAGANA};
+                    InitialMode::Hiragana};
     OptionWithAnnotation<SharedStatePolicy, SharedStatePolicyI18NAnnotation>
         sharedStatePolicy{this, "InputState", _("Shared Input State"),
                           SharedStatePolicy::FollowGlobalConfig};

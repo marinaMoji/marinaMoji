@@ -104,8 +104,9 @@ MozcState::MozcState(InputContext* ic, MozcEngine* engine)
 
   std::string error;
   mozc::commands::Output raw_response;
-  if (TrySendCompositionMode(*engine_->config().initialMode, &raw_response,
-                             &error)) {
+  if (TrySendCompositionMode(
+          ToCompositionMode(*engine_->config().initialMode), &raw_response,
+          &error)) {
     if (raw_response.has_mode()) {
       SetCompositionMode(raw_response.mode(), /*updateUI=*/false);
     }

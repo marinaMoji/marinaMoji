@@ -2820,6 +2820,30 @@ TEST_F(SessionTest, SwitchKanaType) {
   }
 }
 
+// marinaMoji: classic full katakana is retired; its key selects MANYOSHU.
+TEST_F(SessionTest, KatakanaKeySelectsManyoshu) {
+  if (port::IsAppleBase()) {
+    GTEST_SKIP() << "Keymap composition mode commands are off on Apple.";
+  }
+
+  MockEngine engine;
+  std::shared_ptr<MockConverter> converter = CreateEngineConverterMock(&engine);
+
+  config::Config config;
+  config::ConfigHandler::GetDefaultConfig(&config);
+  config.set_session_keymap(config::Config::MSIME);
+
+  Session session(engine);
+  session.SetConfig(config);
+  session.SetKeyMapManager(std::make_shared<keymap::KeyMapManager>(config));
+  InitSessionToPrecomposition(&session);
+  commands::Command command;
+
+  SendKey("Katakana", &session, &command);
+  EXPECT_TRUE(command.output().consumed());
+  EXPECT_EQ(command.output().status().mode(), commands::MANYOSHU);
+}
+
 // Rotate input mode among Hiragana, Katakana, and Half Katakana
 TEST_F(SessionTest, CompositionModeSwitchKanaType) {
   MockEngine engine;
@@ -2835,7 +2859,7 @@ TEST_F(SessionTest, CompositionModeSwitchKanaType) {
   EXPECT_TRUE(command.output().has_mode());
   EXPECT_EQ(command.output().mode(), commands::HIRAGANA);
 
-  // HIRAGANA to FULL_KATAKANA
+  // HIRAGANA to Katakana (marinaMoji: MANYOSHU, not FULL_KATAKANA)
   command.Clear();
   session.Commit(&command);
   command.Clear();
@@ -2843,9 +2867,9 @@ TEST_F(SessionTest, CompositionModeSwitchKanaType) {
   InsertCharacterChars("a", &session, &command);
   EXPECT_EQ(GetComposition(command), "ア");
   EXPECT_TRUE(command.output().has_mode());
-  EXPECT_EQ(command.output().mode(), commands::FULL_KATAKANA);
+  EXPECT_EQ(command.output().mode(), commands::MANYOSHU);
 
-  // FULL_KATRAKANA to HALF_KATAKANA
+  // Katakana to HALF_KATAKANA
   command.Clear();
   session.Commit(&command);
   command.Clear();
