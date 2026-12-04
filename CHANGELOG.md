@@ -10,6 +10,11 @@ changed and, where it isn't obvious, why.
 
 ## Unreleased (2026-12-04)
 
+### Windows: the add-word dialog no longer takes 10 seconds to open
+
+Before showing itself the dialog asks the focused window to copy its
+selection. It now waits half a second for an answer instead of ten.
+
 ### Engine version 3.35.6354, and build tooling from upstream
 
 The Mozc version shown to users and used for the Windows MSI is now

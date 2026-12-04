@@ -610,9 +610,12 @@ void WordRegisterDialog::CopyCurrentSelectionToClipboard() {
     return;
   }
 
-  constexpr DWORD kSendMessageTimeout = 10 * 1000;  // 10sec.
+  // marinaMoji: this runs before the dialog is shown, so keep the wait short.
+  // Upstream waits 10 seconds, which a window that never answers uses in full.
+  constexpr DWORD kSendMessageTimeout = 500;  // milliseconds
   const LRESULT send_result = ::SendMessageTimeout(
-      focus_window, WM_COPY, 0, 0, SMTO_NORMAL, kSendMessageTimeout, nullptr);
+      focus_window, WM_COPY, 0, 0, SMTO_NORMAL | SMTO_ABORTIFHUNG,
+      kSendMessageTimeout, nullptr);
   if (send_result == 0) {
     LOG(ERROR) << "SendMessageTimeout() failed: " << ::GetLastError();
   }
