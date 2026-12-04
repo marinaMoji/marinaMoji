@@ -1,11 +1,14 @@
-# Fcitx5 spike (build + install smoke)
+# Fcitx5 (build, install, desktop QA)
 
-**Status:** succeeded — builds, installs, and loads under Fcitx5 in Ubuntu Docker. No interactive typing test yet.
+**Status:** usable on a real Fcitx5 desktop. Builds and loads in Ubuntu Docker smoke; verified interactively on Debian 13 (Trixie) arm64 with KDE/X11 — conversion, number-row commands, Shift taps, Direct, Manyōshū, odoriji, and shin→kyū (OpenCC) all work. Not in the official Linux `.deb` yet (IBus remains the packaged frontend).
 
-## Goals
+Command reference: [FCITX5_COMMANDS.md](FCITX5_COMMANDS.md).
+
+## Goals (met)
 
 1. Compile `fcitx5-marinamoji.so` against the marinaMoji engine tree.
-2. Install the addon + `mozc_server` and prove Fcitx5 loads `marinamoji` (and starts the server).
+2. Install the addon + `mozc_server` (+ OpenCC tables) and prove Fcitx5 loads `marinamoji`.
+3. Exercise marina keyboard commands and shin/kyū on a real session.
 
 ## Quick commands
 
@@ -22,43 +25,52 @@ bash packaging/linux/docker_fcitx5_smoke.sh
 MARINAMOJI_SKIP_BUILD=1 bash packaging/linux/docker_fcitx5_smoke.sh
 ```
 
-Inside Linux, from `src/` (after deps are installed):
+On a Linux host (Debian/Ubuntu), from `src/` after deps are installed:
 
 ```bash
 export CC=clang CXX=clang++
+# Debian 13+: use openjdk-21-jdk (openjdk-17-jdk is gone). Ubuntu 24.04 still has 17.
+export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-arm64   # or amd64 / java-17-… as appropriate
 bazelisk build -c opt --copt=-fPIC --config=oss_linux \
   //unix/fcitx5:fcitx5-marinamoji.so //server:mozc_server
 ```
 
-Install helpers (run from repo root after a successful build, or with smoke artifacts present):
+Install helpers (from repo root, needs write access under `/usr` — typically `sudo`):
 
 ```bash
-bash scripts/install_fcitx5_bazel.sh          # .so + addon/IM conf
-bash scripts/install_marinamoji_server_bazel.sh
+sudo bash scripts/install_fcitx5_bazel.sh            # .so + addon/IM conf
+sudo bash scripts/install_marinamoji_server_bazel.sh # server + opencc/ shin→kyū tables
+killall fcitx5; fcitx5 -d                            # full restart (see below)
+killall mozc_server                                  # after OpenCC table install
 ```
 
-## What the smoke test proves
+Then add **marinaMoji** in `fcitx5-configtool` (Japanese) if it is not already in your group.
 
-On Ubuntu 24.04 (arm64 in Docker):
+## What gets installed
 
-- Addon installed to **multiarch** libdir, e.g.  
-  `/usr/lib/aarch64-linux-gnu/fcitx5/fcitx5-marinamoji.so`  
-  (plain `/usr/lib/fcitx5/` is **not** enough on Debian/Ubuntu).
-- Metadata:  
-  `/usr/share/fcitx5/addon/marinamoji.conf`  
-  `/usr/share/fcitx5/inputmethod/marinamoji.conf`
-- Server: `/usr/lib/marinamoji/mozc_server`
-- Fcitx5 log contains `Loaded addon marinamoji`
-- `mozc_server` is running (client launched it over IPC)
+| Path | Role |
+|------|------|
+| `$(pkg-config --variable=libdir Fcitx5Core)/fcitx5/fcitx5-marinamoji.so` | Addon (e.g. `/usr/lib/aarch64-linux-gnu/fcitx5/…`) |
+| `/usr/share/fcitx5/addon/marinamoji.conf` | Addon metadata |
+| `/usr/share/fcitx5/inputmethod/marinamoji.conf` | Input method entry |
+| `/usr/lib/marinamoji/mozc_server` | Engine process |
+| `/usr/lib/marinamoji/opencc/marinaShin2Kyu*.{json,ocd2}` | Shin→kyū tables (`OpenccRewriter`) |
+
+Plain `/usr/lib/fcitx5/` is **not** enough on Debian/Ubuntu multiarch.
 
 ## Lessons learned (important)
 
 | Issue | Fix |
 |------|-----|
 | `Could not locate library fcitx5-marinamoji.so` | Install under `$(pkg-config --variable=libdir Fcitx5Core)/fcitx5/` |
+| New install / IM not listed after `fcitx5-remote -r` | **Fully restart** Fcitx (`killall fcitx5; fcitx5 -d`). Reload alone often does not rescan addons. |
+| `sudo` install seems ignored; old behavior remains | Fcitx prefers `~/.local/lib/fcitx5/fcitx5-marinamoji.so` over `/usr`. Remove it or let `install_fcitx5_bazel.sh` refresh it when present. |
 | `Do not execute Mozc server as high authority` | Run Fcitx5 / smoke as a **non-root** user (`mozc_server` refuses root) |
+| Ctrl+Shift+5 (Direct) looks like a no-op | Number-row dispatch runs *before* `KeyEventHandler`; must `Clear()` pending modifiers so Shift-up is not treated as a Left-Shift tap that undoes Direct. |
+| Ctrl+Shift+3 toggles cue but candidates stay shin | Install OpenCC tables under `/usr/lib/marinamoji/opencc/`, then `killall mozc_server` (converter path is cached on first use). |
 | D-Bus / Wayland noise in Docker | `dbus-run-session` + `fcitx5 --disable=wayland` + Xvfb |
 | Bazel `bazel-bin` vanishes with the container | Smoke copies artifacts to `packaging/linux/.fcitx5-smoke-artifacts/` and uses a persistent `--output_base` |
+| `E: Unable to locate package openjdk-17-jdk` on Debian 13 | Use `openjdk-21-jdk` (or `default-jdk`) |
 
 ## Docker / packages
 
@@ -73,8 +85,9 @@ Beyond usual marina Linux build deps, need:
 | `fcitx5-modules-dev` | `Fcitx5Module.pc` |
 | `fcitx5` `fcitx5-modules` | runtime load smoke |
 | `dbus-x11` `xvfb` | headless session |
+| `libopencc-dev` | link `OpenccRewriter` (tables still installed separately) |
 
-Verified: Fcitx5 **5.1.7** on Ubuntu 24.04.
+Verified: Fcitx5 **5.1.7** on Ubuntu 24.04 (Docker); **5.1.12** on Debian 13 desktop.
 
 ## Branding renames
 
@@ -97,20 +110,12 @@ Sources: [`src/unix/fcitx5/`](../src/unix/fcitx5/), `@fcitx5` in [`src/MODULE.ba
 
 ## Still out of scope
 
-- Interactive typing / conversion QA in a real desktop session
-- IBus marina toolbar / shin–kyū UI / odoriji / number-row shortcuts on Fcitx
-- Debian package / `//unix:package` integration
+- Floating toolbar / Symbols Palette / Shortcuts viewer / Character Composer (IBus chrome)
+- Debian package / `//unix:package` integration (official Linux packages remain **IBus only**)
 - Fcitx4
-
-## Commands (follow-up)
-
-Number-row chords + status-menu marina actions are wired; see
-[FCITX5_COMMANDS.md](FCITX5_COMMANDS.md). Toolbar / Symbols Palette chrome is still out of scope.
+- CI workflow beyond Docker smoke scripts
 
 ## Suggested next step
 
-On a real Linux Fcitx5 desktop:
-
-1. Reinstall the rebuilt `fcitx5-marinamoji.so`.
-2. Confirm Ctrl+Shift+3 (shin/kyū), Ctrl+Shift+4 (Manyōshū), Ctrl+Shift+1 (odoriji).
-3. Optionally design Fcitx-native chrome for toolbar/palette later.
+1. Fold Fcitx5 into `//unix:package` / the `.deb` (or document Bazel+install as the supported Fcitx path).
+2. Optionally design Fcitx-native chrome for toolbar/palette if keyboard + status menu are not enough.

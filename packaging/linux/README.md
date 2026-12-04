@@ -94,7 +94,8 @@ signed third-party apt repo on GitHub Pages. It is **not** an official
 Debian/Ubuntu archive source package.
 
 - Build uses Bazel and needs network access for modules and some archives.
-- Linux integration is **IBus only** (no Fcitx/Fcitx5 package).
+- Linux **packages** are **IBus only** (no Fcitx/Fcitx5 in the `.deb` yet).
+- Experimental Fcitx5 addon: build/install via Bazel — see [`docs/FCITX5_SPIKE.md`](../../docs/FCITX5_SPIKE.md).
 - Maintainer scripts refresh the IBus component cache only.
 - Archive readiness lives in [`../debian/`](../debian/) (source package,
   offline vendor mode, QA smoke, `+ds1` / `orig-vendor` layout — see
