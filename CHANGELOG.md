@@ -10,6 +10,14 @@ changed and, where it isn't obvious, why.
 
 ## Unreleased (2026-12-04)
 
+### Android-related upstream changes
+
+Platform checks move from preprocessor guards to `mozc::port` predicates, and
+the unused `prod_android` Bazel config is removed (802dbd1e8, 0ffa90050,
+29041048f, 983aadf37, 3b8c214cc, 685323281, af47681e0, f3996ea22, 384f1b411,
+7843da458, f1470371f, cbdf9b52d, 13c1ed91d, 1840758fb, fd2dc6d60, f687b9739).
+The Android package builds with NDK r29; the r30 update is not included.
+
 ### Smaller upstream changes
 
 - Desktop builds now ignore engine reload commands (b7c2163fb).
