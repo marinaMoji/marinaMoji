@@ -42,6 +42,8 @@
 #include <memory>
 #include <string>
 
+#include "absl/time/time.h"
+#include "base/clock.h"
 #include "base/init_mozc.h"
 #include "base/process.h"
 #include "protocol/commands.pb.h"
@@ -372,6 +374,7 @@ void MozcEngine::activate(const fcitx::InputMethodEntry& /*entry*/,
   auto* ic = event.inputContext();
   auto* mozc_state = mozcState(ic);
   mozc_state->FocusIn();
+  MaybeFlushPendingToolbarCommit(ic);
   // Flat StatusArea in macOS IME menu order. Kimpanel shows each as a panel
   // control; tray UIs list them in the same order (no nested Tools menu).
   auto& status = ic->statusArea();
@@ -465,6 +468,79 @@ void MozcEngine::togglesUpdated(InputContext* ic) {
 }
 
 AddonInstance* MozcEngine::clipboardAddon() { return clipboard(); }
+
+namespace {
+// How long a CommitToolbarText queued during FocusOut is kept for the next
+// FocusIn (character composer / brief focus bounce).
+constexpr absl::Duration kPendingToolbarCommitGrace = absl::Seconds(60);
+}  // namespace
+
+bool MozcEngine::GetConfig(mozc::config::Config* config) {
+  if (client_ == nullptr || config == nullptr) {
+    return false;
+  }
+  return client_->GetConfig(config);
+}
+
+bool MozcEngine::CommitToolbarText(InputContext* ic, std::string_view text) {
+  if (text.empty()) {
+    return false;
+  }
+  if (ic == nullptr || !ic->hasFocus()) {
+    pending_toolbar_commit_ = std::string(text);
+    pending_toolbar_ic_ = ic;
+    pending_toolbar_commit_time_ = mozc::Clock::GetAbslTime();
+    return false;
+  }
+  pending_toolbar_commit_.clear();
+  pending_toolbar_ic_ = nullptr;
+  pending_toolbar_commit_time_ = absl::InfinitePast();
+  mozcState(ic)->SetResultString(std::string(text));
+  return true;
+}
+
+void MozcEngine::QueueToolbarTextUntilFocusIn(InputContext* ic,
+                                              std::string_view text) {
+  if (text.empty()) {
+    return;
+  }
+  pending_toolbar_commit_ = std::string(text);
+  pending_toolbar_ic_ = ic;
+  pending_toolbar_commit_time_ = mozc::Clock::GetAbslTime();
+}
+
+bool MozcEngine::TryFlushPendingToolbarCommit(InputContext* ic) {
+  if (pending_toolbar_commit_.empty()) {
+    return true;
+  }
+  if (ic == nullptr || !ic->hasFocus()) {
+    return false;
+  }
+  MaybeFlushPendingToolbarCommit(ic);
+  return pending_toolbar_commit_.empty();
+}
+
+void MozcEngine::MaybeFlushPendingToolbarCommit(InputContext* ic) {
+  if (pending_toolbar_commit_.empty() || ic == nullptr) {
+    return;
+  }
+  if (pending_toolbar_ic_ != nullptr && pending_toolbar_ic_ != ic) {
+    return;
+  }
+  const absl::Time now = mozc::Clock::GetAbslTime();
+  if (pending_toolbar_commit_time_ != absl::InfinitePast() &&
+      now - pending_toolbar_commit_time_ > kPendingToolbarCommitGrace) {
+    pending_toolbar_commit_.clear();
+    pending_toolbar_ic_ = nullptr;
+    pending_toolbar_commit_time_ = absl::InfinitePast();
+    return;
+  }
+  const std::string text = std::move(pending_toolbar_commit_);
+  pending_toolbar_commit_.clear();
+  pending_toolbar_ic_ = nullptr;
+  pending_toolbar_commit_time_ = absl::InfinitePast();
+  mozcState(ic)->SetResultString(text);
+}
 
 void MozcEngine::ResetClientPool() {
   if (pool_->policy() != GetSharedStatePolicy()) {

@@ -189,7 +189,10 @@ mozc_cc_library(
         "MARINAMOJI",
         'MOZC_IBUS_INSTALL_DIR=\\"' + IBUS_MOZC_INSTALL_DIR + '\\"',
     ],
-    visibility = ["//gui/config_dialog:__pkg__"],
+    visibility = [
+        "//gui/config_dialog:__pkg__",
+        "//unix/fcitx5:__pkg__",
+    ],
     deps = [
         "//base:environ",
         "//base:file_util",

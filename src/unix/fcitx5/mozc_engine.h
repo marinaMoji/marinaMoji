@@ -39,8 +39,10 @@
 
 #include <memory>
 #include <string>
+#include <string_view>
 #include <vector>
 
+#include "absl/time/time.h"
 #include "base/file_util.h"
 #include "base/system_util.h"
 #include "protocol/commands.pb.h"
@@ -185,9 +187,16 @@ class MozcEngine final : public InputMethodEngineV2 {
   auto* parser() const { return parser_.get(); }
   auto* pool() const { return pool_.get(); }
 
+  // Toolbar / Symbols Palette / Character Composer helpers.
+  bool CommitToolbarText(InputContext* ic, std::string_view text);
+  void QueueToolbarTextUntilFocusIn(InputContext* ic, std::string_view text);
+  bool TryFlushPendingToolbarCommit(InputContext* ic);
+  bool GetConfig(mozc::config::Config* config);
+
  private:
   void ResetClientPool();
   PropertyPropagatePolicy GetSharedStatePolicy();
+  void MaybeFlushPendingToolbarCommit(InputContext* ic);
 
   Instance* instance_;
   const std::unique_ptr<MozcResponseParser> parser_;
@@ -209,6 +218,11 @@ class MozcEngine final : public InputMethodEngineV2 {
   Menu modeMenu_;
   MozcEngineConfig config_;
   bool deactivating_ = false;
+
+  // Character composer / symbols insert while the focused app is briefly away.
+  std::string pending_toolbar_commit_;
+  absl::Time pending_toolbar_commit_time_ = absl::InfinitePast();
+  InputContext* pending_toolbar_ic_ = nullptr;
 
   FCITX_ADDON_DEPENDENCY_LOADER(clipboard, instance_->addonManager());
 };

@@ -15,14 +15,19 @@
 #include <memory>
 #include <string>
 
+#include "base/file_util.h"
 #include "base/process.h"
+#include "base/system_util.h"
 #include "protocol/commands.pb.h"
 #include "protocol/config.pb.h"
 #include "unix/fcitx5/mozc_engine.h"
 #include "unix/fcitx5/mozc_state.h"
+#include "unix/fcitx5/mozc_symbols_palette.h"
+#include "unix/ibus/marina_localized_string.h"
 
 #ifdef MOZC_HAVE_GTK_TOOLBAR
 #include <cairo/cairo.h>
+#include <gio/gio.h>
 #include <gdk/gdk.h>
 #include <gdk-pixbuf/gdk-pixbuf.h>
 #include <gtk/gtk.h>
@@ -49,7 +54,8 @@ GtkWidget* g_mode_cell = nullptr;
 GtkWidget* g_mode_image = nullptr;
 GtkWidget* g_trad_btn = nullptr;
 GtkWidget* g_live_btn = nullptr;
-GtkWidget* g_odoriji_btn = nullptr;
+GtkWidget* g_symbols_btn = nullptr;
+GtkWidget* g_composer_btn = nullptr;
 GtkWidget* g_dict_cell = nullptr;
 
 MozcEngine* g_engine = nullptr;
@@ -259,8 +265,10 @@ void EnsureToolbarCSS() {
         "#marinamoji-trad-btn:active,"
         "#marinamoji-live-btn, #marinamoji-live-btn:hover,"
         "#marinamoji-live-btn:active,"
-        "#marinamoji-odoriji-btn, #marinamoji-odoriji-btn:hover,"
-        "#marinamoji-odoriji-btn:active,"
+        "#marinamoji-symbols-btn, #marinamoji-symbols-btn:hover,"
+        "#marinamoji-symbols-btn:active,"
+        "#marinamoji-composer-btn, #marinamoji-composer-btn:hover,"
+        "#marinamoji-composer-btn:active,"
         "#marinamoji-dict-btn, #marinamoji-dict-btn:hover,"
         "#marinamoji-dict-btn:active {"
         "  background-color: transparent; border: none; box-shadow: none;"
@@ -298,6 +306,8 @@ gboolean OnModeClicked(GtkWidget*, GdkEventButton*, gpointer) {
   return TRUE;
 }
 
+void CancelPendingHide();
+
 void OnTraditionalClicked(GtkWidget*, gpointer) {
   mozc::commands::SessionCommand command;
   command.set_type(mozc::commands::SessionCommand::TOGGLE_TRADITIONAL_KANJI);
@@ -310,20 +320,8 @@ void OnLiveClicked(GtkWidget*, gpointer) {
   SendCommand(command);
 }
 
-void OnOdorijiClicked(GtkWidget*, gpointer) {
-  MozcState* state = CurrentState();
-  if (state == nullptr) {
-    return;
-  }
-  if (state->GetCompositionMode() == mozc::commands::DIRECT) {
-    mozc::commands::SessionCommand on_command;
-    on_command.set_type(mozc::commands::SessionCommand::TURN_ON_IME);
-    on_command.set_composition_mode(mozc::commands::HIRAGANA);
-    SendCommand(on_command);
-  }
-  mozc::commands::SessionCommand command;
-  command.set_type(mozc::commands::SessionCommand::SHOW_ODORIJI_PALETTE);
-  SendCommand(command);
+void OnSymbolsClicked(GtkWidget*, gpointer) {
+  MozcSymbolsPaletteShow(g_engine, g_ic, g_dark);
 }
 
 // Left click = Add Word; right click = Dictionary Tool (IBus parity).
@@ -343,6 +341,122 @@ gboolean OnDictButtonPress(GtkWidget*, GdkEventButton* event, gpointer) {
   return FALSE;
 }
 
+// Character composer: mozc_tool prints the chosen character on stdout.
+struct ComposerChild {
+  std::string output;
+};
+
+constexpr size_t kMaxComposerResultBytes = 32;
+
+struct PendingComposerFlush {
+  int attempts_left = 0;
+};
+
+void ReshowToolbarAfterComposer() {
+  if (g_engine == nullptr || g_ic == nullptr) {
+    return;
+  }
+  MozcToolbarShow(g_engine, g_ic);
+}
+
+gboolean OnPendingComposerFlush(gpointer data) {
+  auto* pending = static_cast<PendingComposerFlush*>(data);
+  if (g_engine != nullptr &&
+      g_engine->TryFlushPendingToolbarCommit(g_ic)) {
+    ReshowToolbarAfterComposer();
+    delete pending;
+    return G_SOURCE_REMOVE;
+  }
+  if (--pending->attempts_left <= 0) {
+    ReshowToolbarAfterComposer();
+    delete pending;
+    return G_SOURCE_REMOVE;
+  }
+  return G_SOURCE_CONTINUE;
+}
+
+void FinishComposerRead(ComposerChild* child, GIOChannel* source) {
+  std::string text = child->output;
+  while (!text.empty() && (text.back() == '\n' || text.back() == '\r')) {
+    text.pop_back();
+  }
+  if (!text.empty() && text.size() <= kMaxComposerResultBytes &&
+      g_utf8_validate(text.data(), static_cast<gssize>(text.size()), nullptr) &&
+      g_engine != nullptr) {
+    g_engine->QueueToolbarTextUntilFocusIn(g_ic, text);
+    auto* pending = new PendingComposerFlush;
+    pending->attempts_left = 15;  // 15 × 200 ms ≈ 3 s
+    if (OnPendingComposerFlush(pending) == G_SOURCE_CONTINUE) {
+      g_timeout_add(200, OnPendingComposerFlush, pending);
+    }
+  } else {
+    ReshowToolbarAfterComposer();
+  }
+  g_io_channel_shutdown(source, FALSE, nullptr);
+  delete child;
+}
+
+gboolean OnComposerOutput(GIOChannel* source, GIOCondition condition,
+                          gpointer data) {
+  ComposerChild* child = static_cast<ComposerChild*>(data);
+  if (condition & G_IO_IN) {
+    gchar buffer[64];
+    gsize read = 0;
+    const GIOStatus status =
+        g_io_channel_read_chars(source, buffer, sizeof(buffer), &read, nullptr);
+    if (read > 0 && child->output.size() <= kMaxComposerResultBytes) {
+      child->output.append(buffer, read);
+    }
+    if (status == G_IO_STATUS_NORMAL || status == G_IO_STATUS_AGAIN) {
+      if (!(condition & G_IO_HUP)) return TRUE;
+    }
+  }
+  FinishComposerRead(child, source);
+  return FALSE;
+}
+
+void OnComposerChildExited(GPid pid, gint /*status*/, gpointer /*data*/) {
+  g_spawn_close_pid(pid);
+}
+
+void OnComposerClicked(GtkWidget*, gpointer) {
+  const std::string tool = mozc::SystemUtil::GetToolPath();
+  if (tool.empty() || !mozc::FileUtil::FileExists(tool).ok()) {
+    FCITX_ERROR() << "mozc_tool not found; opening zi.tools instead";
+    g_app_info_launch_default_for_uri("https://zi.tools/", nullptr, nullptr);
+    return;
+  }
+  MozcSymbolsPaletteHide(/*force=*/true);
+  if (g_window != nullptr) {
+    CancelPendingHide();
+    gtk_widget_hide(g_window);
+  }
+  const std::string mode_arg = "--mode=character_composer";
+  gchar* argv[] = {const_cast<gchar*>(tool.c_str()),
+                   const_cast<gchar*>(mode_arg.c_str()), nullptr};
+  GPid pid = 0;
+  gint out_fd = -1;
+  GError* error = nullptr;
+  if (!g_spawn_async_with_pipes(
+          nullptr, argv, nullptr, G_SPAWN_DO_NOT_REAP_CHILD, nullptr, nullptr,
+          &pid, nullptr, &out_fd, nullptr, &error)) {
+    FCITX_ERROR() << "cannot start the character composer: "
+                  << (error ? error->message : "unknown error");
+    if (error) g_error_free(error);
+    ReshowToolbarAfterComposer();
+    return;
+  }
+  g_child_watch_add(pid, OnComposerChildExited, nullptr);
+  GIOChannel* channel = g_io_channel_unix_new(out_fd);
+  g_io_channel_set_encoding(channel, nullptr, nullptr);
+  g_io_channel_set_flags(channel, G_IO_FLAG_NONBLOCK, nullptr);
+  g_io_channel_set_close_on_unref(channel, TRUE);
+  g_io_add_watch_full(channel, G_PRIORITY_DEFAULT,
+                      static_cast<GIOCondition>(G_IO_IN | G_IO_HUP | G_IO_ERR),
+                      OnComposerOutput, new ComposerChild(), nullptr);
+  g_io_channel_unref(channel);
+}
+
 gboolean OnButtonPress(GtkWidget* /*widget*/, GdkEventButton* event,
                        gpointer /*data*/) {
   if (event->button != 1 || !g_window) {
@@ -350,11 +464,12 @@ gboolean OnButtonPress(GtkWidget* /*widget*/, GdkEventButton* event,
   }
   // Don't start a drag when clicking action buttons.
   GtkWidget* target = gtk_get_event_widget(reinterpret_cast<GdkEvent*>(event));
-  if (target == g_trad_btn || target == g_live_btn || target == g_odoriji_btn ||
-      target == g_dict_cell ||
+  if (target == g_trad_btn || target == g_live_btn || target == g_symbols_btn ||
+      target == g_composer_btn || target == g_dict_cell ||
       (g_trad_btn && gtk_widget_is_ancestor(target, g_trad_btn)) ||
       (g_live_btn && gtk_widget_is_ancestor(target, g_live_btn)) ||
-      (g_odoriji_btn && gtk_widget_is_ancestor(target, g_odoriji_btn)) ||
+      (g_symbols_btn && gtk_widget_is_ancestor(target, g_symbols_btn)) ||
+      (g_composer_btn && gtk_widget_is_ancestor(target, g_composer_btn)) ||
       (g_dict_cell && gtk_widget_is_ancestor(target, g_dict_cell)) ||
       (g_mode_cell && (target == g_mode_cell ||
                        gtk_widget_is_ancestor(target, g_mode_cell)))) {
@@ -507,12 +622,14 @@ void EnsureToolbarWindow() {
   gtk_widget_set_tooltip_text(g_live_btn, "Live conversion");
   gtk_box_pack_start(GTK_BOX(g_box), g_live_btn, FALSE, FALSE, 0);
 
-  g_odoriji_btn = MakeIconButton(
-      "marinamoji-odoriji-btn",
-      g_dark ? "toolbar_marks_dark.svg" : "toolbar_marks_light.svg",
-      G_CALLBACK(OnOdorijiClicked));
-  gtk_widget_set_tooltip_text(g_odoriji_btn, "Odoriji (iteration marks)");
-  gtk_box_pack_start(GTK_BOX(g_box), g_odoriji_btn, FALSE, FALSE, 0);
+  g_symbols_btn = MakeIconButton(
+      "marinamoji-symbols-btn",
+      g_dark ? "toolbar_symbols_dark.svg" : "toolbar_symbols_light.svg",
+      G_CALLBACK(OnSymbolsClicked));
+  gtk_widget_set_tooltip_text(g_symbols_btn,
+                              mozc::ibus::MarinaLocalizedString(
+                                  "MM.SymbolsPalette"));
+  gtk_box_pack_start(GTK_BOX(g_box), g_symbols_btn, FALSE, FALSE, 0);
 
   {
     const char* dict_icon =
@@ -536,6 +653,15 @@ void EnsureToolbarWindow() {
     gtk_container_add(GTK_CONTAINER(g_dict_cell), dict_img);
     gtk_box_pack_start(GTK_BOX(g_box), g_dict_cell, FALSE, FALSE, 0);
   }
+
+  g_composer_btn = MakeIconButton(
+      "marinamoji-composer-btn",
+      g_dark ? "toolbar_composer_dark.svg" : "toolbar_composer_light.svg",
+      G_CALLBACK(OnComposerClicked));
+  gtk_widget_set_tooltip_text(
+      g_composer_btn,
+      mozc::ibus::MarinaLocalizedString("MM.CharacterComposer"));
+  gtk_box_pack_start(GTK_BOX(g_box), g_composer_btn, FALSE, FALSE, 0);
 
   GtkWidget* trail = gtk_event_box_new();
   gtk_widget_set_size_request(trail, 4, kToolbarHeight);
@@ -586,6 +712,16 @@ void RefreshIconsFromState() {
                                    : "toolbar_live_on_light.svg")
                          : (g_dark ? "toolbar_live_off_dark.svg"
                                    : "toolbar_live_off_light.svg"));
+  if (g_symbols_btn) {
+    SetButtonIcon(GTK_BUTTON(g_symbols_btn),
+                  g_dark ? "toolbar_symbols_dark.svg"
+                         : "toolbar_symbols_light.svg");
+  }
+  if (g_composer_btn) {
+    SetButtonIcon(GTK_BUTTON(g_composer_btn),
+                  g_dark ? "toolbar_composer_dark.svg"
+                         : "toolbar_composer_light.svg");
+  }
 }
 
 }  // namespace
