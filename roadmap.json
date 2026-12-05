@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-05T09:26:35+00:00",
+  "generated": "2026-12-05T09:26:47+00:00",
   "nodes": [
     {
       "id": "issue-104",
@@ -691,26 +691,6 @@
       "title_en": "Official Debian distribution",
       "title_fr": "Distribution officielle Debian",
       "title_ja": "Debian公式アーカイブでの配布",
-      "description_en": null,
-      "description_fr": null,
-      "description_ja": null,
-      "depends_on": null
-    },
-    {
-      "id": "issue-163",
-      "ref": "marinaMoji/marinaMoji#163",
-      "github_url": "https://github.com/marinaMoji/marinaMoji/issues/163",
-      "state": "OPEN",
-      "status": "planned",
-      "milestone": "Linux Integration & Distribution",
-      "assignee": null,
-      "progress": null,
-      "category": null,
-      "type": "capability",
-      "layer": null,
-      "title_en": "Linux DE support matrix",
-      "title_fr": "Linux DE support matrix",
-      "title_ja": "Linux DE support matrix",
       "description_en": null,
       "description_fr": null,
       "description_ja": null,
