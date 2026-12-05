@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-05T19:49:38+00:00",
+  "generated": "2026-12-05T20:04:26+00:00",
   "nodes": [
     {
       "id": "issue-104",
@@ -605,26 +605,6 @@
       "description_en": null,
       "description_fr": null,
       "description_ja": null,
-      "depends_on": null
-    },
-    {
-      "id": "issue-153",
-      "ref": "marinaMoji/marinaMoji#153",
-      "github_url": "https://github.com/marinaMoji/marinaMoji/issues/153",
-      "state": "CLOSED",
-      "status": "completed",
-      "milestone": "Full public release",
-      "assignee": null,
-      "progress": null,
-      "category": "composition",
-      "type": "capability",
-      "layer": 0,
-      "title_en": "Presentations, character images, ruby and warichū",
-      "title_fr": "Présentations, images de caractères, ruby et warichū",
-      "title_ja": "プレゼンテーション、文字画像、ルビ、割注",
-      "description_en": "Investigate PowerPoint, LibreOffice Impress and ONLYOFFICE Presentations, insert composed characters as images, and add ruby and warichū across the office plugins.",
-      "description_fr": "Étudier PowerPoint, LibreOffice Impress et ONLYOFFICE Presentations, insérer des caractères composés comme images, et ajouter ruby et warichū dans les plugins bureautiques.",
-      "description_ja": "PowerPoint、LibreOffice Impress、ONLYOFFICE Presentationsを調査し、組み立てた文字を画像として挿入し、各オフィスプラグインでルビと割注に対応します。",
       "depends_on": null
     },
     {
