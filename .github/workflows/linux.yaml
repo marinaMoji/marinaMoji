@@ -206,7 +206,7 @@ jobs:
           - arch: arm64
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - name: Checkout
@@ -226,6 +226,12 @@ jobs:
           docker run --rm -v "$PWD/dist:/dist:ro" \
             -v "$PWD/packaging/linux/install_test_deb.sh:/test.sh:ro" \
             '${{ matrix.image }}' bash /test.sh /dist
+
+      - name: Type through IBus and Fcitx5 in ${{ matrix.image }}
+        run: |
+          docker run --rm -v "$PWD/dist:/dist:ro" \
+            -v "$PWD/packaging/linux:/linux:ro" \
+            '${{ matrix.image }}' bash /linux/activation_test_deb.sh /dist
 
       - name: Download .deb for the upgrade test
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131  # v7.0.0

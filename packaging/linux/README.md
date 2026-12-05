@@ -165,7 +165,9 @@ trixie (amd64 and arm64), and the Fedora and Arch builds and install tests pass.
 The same systems must also pass
 [`upgrade_test_deb.sh`](upgrade_test_deb.sh): upgrading from 0.0.21 works, and a
 user-dictionary word and a changed setting survive.
-Unit tests run in `linux.yaml` and do not block publishing.
+Unit tests run in `linux.yaml` and do not block publishing. Neither does
+[`activation_test_deb.sh`](activation_test_deb.sh), which `linux.yaml` runs on
+the same systems: it types Japanese through IBus and through Fcitx5.
 
 ## Fedora and Arch packages
 
