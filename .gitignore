@@ -129,3 +129,7 @@ core.[0-9]*
 # Fcitx5 Docker smoke local caches
 /packaging/linux/.fcitx5-smoke-bazel/
 /packaging/linux/.fcitx5-smoke-artifacts/
+
+# Output of the Fedora container build in docs/LINUX_INSTALL.md.
+/marinaMoji-src.tar.gz
+/rpms/
