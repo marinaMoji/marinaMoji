@@ -79,8 +79,8 @@ cp -f "${DEBS[@]}" "$POOL/"
 is_rc() { [[ "$(dpkg-deb -f "$1" Version)" =~ [-~+.]rc[0-9]*$ ]]; }
 
 # Repack a .deb with a new Version (control only; payload md5sums unchanged).
-# An exact dependency on marinamoji (= old version), as marinamoji-fcitx5 has,
-# moves with it: both packages are renumbered together.
+# Exact dependencies on marinamoji or marinamoji-common (= old version) move
+# with it: the packages are renumbered together.
 repack_deb_version() {
   local deb="$1" newver="$2"
   local arch pkg oldver oldver_re tmp out
@@ -92,7 +92,7 @@ repack_deb_version() {
   dpkg-deb -R "$deb" "$tmp/root"
   # GNU sed (Ubuntu CI). Rewrites only the control Version field.
   sed -i "s/^Version: .*/Version: $newver/" "$tmp/root/DEBIAN/control"
-  sed -i "/^Depends:/s/marinamoji (= $oldver_re)/marinamoji (= $newver)/" \
+  sed -i "/^Depends:/s/\(marinamoji\(-common\)\?\) (= $oldver_re)/\1 (= $newver)/g" \
     "$tmp/root/DEBIAN/control"
   out="$tmp/${pkg}_${newver}_${arch}.deb"
   dpkg-deb --build --root-owner-group -Zxz "$tmp/root" "$out" >/dev/null
@@ -254,8 +254,8 @@ sudo apt update
 sudo apt install marinamoji
 ibus restart</pre>
   <h2>Fcitx5</h2>
-  <p>For Fcitx5 (releases after 0.0.21), install the addon instead of restarting
-  IBus, restart Fcitx5, then add marinaMoji in <code>fcitx5-configtool</code>:</p>
+  <p>For Fcitx5 (releases after 0.0.21), install the addon in place of
+  <code>marinamoji</code> (IBus is not needed), restart Fcitx5, then add marinaMoji in <code>fcitx5-configtool</code>:</p>
   <pre>sudo apt install marinamoji-fcitx5
 killall fcitx5; fcitx5 -d</pre>
   <p>To follow release candidates too, use <code>unstable</code> instead of

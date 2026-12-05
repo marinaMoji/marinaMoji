@@ -8,6 +8,24 @@ that touch more than one file or aren't obvious from a commit subject line.
 Format: newest entry first, grouped by date. Each entry should say what
 changed and, where it isn't obvious, why.
 
+## Unreleased (2026-12-05)
+
+### Linux: the Debian package is split, so Fcitx5 no longer needs IBus
+
+The server, tools, OpenCC tables, icons and Emacs helper are now in
+`marinamoji-common`. `marinamoji` holds only the IBus engine, and
+`marinamoji-fcitx5` depends on `marinamoji-common` instead of `marinamoji`.
+Settings and dictionaries stay where they are.
+
+**If you are upgrading on Debian or Ubuntu:**
+
+- **Installing downloaded `.deb` files by hand:** you now need both files, in one
+  command:
+  `sudo apt install ./marinamoji-common_*.deb ./marinamoji_*.deb`
+- **Using `apt-get upgrade`:** it never adds packages, so it holds `marinamoji`
+  back. Run `sudo apt install marinamoji` once. `apt upgrade` and
+  `apt full-upgrade` need nothing extra.
+
 ## Unreleased (2026-12-04)
 
 ### Windows: Reconversion in the toolbar's right-click menu

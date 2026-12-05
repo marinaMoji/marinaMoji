@@ -123,6 +123,12 @@ jobs:
             --zip src/bazel-bin/unix/mozc.zip \
             --version "$VERSION" \
             --arch ${{ matrix.deb_arch }} \
+            --package marinamoji-common \
+            --output-dir dist
+          bash packaging/linux/build_deb.sh \
+            --zip src/bazel-bin/unix/mozc.zip \
+            --version "$VERSION" \
+            --arch ${{ matrix.deb_arch }} \
             --package marinamoji \
             --output-dir dist
           bash packaging/linux/build_deb.sh \
@@ -189,10 +195,16 @@ jobs:
             '${{ matrix.image }}' bash -euxo pipefail -c '
               apt-get update -qq
               # apt resolves the Depends from the distribution archive.
-              # Install both packages together so marinamoji-fcitx5 can
-              # satisfy its (= version) Depends on marinamoji.
+              # Fcitx5 users must not need IBus: install that pair first.
+              apt-get install -y -qq /dist/marinamoji-common_*.deb /dist/marinamoji-fcitx5_*.deb
+              dpkg -s marinamoji-fcitx5 | grep -q "^Status: install ok installed"
+              if dpkg-query -W -f="\${Status}\n" ibus 2>/dev/null | grep -q "ok installed"; then
+                echo "the Fcitx5 packages pulled in ibus"; exit 1
+              fi
+              # Then everything together.
               apt-get install -y -qq /dist/*.deb
               dpkg -s marinamoji | grep -q "^Status: install ok installed"
+              dpkg -s marinamoji-common | grep -q "^Status: install ok installed"
               dpkg -s marinamoji-fcitx5 | grep -q "^Status: install ok installed"
               # Every shipped binary must find all its shared libraries.
               for f in /usr/lib/marinamoji/mozc_server /usr/lib/marinamoji/mozc_tool \
@@ -204,8 +216,8 @@ jobs:
               so="$(dpkg -L marinamoji-fcitx5 | grep "fcitx5-marinamoji\.so$" || true)"
               test -n "$so"
               if ldd "$so" | grep "not found"; then echo "missing libs: $so"; exit 1; fi
-              # Removal must also work (purge addon before main package).
-              apt-get purge -y -qq marinamoji-fcitx5 marinamoji
+              # Removal must also work (frontends before the common package).
+              apt-get purge -y -qq marinamoji-fcitx5 marinamoji marinamoji-common
             '
 
   test:

@@ -551,6 +551,12 @@ jobs:
             --zip src/bazel-bin/unix/mozc.zip \
             --version "$VERSION" \
             --arch ${{ matrix.deb_arch }} \
+            --package marinamoji-common \
+            --output-dir dist
+          bash packaging/linux/build_deb.sh \
+            --zip src/bazel-bin/unix/mozc.zip \
+            --version "$VERSION" \
+            --arch ${{ matrix.deb_arch }} \
             --package marinamoji \
             --output-dir dist
           bash packaging/linux/build_deb.sh \

@@ -138,8 +138,8 @@ Then add "marinaMoji" in your desktop's input-source settings (or with
 
 **Fcitx5** (releases after v0.0.21): after registering the repository, install
 the addon, restart Fcitx5, then add "marinaMoji" in `fcitx5-configtool`. This
-also installs the `marinamoji` package, which holds the conversion server and
-tools.
+also installs `marinamoji-common` (the conversion server and tools); IBus and
+the `marinamoji` package are not needed.
 
 ```bash
 sudo apt install marinamoji-fcitx5

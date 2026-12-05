@@ -8,22 +8,15 @@
 # For a prebuilt alternative, see ../marinamoji-bin.
 # For the Fcitx5 frontend, see ../marinamoji-fcitx5.
 
-pkgname=marinamoji
+pkgbase=marinamoji
+pkgname=('marinamoji-common' 'marinamoji')
 pkgver=0.1.0
 pkgrel=1
-pkgdesc='Japanese input method for classical and literary Japanese (IBus)'
 arch=('x86_64' 'aarch64')
 url='https://github.com/marinaMoji/marinaMoji'
 license=('BSD-3-Clause')
-depends=('ibus' 'qt6-base' 'opencc' 'hicolor-icon-theme' 'wl-clipboard')
 makedepends=('bazel' 'python' 'unzip' 'librsvg' 'gtk3')
-optdepends=(
-  'ttf-jigmo: draws rare ideographs (CJK Extensions B-J) instead of falling back to GlyphWiki drawings'
-  'marinamoji-fcitx5: Fcitx5 frontend'
-)
-provides=('marinamoji')
-conflicts=('marinamoji-bin')
-source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")
+source=("${pkgbase}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")
 sha256sums=('SKIP')
 
 build() {
@@ -31,7 +24,13 @@ build() {
   bazel build //unix:package --config release_build --define CHANNEL=stable
 }
 
-package() {
+package_marinamoji-common() {
+  pkgdesc='marinaMoji conversion server and tools'
+  depends=('qt6-base' 'opencc' 'hicolor-icon-theme')
+  optdepends=('ttf-jigmo: draws rare ideographs (CJK Extensions B-J) instead of falling back to GlyphWiki drawings')
+  provides=('marinamoji-common')
+  conflicts=('marinamoji-common-bin')
+
   local staging="${srcdir}/install-tree"
   mkdir -p "${staging}"
   unzip -q "${srcdir}/marinaMoji-${pkgver}/src/bazel-bin/unix/mozc.zip" \
@@ -45,7 +44,6 @@ package() {
     usr/lib/marinamoji/mozc_tool
     usr/lib/marinamoji/mozc_renderer
     usr/lib/marinamoji/mozc_sync
-    usr/lib/ibus-marinamoji/ibus-engine-marinamoji
     usr/bin/mozc_emacs_helper
   )
   local bin
@@ -58,6 +56,31 @@ package() {
   # entries. Shared with the .deb build.
   bash "${srcdir}/marinaMoji-${pkgver}/packaging/linux/install_desktop_metadata.sh" \
     --root "${pkgdir}" --version "${pkgver}"
+
+  install -Dm644 "${srcdir}/marinaMoji-${pkgver}/LICENSE" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+
+  # Everything but the IBus engine and component file.
+  rm -rf "${pkgdir}/usr/lib/ibus-marinamoji" "${pkgdir}/usr/share/ibus/component"
+  find "${pkgdir}/usr" -depth -type d -empty -delete
+}
+
+package_marinamoji() {
+  pkgdesc='Japanese input method for classical and literary Japanese (IBus)'
+  depends=("marinamoji-common=${pkgver}" 'ibus' 'wl-clipboard')
+  optdepends=('marinamoji-fcitx5: Fcitx5 frontend')
+  provides=('marinamoji')
+  conflicts=('marinamoji-bin')
+
+  local staging="${srcdir}/install-tree"
+  rm -rf "${staging}"
+  mkdir -p "${staging}"
+  unzip -q "${srcdir}/marinaMoji-${pkgver}/src/bazel-bin/unix/mozc.zip" \
+    -d "${staging}"
+  install -Dm755 "${staging}/usr/lib/ibus-marinamoji/ibus-engine-marinamoji" \
+    "${pkgdir}/usr/lib/ibus-marinamoji/ibus-engine-marinamoji"
+  install -d "${pkgdir}/usr/share/ibus"
+  cp -a "${staging}/usr/share/ibus/component" "${pkgdir}/usr/share/ibus/component"
 
   install -Dm644 "${srcdir}/marinaMoji-${pkgver}/LICENSE" \
     "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"

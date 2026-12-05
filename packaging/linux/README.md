@@ -2,15 +2,21 @@
 
 ## `.deb` packages
 
-Two packages ship from separate Bazel zips:
+Three packages ship from two Bazel zips:
 
 | Package | Bazel target | Zip | Contents |
 | --- | --- | --- | --- |
-| `marinamoji` | `//unix:package` | `mozc.zip` | IBus engine, server, tools, OpenCC tables, Emacs helper |
-| `marinamoji-fcitx5` | `//unix:fcitx5_package` | `fcitx5.zip` | Fcitx5 addon + floating GTK toolbar (Depends on `marinamoji` + `fcitx5`; shlibs include GTK3/librsvg) |
+| `marinamoji-common` | `//unix:package` | `mozc.zip` | Server, tools, OpenCC tables, icons, Emacs helper (no IBus) |
+| `marinamoji` | `//unix:package` | `mozc.zip` | IBus engine and component file (Depends on `marinamoji-common` + `ibus`) |
+| `marinamoji-fcitx5` | `//unix:fcitx5_package` | `fcitx5.zip` | Fcitx5 addon + floating GTK toolbar (Depends on `marinamoji-common` + `fcitx5`; shlibs include GTK3/librsvg) |
 
-`build_deb.sh --package marinamoji|marinamoji-fcitx5` wraps each zip. The
-release workflow builds both for amd64 and arm64.
+`build_deb.sh --package marinamoji-common|marinamoji|marinamoji-fcitx5` wraps
+them. The release workflow builds all three for amd64 and arm64.
+
+Up to 0.0.21 `marinamoji` held the common files too, so `marinamoji-common`
+declares `Breaks`/`Replaces` on `marinamoji (<< 0.0.22~)`. `apt upgrade` and
+`apt full-upgrade` install the new package; plain `apt-get upgrade` holds
+`marinamoji` back because it never adds packages.
 GitHub tags and the About dialog keep SemVer prereleases (`0.0.19-rc3`). The
 `.deb` **Version** uses Debian’s tilde form (`0.0.19~rc3`) via
 `debian_version.sh`, so apt treats the final `0.0.19` as newer than its
@@ -23,9 +29,10 @@ final and block upgrades for unstable-channel testers.
 configuration if something is missing. Use apt, which resolves them:
 
 ```bash
-sudo apt install ./marinamoji_*.deb
-# Optional Fcitx5 frontend (same version as marinamoji):
-sudo apt install ./marinamoji-fcitx5_*.deb
+# IBus:
+sudo apt install ./marinamoji-common_*.deb ./marinamoji_*.deb
+# Fcitx5:
+sudo apt install ./marinamoji-common_*.deb ./marinamoji-fcitx5_*.deb
 ```
 
 (If `dpkg -i` was already run and left the package unconfigured,

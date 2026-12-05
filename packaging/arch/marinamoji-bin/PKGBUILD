@@ -4,20 +4,13 @@
 # Per release: bump pkgver, reset pkgrel to 1, and update sha256sums from
 # the SHA256SUMS file attached to the GitHub release.
 
-pkgname=marinamoji-bin
+pkgbase=marinamoji-bin
+pkgname=('marinamoji-common-bin' 'marinamoji-bin')
 pkgver=0.1.0
 pkgrel=1
-pkgdesc='Japanese input method for classical and literary Japanese (IBus)'
 arch=('x86_64' 'aarch64')
 url='https://github.com/marinaMoji/marinaMoji'
 license=('BSD-3-Clause')
-depends=('ibus' 'qt6-base' 'opencc' 'hicolor-icon-theme' 'wl-clipboard')
-optdepends=(
-  'ttf-jigmo: draws rare ideographs (CJK Extensions B-J) instead of falling back to GlyphWiki drawings'
-  'marinamoji-fcitx5: Fcitx5 frontend'
-)
-provides=('marinamoji')
-conflicts=('marinamoji')
 
 # The release zips carry the install tree only, so the desktop entries and
 # AppStream metainfo are fetched from the tag. These are the same files the
@@ -39,7 +32,13 @@ sha256sums=('SKIP'
 sha256sums_x86_64=('SKIP')
 sha256sums_aarch64=('SKIP')
 
-package() {
+package_marinamoji-common-bin() {
+  pkgdesc='marinaMoji conversion server and tools'
+  depends=('qt6-base' 'opencc' 'hicolor-icon-theme')
+  optdepends=('ttf-jigmo: draws rare ideographs (CJK Extensions B-J) instead of falling back to GlyphWiki drawings')
+  provides=("marinamoji-common=${pkgver}")
+  conflicts=('marinamoji-common')
+
   # The release zip mirrors the install tree (usr/...); tmp/ is a leftover
   # staging artifact of the upstream packaging script.
   cp -a "${srcdir}/usr" "${pkgdir}/usr"
@@ -49,7 +48,6 @@ package() {
     usr/lib/marinamoji/mozc_tool
     usr/lib/marinamoji/mozc_renderer
     usr/lib/marinamoji/mozc_sync
-    usr/lib/ibus-marinamoji/ibus-engine-marinamoji
     usr/bin/mozc_emacs_helper
   )
   local bin
@@ -67,6 +65,27 @@ package() {
                  "${data_dir}/"
   bash "${srcdir}/install_desktop_metadata-${pkgver}.sh" \
     --root "${pkgdir}" --version "${pkgver}" --data-dir "${data_dir}"
+
+  install -Dm644 "${srcdir}/LICENSE-${pkgver}" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+
+  # Everything but the IBus engine and component file.
+  rm -rf "${pkgdir}/usr/lib/ibus-marinamoji" "${pkgdir}/usr/share/ibus/component"
+  find "${pkgdir}/usr" -depth -type d -empty -delete
+}
+
+package_marinamoji-bin() {
+  pkgdesc='Japanese input method for classical and literary Japanese (IBus)'
+  depends=("marinamoji-common-bin=${pkgver}" 'ibus' 'wl-clipboard')
+  optdepends=('marinamoji-fcitx5-bin: Fcitx5 frontend')
+  provides=('marinamoji')
+  conflicts=('marinamoji')
+
+  local staging="${srcdir}"
+  install -Dm755 "${staging}/usr/lib/ibus-marinamoji/ibus-engine-marinamoji" \
+    "${pkgdir}/usr/lib/ibus-marinamoji/ibus-engine-marinamoji"
+  install -d "${pkgdir}/usr/share/ibus"
+  cp -a "${staging}/usr/share/ibus/component" "${pkgdir}/usr/share/ibus/component"
 
   install -Dm644 "${srcdir}/LICENSE-${pkgver}" \
     "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
