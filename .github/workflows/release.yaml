@@ -626,6 +626,9 @@ jobs:
   # Fedora RPMs and Arch packages, built from source and install-tested.
   build_distros:
     uses: ./.github/workflows/distro.yaml
+    secrets:
+      BAZEL_CACHE_URL: ${{ secrets.BAZEL_CACHE_URL }}
+      BAZEL_CACHE_RW_TOKEN: ${{ secrets.BAZEL_CACHE_RW_TOKEN }}
     with:
       version: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
 

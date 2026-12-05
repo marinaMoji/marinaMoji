@@ -14,6 +14,11 @@ on:
         description: 'Tag name such as v0.0.22; empty for a development build'
         type: string
         default: ''
+    secrets:
+      BAZEL_CACHE_URL:
+        required: false
+      BAZEL_CACHE_RW_TOKEN:
+        required: false
   workflow_dispatch:
   schedule:
     - cron: '17 4 * * 3'  # Wednesdays
@@ -91,8 +96,14 @@ jobs:
             -o "$RUNNER_TEMP/source.tar.gz" HEAD
 
       - name: Build packages
+        env:
+          # Shared Bazel cache (tools/bazel-cache-worker), for Arch only. Skipped
+          # when the secrets are not set.
+          BAZEL_CACHE_URL: ${{ matrix.distro == 'arch' && secrets.BAZEL_CACHE_URL || '' }}
+          BAZEL_CACHE_TOKEN: ${{ matrix.distro == 'arch' && secrets.BAZEL_CACHE_RW_TOKEN || '' }}
         run: |
           docker run --rm \
+            -e BAZEL_CACHE_URL -e BAZEL_CACHE_TOKEN \
             -v "$PWD/${{ matrix.script }}:/build.sh:ro" \
             -v "$RUNNER_TEMP/source.tar.gz:/source.tar.gz:ro" \
             -v "$PWD/dist:/out" \
