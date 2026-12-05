@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-05T13:04:35+00:00",
+  "generated": "2026-12-05T19:16:03+00:00",
   "nodes": [
     {
       "id": "issue-104",
@@ -488,8 +488,8 @@
       "id": "issue-140",
       "ref": "marinaMoji/marinaMoji#140",
       "github_url": "https://github.com/marinaMoji/marinaMoji/issues/140",
-      "state": "OPEN",
-      "status": "in-progress",
+      "state": "CLOSED",
+      "status": "completed",
       "milestone": "Linux Integration & Distribution",
       "assignee": null,
       "progress": {
@@ -655,7 +655,7 @@
       "ref": "marinaMoji/marinaMoji#160",
       "github_url": "https://github.com/marinaMoji/marinaMoji/issues/160",
       "state": "OPEN",
-      "status": "blocked",
+      "status": "planned",
       "milestone": "Linux Integration & Distribution",
       "assignee": null,
       "progress": {
