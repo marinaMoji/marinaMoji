@@ -162,6 +162,9 @@ A release is published only if, on the files being published, `lintian` reports
 no errors or warnings and
 [`install_test_deb.sh`](install_test_deb.sh) passes on Ubuntu 24.04 and Debian
 trixie (amd64 and arm64), and the Fedora and Arch builds and install tests pass.
+The same systems must also pass
+[`upgrade_test_deb.sh`](upgrade_test_deb.sh): upgrading from 0.0.21 works, and a
+user-dictionary word and a changed setting survive.
 Unit tests run in `linux.yaml` and do not block publishing.
 
 ## Fedora and Arch packages

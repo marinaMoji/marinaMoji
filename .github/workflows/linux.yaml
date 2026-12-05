@@ -138,6 +138,21 @@ jobs:
             --package marinamoji-fcitx5 \
             --output-dir dist
 
+      # For upgrade_test_deb.sh only: the same build numbered above every
+      # release, because 0.0.0+g... is older than what it upgrades from.
+      - name: Build .deb for the upgrade test
+        run: |
+          set -euo pipefail
+          VERSION="99.0.0+g$(git rev-parse --short HEAD)"
+          for package in marinamoji-common:mozc marinamoji:mozc marinamoji-fcitx5:fcitx5; do
+            bash packaging/linux/build_deb.sh \
+              --zip "src/bazel-bin/unix/${package#*:}.zip" \
+              --version "$VERSION" \
+              --arch ${{ matrix.deb_arch }} \
+              --package "${package%:*}" \
+              --output-dir dist-upgrade
+          done
+
       # Hard gate: fail on lintian errors and warnings. Info and pedantic
       # findings are still shown in the report but do not fail the job.
       # Intentional overrides, if ever needed, belong in the package itself
@@ -162,6 +177,14 @@ jobs:
             dist/*.deb
             dist/lintian-*.txt
           if-no-files-found: error
+
+      - name: Upload .deb for the upgrade test
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: marinaMoji-linux-${{ matrix.arch }}-deb-upgrade
+          path: dist-upgrade/*.deb
+          if-no-files-found: error
+          retention-days: 1
 
   install_test:
     # Smoke test (#57): the .deb is built on Ubuntu 24.04, but users install it
@@ -200,6 +223,18 @@ jobs:
           docker run --rm -v "$PWD/dist:/dist:ro" \
             -v "$PWD/packaging/linux/install_test_deb.sh:/test.sh:ro" \
             '${{ matrix.image }}' bash /test.sh /dist
+
+      - name: Download .deb for the upgrade test
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131  # v7.0.0
+        with:
+          name: marinaMoji-linux-${{ matrix.arch }}-deb-upgrade
+          path: dist-upgrade
+
+      - name: Upgrade from 0.0.21 in ${{ matrix.image }}
+        run: |
+          docker run --rm -v "$PWD/dist-upgrade:/dist:ro" \
+            -v "$PWD/packaging/linux:/linux:ro" \
+            '${{ matrix.image }}' bash /linux/upgrade_test_deb.sh /dist
 
   test:
     # https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Readme.md

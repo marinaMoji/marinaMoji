@@ -615,6 +615,14 @@ jobs:
             -v "$PWD/packaging/linux/install_test_deb.sh:/test.sh:ro" \
             '${{ matrix.image }}' bash /test.sh /dist
 
+      # Only tags carry a version newer than 0.0.21; linux.yaml covers the rest.
+      - name: Upgrade from 0.0.21 in ${{ matrix.image }}
+        if: github.ref_type == 'tag'
+        run: |
+          docker run --rm -v "$PWD/dist:/dist:ro" \
+            -v "$PWD/packaging/linux:/linux:ro" \
+            '${{ matrix.image }}' bash /linux/upgrade_test_deb.sh /dist
+
   # Fedora RPMs and Arch packages, built from source and install-tested.
   build_distros:
     uses: ./.github/workflows/distro.yaml
