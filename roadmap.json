@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-05T20:07:42+00:00",
+  "generated": "2026-12-05T21:31:02+00:00",
   "nodes": [
     {
       "id": "issue-104",
@@ -328,7 +328,7 @@
       "state": "OPEN",
       "status": "planned",
       "milestone": "Full public release",
-      "assignee": null,
+      "assignee": "mpandolfino",
       "progress": null,
       "category": "historical",
       "type": "capability",
