@@ -144,6 +144,9 @@ override_dh_auto_install:
 	rm -rf $(FCITX5)/tmp
 	bash $(LINUX_PACKAGING)/place_fcitx5_addon.sh --root $(FCITX5) \
 		--style debian --arch $(DEB_HOST_ARCH)
+	# Files from the zip are extracted executable, which lintian rejects for
+	# data such as the translations (the addon itself is also 0644 in Debian).
+	find $(FCITX5)/usr -type f -exec chmod 644 {} +
 
 override_dh_auto_clean:
 	rm -rf $(BAZEL_ROOT)
