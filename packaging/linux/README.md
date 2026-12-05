@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Third-party `.deb` + apt | this directory | GitHub Releases / Pages (amd64 + arm64) |
 | Arch | [`../arch/`](../arch/) | PKGBUILDs (source + `-bin`) |
-| Fedora | [`../fedora/`](../fedora/) | COPR scaffold → eventual official Fedora |
+| Fedora | [`../fedora/`](../fedora/) | CI-built RPMs; COPR → official Fedora later |
 | Debian archive | [`../debian/`](../debian/) | Offline source package / NEW readiness |
 
 ## `.deb` packages
@@ -32,7 +32,9 @@ GitHub tags and the About dialog keep SemVer prereleases (`0.0.19-rc3`). The
 release candidates. Plain `-rcN` in the package Version would sort *after* the
 final and block upgrades for unstable-channel testers.
 
-### Installing a local `.deb`
+### Installing a locally built `.deb`
+
+For testing only: users install from the apt repository or from source.
 
 `dpkg -i` never fetches dependencies; it only unpacks and then fails
 configuration if something is missing. Use apt, which resolves them:
@@ -101,13 +103,15 @@ Fcitx5; they never restart it from the maintainer scripts.
 Packaging-only checks after building or downloading a `.deb`. For IME
 behaviour, use the project’s WP7 testing checklist.
 
-1. Install with `sudo apt install ./marinamoji_*.deb` (or from the apt repo).
+1. Install with `sudo apt install ./marinamoji-common_*.deb ./marinamoji_*.deb`
+   (or from the apt repo).
    apt should pull in `wl-clipboard` (Wayland selection via `wl-paste`).
 2. Confirm `/usr/share/ibus/component/marinamoji.xml` exists.
 3. If marinaMoji is missing from input sources, run `ibus write-cache` and
    `ibus restart` (or re-login), then add **marinaMoji** in Settings.
 4. Type in a text field and confirm conversion works.
-5. (Optional) `sudo apt install ./marinamoji-fcitx5_*.deb`, fully restart
+5. (Optional) `sudo apt install ./marinamoji-common_*.deb
+   ./marinamoji-fcitx5_*.deb`, fully restart
    Fcitx5 (`killall fcitx5; fcitx5 -d`), enable marinaMoji in
    `fcitx5-configtool`, and confirm the floating toolbar appears in a
    focused text field.

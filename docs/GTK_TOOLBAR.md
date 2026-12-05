@@ -2,7 +2,7 @@
 
 Floating GTK toolbar in **marinaMoji style**: white (or dark) rounded panel, **bottom-right** of the primary monitor where possible, **draggable** by clicking on the background (not on buttons). It avoids grabbing focus to reduce flashing/vibration.
 
-**Frontends:** IBus (`src/unix/ibus/mozc_toolbar.cc`) and Fcitx5 (`src/unix/fcitx5/mozc_toolbar.cc` + `mozc_symbols_palette.cc`). Both load SVG icons from `/usr/share/ibus-marinamoji/` (shipped in the main `marinamoji` package). Fcitx5 pumps GTK from a Fcitx timer because its event loop is not GLib.
+**Frontends:** IBus (`src/unix/ibus/mozc_toolbar.cc`) and Fcitx5 (`src/unix/fcitx5/mozc_toolbar.cc` + `mozc_symbols_palette.cc`). Both load SVG icons from `/usr/share/ibus-marinamoji/` (shipped in `marinamoji-common`). Fcitx5 pumps GTK from a Fcitx timer because its event loop is not GLib.
 
 ## Behaviour
 
@@ -28,7 +28,7 @@ The toolbar is shown when the engine has focus and hidden on focus loss. State i
 
 ## Build
 
-On Linux the toolbar is **enabled by default** for both IBus and Fcitx5 (`MOZC_HAVE_GTK_TOOLBAR`; GTK3 + librsvg). Install `libgtk-3-dev` and `librsvg2-dev`. Toolbar SVG icons in `src/unix/ibus/toolbar_icons/*.svg` ship in the main `marinamoji` package under `/usr/share/ibus-marinamoji/`. The Fcitx5 `.deb` Depends on that package (and pulls GTK via `dpkg-shlibdeps`).
+On Linux the toolbar is **enabled by default** for both IBus and Fcitx5 (`MOZC_HAVE_GTK_TOOLBAR`; GTK3 + librsvg). Install `libgtk-3-dev` and `librsvg2-dev`. Toolbar SVG icons in `src/unix/ibus/toolbar_icons/*.svg` ship in the `marinamoji-common` package under `/usr/share/ibus-marinamoji/`. The Fcitx5 package depends on it (and pulls GTK via `dpkg-shlibdeps`).
 
 ### Optional: Wayland layer-shell
 

@@ -1,6 +1,6 @@
 # Fcitx5 (build, install, desktop QA)
 
-**Status:** usable on a real Fcitx5 desktop. Builds and loads in Ubuntu Docker smoke; verified interactively on Debian 13 (Trixie) arm64 with KDE/X11 and GNOME — conversion, number-row commands, Shift taps, Direct, Katakana (internal `MANYOSHU`), odoriji, shin→kyū (OpenCC), and the floating GTK toolbar (mode menu, Symbols Palette, Character Composer) all work. Shipped as a separate package: `//unix:fcitx5_package` → `fcitx5.zip` → `marinamoji-fcitx5` (Depends on `marinamoji` + `fcitx5`; shlibs pull in GTK3 / librsvg for the toolbar). The main `marinamoji` package is IBus-only and Suggests `marinamoji-fcitx5`.
+**Status:** usable on a real Fcitx5 desktop. Builds and loads in Ubuntu Docker smoke; verified interactively on Debian 13 (Trixie) arm64 with KDE/X11 and GNOME — conversion, number-row commands, Shift taps, Direct, Katakana (internal `MANYOSHU`), odoriji, shin→kyū (OpenCC), and the floating GTK toolbar (mode menu, Symbols Palette, Character Composer) all work. Shipped as a separate package: `//unix:fcitx5_package` → `fcitx5.zip` → `marinamoji-fcitx5` (Depends on `marinamoji-common` + `fcitx5`; shlibs pull in GTK3 / librsvg for the toolbar). The server, tools and icons are in `marinamoji-common`; `marinamoji` holds only the IBus engine and is not needed.
 
 Command reference: [FCITX5_COMMANDS.md](FCITX5_COMMANDS.md). Toolbar behaviour: [GTK_TOOLBAR.md](GTK_TOOLBAR.md).
 
@@ -56,7 +56,7 @@ Then add **marinaMoji** in `fcitx5-configtool` (Japanese) if it is not already i
 | `/usr/share/fcitx5/inputmethod/marinamoji.conf` | Input method entry |
 | `/usr/lib/marinamoji/mozc_server` | Engine process |
 | `/usr/lib/marinamoji/opencc/marinaShin2Kyu*.{json,ocd2}` | Shin→kyū tables (`OpenccRewriter`) |
-| `/usr/share/ibus-marinamoji/*.svg` | Toolbar icons (from the main `marinamoji` package) |
+| `/usr/share/ibus-marinamoji/*.svg` | Toolbar icons (from `marinamoji-common`) |
 
 Plain `/usr/lib/fcitx5/` is **not** enough on Debian/Ubuntu multiarch.
 
@@ -121,17 +121,18 @@ Sources: [`src/unix/fcitx5/`](../src/unix/fcitx5/), `@fcitx5` in [`src/MODULE.ba
 | `usr/share/fcitx5/addon/marinamoji.conf` | unchanged |
 | `usr/share/fcitx5/inputmethod/marinamoji.conf` | unchanged |
 
-OpenCC tables, `mozc_server`, and toolbar SVG icons live in the main `marinamoji` package (`//unix:package`). `marinamoji-fcitx5` Depends on `marinamoji (= same version)` so the addon always matches the server and can load icons from `/usr/share/ibus-marinamoji/`.
+OpenCC tables, `mozc_server`, and toolbar SVG icons live in `marinamoji-common` (built from `//unix:package`). `marinamoji-fcitx5` Depends on `marinamoji-common (= same version)` so the addon always matches the server and can load icons from `/usr/share/ibus-marinamoji/`.
 
-Build both packages:
+Build the two packages Fcitx 5 needs (testing only; users install from the apt
+repository or from source):
 
 ```bash
 bazelisk build //unix:package //unix:fcitx5_package --config=oss_linux -c opt
 bash packaging/linux/build_deb.sh --zip src/bazel-bin/unix/mozc.zip \
-  --version 0.1.0 --arch amd64 --package marinamoji --output-dir dist
+  --version 0.1.0 --arch amd64 --package marinamoji-common --output-dir dist
 bash packaging/linux/build_deb.sh --zip src/bazel-bin/unix/fcitx5.zip \
   --version 0.1.0 --arch amd64 --package marinamoji-fcitx5 --output-dir dist
-sudo apt install ./dist/marinamoji_*.deb ./dist/marinamoji-fcitx5_*.deb
+sudo apt install ./dist/marinamoji-common_*.deb ./dist/marinamoji-fcitx5_*.deb
 ```
 
 After install, **fully restart** Fcitx5 (`killall fcitx5; fcitx5 -d`) and remove any stale `~/.local/lib/fcitx5/fcitx5-marinamoji.so` if you were testing Bazel installs.

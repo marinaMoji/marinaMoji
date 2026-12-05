@@ -16,6 +16,10 @@ changed and, where it isn't obvious, why.
 IBus or Fcitx 5, reporting problems and uninstalling, and says which systems
 have been tried on a real desktop.
 
+Linux is now documented as installable from the apt repository or from source
+only. Release pages still carry the package files, but installing them by hand
+is no longer described.
+
 ### Linux: Fedora and Arch packages with each release
 
 Releases now also carry Fedora RPMs (x86_64 and arm64) and Arch packages

@@ -56,8 +56,9 @@ For policies on vocabulary and conversion results, see
 
 ## Installation
 
-Prebuilt installers are attached to each
-[release](https://github.com/marinaMoji/marinaMoji/releases/latest). All
+Prebuilt installers for macOS and Windows are attached to each
+[release](https://github.com/marinaMoji/marinaMoji/releases/latest); for Linux,
+see [below](#linux). All
 release assets can be verified as described in [SECURITY.md](SECURITY.md).
 
 ### macOS
@@ -149,25 +150,12 @@ sudo apt install marinamoji-fcitx5
 killall fcitx5; fcitx5 -d   # or log out and back in
 ```
 
-**Manual `.deb`:** each
-[release](https://github.com/marinaMoji/marinaMoji/releases/latest) also
-attaches `marinamoji_<version>_<arch>.deb` if you prefer not to add the
-repository:
+**Fedora, Arch and other distributions:** build from source, as described in the
+[Linux installation guide](docs/LINUX_INSTALL.md#install). There is no COPR or
+AUR repository yet.
 
-```bash
-sudo apt install ./marinamoji_<version>_amd64.deb
-ibus restart
-```
-
-**Arch Linux (x86_64, aarch64):** PKGBUILDs are provided in
-[packaging/arch](packaging/arch) — `marinamoji` builds from source,
-`marinamoji-bin` repacks the release binaries. Build and install with
-`makepkg -si` after updating `pkgver` and checksums for the release.
-(AUR publication is planned.)
-
-**Other distributions:** releases also include plain binary archives
-(`marinaMoji-<version>-linux-<arch>.zip`) that mirror the install tree
-(`usr/...`); see the build guides below for manual installation.
+On Linux, install from the apt repository or from source only. The package files
+and `.zip` archives on the release page are not meant to be installed by hand.
 
 ## Build and Install
 

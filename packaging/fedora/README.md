@@ -1,6 +1,7 @@
 # Fedora packaging (COPR → official)
 
-**Status:** scaffold for COPR and eventual Fedora Package Review.  
+**Status:** CI builds the RPMs from this spec and install-tests them in a
+container; they have not been tried on a desktop. No COPR project yet.  
 **Not** in the official Fedora repositories yet.
 
 This directory mirrors the three-package split used by Debian apt / Arch:
@@ -32,7 +33,7 @@ Offline / archive lessons from Debian: [`../debian/`](../debian/), especially [`
 
    - `fedora-rawhide-x86_64`
    - `fedora-rawhide-aarch64`
-   - current stable Fedora `x86_64` and `aarch64` (e.g. `fedora-42-*`)
+   - current stable Fedora `x86_64` and `aarch64` (the `fedora-<release>-*` chroots)
 
    If the UI offers **fedora-review** for the project, enable it so each build runs the review tool.
 

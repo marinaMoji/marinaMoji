@@ -18,21 +18,30 @@ keeps its own settings.
 | System | Status |
 | --- | --- |
 | Debian 13 arm64, Fcitx 5, KDE (X11) and GNOME | Used on a real desktop |
-| Fedora (x86_64, arm64), Arch (x86_64) | Builds, installs and removes in a container. **Not yet tried on a desktop** |
+| Fedora (x86_64, arm64), Arch (x86_64) | CI builds, installs and removes the packages in a container. **Not yet tried on a desktop** |
 | Other desktops and distributions | Not systematically tested |
 
 Reports are welcome on the
 [issue tracker](https://github.com/marinaMoji/marinaMoji/issues).
 
-**Version note:** the three-package split, the Fcitx 5 package and the Fedora
-and Arch packages start with 0.0.22. Release 0.0.21 has only the IBus
-`marinamoji` `.deb` and the `.zip` archives.
+**Version note:** the three-package split, Fcitx 5 in the apt repository and the
+instructions for Fedora and Arch apply from 0.0.22.
 
 ## Install
 
-### Debian, Ubuntu and derivatives (amd64, arm64)
+There are two ways to install marinaMoji on Linux:
 
-Add the apt repository once:
+- **Debian, Ubuntu and derivatives:** from our apt repository, or from source.
+- **Fedora, Arch and others:** from source. There is no COPR or AUR repository
+  yet.
+
+The package files and `.zip` archives on the release page are not an
+installation route: marinaMoji is split into several packages that depend on
+each other. Use one of the methods below.
+
+### Debian, Ubuntu and derivatives: apt repository (amd64, arm64)
+
+Add the repository once:
 
 ```bash
 curl -fsSL https://marinamoji.github.io/marinaMoji/marinaMoji-release-public-key.asc \
@@ -58,42 +67,53 @@ sudo apt update && sudo apt install marinamoji-fcitx5
 **Upgrading from 0.0.21:** use `sudo apt upgrade`. `apt-get upgrade` holds
 `marinamoji` back, because it never installs the new `marinamoji-common`.
 
-To install downloaded `.deb` files, give apt both of them (use `apt`, not
-`dpkg -i`, which does not fetch dependencies):
+### Debian and Ubuntu: from source
+
+For IBus, follow
+[Compiling marinaMoji on Ubuntu](compiling_instructions_for_marina.md). For
+Fcitx 5, see [FCITX5_SPIKE.md](FCITX5_SPIKE.md).
+
+### Fedora: from source (x86_64, aarch64)
+
+This builds the RPMs inside a temporary container, so the build tools are not
+installed on your system. It needs `git`, `podman`, several GB of free disk
+space and a network connection. In a clone of the repository:
 
 ```bash
-sudo apt install ./marinamoji-common_*.deb ./marinamoji_*.deb
+git archive --prefix=marinaMoji-0.0.22/ -o marinaMoji-src.tar.gz HEAD
 ```
-
-### Fedora (x86_64, aarch64)
-
-There is no package repository yet. Download the RPMs from the
-[release page](https://github.com/marinaMoji/marinaMoji/releases) into an empty
-folder: `marinamoji-common` plus `marinamoji` or `marinamoji-fcitx5`, matching
-your processor. They are built for the Fedora release current at the time.
 
 ```bash
-sudo dnf install ./marinamoji*.rpm
+podman run --rm -v "$PWD:/src:Z" fedora:latest bash /src/packaging/fedora/build_rpm.sh /src/marinaMoji-src.tar.gz 0.0.22 /src/rpms
 ```
 
-### Arch Linux
-
-There is no AUR package yet. For x86_64, download `marinamoji-common` plus
-`marinamoji` or `marinamoji-fcitx5` (`.pkg.tar.zst`) from the
-[release page](https://github.com/marinaMoji/marinaMoji/releases) into an empty
-folder:
+Then install the common package with **one** front end:
 
 ```bash
-sudo pacman -U ./marinamoji*.pkg.tar.zst
+sudo dnf install rpms/marinamoji-common-*.rpm rpms/marinamoji-0*.rpm
 ```
 
-To build from source instead, including on other architectures, use the
-PKGBUILDs in [`packaging/arch`](../packaging/arch). Build `marinamoji` first;
-`marinamoji-fcitx5` depends on the `marinamoji-common` it produces.
+```bash
+sudo dnf install rpms/marinamoji-common-*.rpm rpms/marinamoji-fcitx5-*.rpm
+```
 
-### Updates on Fedora and Arch
+### Arch Linux: from source (x86_64, aarch64)
 
-Without a repository, you update by downloading and installing the newer files.
+The PKGBUILDs in [`packaging/arch`](../packaging/arch) build the tagged release
+they name. In a clone of the repository, for IBus:
+
+```bash
+cd packaging/arch/marinamoji && makepkg -si
+```
+
+For Fcitx 5, build in `packaging/arch/marinamoji` with `makepkg -s`, install the
+`marinamoji-common` package it produces with `sudo pacman -U`, then run
+`makepkg -si` in `packaging/arch/marinamoji-fcitx5`.
+
+### Updates
+
+The apt repository updates with the rest of your system. After building from
+source, update by fetching the new source and building again.
 
 ## Set up IBus
 
