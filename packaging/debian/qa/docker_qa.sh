@@ -47,15 +47,22 @@ docker network disconnect bridge "$NAME"
 run "cd /build/src && DEB_BUILD_OPTIONS=parallel=$JOBS dpkg-buildpackage -us -uc"
 docker network connect bridge "$NAME"
 
-echo "=== install / remove / purge ==="
-docker cp "$REPO_ROOT/packaging/linux/install_test_deb.sh" "$NAME:/install_test.sh"
-run 'mkdir /debs && cp /build/marinamoji*.deb /debs/ && rm -f /debs/*dbgsym*
-bash /install_test.sh /debs'
-
 echo "=== lintian (informational) ==="
 run 'lintian -i /build/marinamoji_*.changes || true'
 
 # Copy the packages only, not the build tree and its Bazel output.
 run 'mkdir /out && find /build -maxdepth 1 -type f -exec cp -t /out {} +'
 docker cp "$NAME:/out" "$OUT/built"
+
+echo "=== install / purge ==="
+# A fresh container, so only the declared dependencies are present. Removing
+# the build container first also frees its several GB.
+docker rm -f "$NAME" >/dev/null
+docker run -d --name "$NAME" "$IMAGE" sleep infinity >/dev/null
+mkdir "$OUT/install"
+cp "$OUT"/built/marinamoji*.deb "$OUT/install/"
+rm -f "$OUT"/install/*dbgsym*
+docker cp "$OUT/install" "$NAME:/debs"
+docker cp "$REPO_ROOT/packaging/linux/install_test_deb.sh" "$NAME:/install_test.sh"
+docker exec "$NAME" bash /install_test.sh /debs
 echo "=== done: $OUT/built ==="
