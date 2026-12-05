@@ -25,13 +25,13 @@ source=("LICENSE-${pkgver}::${_raw}/LICENSE"
         "${_appid}.metainfo.xml.in::${_raw}/packaging/linux/data/${_appid}.metainfo.xml.in")
 source_x86_64=("${url}/releases/download/v${_upver}/marinaMoji-v${_upver}-linux-x86_64.zip")
 source_aarch64=("${url}/releases/download/v${_upver}/marinaMoji-v${_upver}-linux-arm64.zip")
-sha256sums=('SKIP'
-            'SKIP'
-            'SKIP'
-            'SKIP'
-            'SKIP')
-sha256sums_x86_64=('SKIP')
-sha256sums_aarch64=('SKIP')
+sha256sums=('5a0cebf74cfc17605a75e80a338c3ed850c56d356ee50dd449a2eea3ce1acc93'
+            '496a4f012e51671d054b189f893b053e15c54cf3c78d97269fc52a969048f4ce'
+            '43a3e8e74fa2104c0d0b20fd68993d584aa4e5525b632ac328323d1ecfbec055'
+            'f2af29b458dd8fad76dee88c6372912b393903495f0b542a1182182f932f2328'
+            '2200138ead36acc3aa07b6097a74e708f554e370e033538ad76e3000820a726f')
+sha256sums_x86_64=('e0c96fc0f7968be482a5dfaef3dc9508b0dba179d0008bf9d8b1cadde4f451cc')
+sha256sums_aarch64=('caa8606a77149fb230b2dab53673d7daa08aa4b2439b66b60122c002b72d63ac')
 
 package_marinamoji-common-bin() {
   pkgdesc='marinaMoji conversion server and tools'

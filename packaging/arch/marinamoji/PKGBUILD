@@ -22,7 +22,7 @@ makedepends=('bazelisk' 'clang' 'lld' 'python' 'git' 'unzip' 'zip' 'pkgconf' 'ge
 # Bazel does its own optimisation; makepkg's debug and LTO passes do not apply.
 options=('!debug' '!lto')
 source=("marinaMoji-${_upver}.tar.gz::${url}/archive/refs/tags/v${_upver}.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('27b610ceea4f5dedaf7bf9239b41ead1aad1fb03f71f62fb9438bb62a0b318b6')
 
 prepare() {
   # About and the update check read this; the tag carries an older value.
