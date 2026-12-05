@@ -5,6 +5,9 @@ name: CI for macOS
 # the build reads them).
 on:
   push:
+    # Branches only: a release tag points at a commit already tested on its
+    # branch, and release.yaml builds it.
+    branches: ['**']
     paths-ignore:
       - '*.md'
       - 'docs/**'
