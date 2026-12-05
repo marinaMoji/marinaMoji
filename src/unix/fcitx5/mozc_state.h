@@ -125,8 +125,8 @@ class MozcState : public InputContextProperty {
   // fails, returns false and the error message is stored on 'out_error'. In
   // this case, 'out' is not modified.
   bool TrySendKeyEvent(InputContext* ic, const mozc::commands::KeyEvent& event,
-                       mozc::commands::Output* out,
-                       std::string* out_error) const;
+                       mozc::commands::Output* out, std::string* out_error,
+                       bool allow_macron_completion = false);
 
   // Sends 'mouse click on the candidate window' event to the server.
   bool TrySendClick(int32_t unique_id, mozc::commands::Output* out,
@@ -164,6 +164,9 @@ class MozcState : public InputContextProperty {
 
   bool left_shift_direct_lock_ = false;
   bool displayUsage_ = false;
+  // Mirrors Session::macron_dead_key_pending_ / IBus mozc_engine. In Direct
+  // input the completing vowel must still reach the server.
+  bool macron_dead_key_pending_ = false;
   Text preedit_;
   std::string aux_;  // error tooltip, or candidate window title.
   std::string url_;  // URL to be opened by a browser.

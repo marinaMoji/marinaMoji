@@ -382,6 +382,9 @@ void EnsureSymbolsPaletteCSS() {
 void OnSymbolsPaletteRealize(GtkWidget* w, gpointer /*data*/) {
   GdkWindow* gw = gtk_widget_get_window(w);
   if (!gw) return;
+  // Same as the floating toolbar: unmanaged on X11/XWayland so clicking a
+  // symbol does not bounce focus away from Kate/KWrite on KDE.
+  gdk_window_set_override_redirect(gw, TRUE);
 #if defined(GDK_WINDOWING_WAYLAND)
   if (GDK_IS_WAYLAND_DISPLAY(gdk_window_get_display(gw))) {
     gdk_wayland_window_set_application_id(gw, "io.marinamoji.toolbar");
@@ -468,10 +471,34 @@ gboolean OnSymbolsWindowMotion(GtkWidget* /*widget*/, GdkEventMotion* event,
   return TRUE;
 }
 
+struct PendingToolbarFlush {
+  int attempts_left = 0;
+  TrackableObjectReference<InputContext> target;
+};
+
+gboolean OnPendingToolbarFlush(gpointer data) {
+  auto* pending = static_cast<PendingToolbarFlush*>(data);
+  InputContext* target = pending->target.get();
+  if (target == nullptr || g_engine == nullptr) {
+    delete pending;
+    return G_SOURCE_REMOVE;
+  }
+  if (g_engine->TryFlushPendingToolbarCommit(target)) {
+    delete pending;
+    return G_SOURCE_REMOVE;
+  }
+  if (--pending->attempts_left <= 0) {
+    delete pending;
+    return G_SOURCE_REMOVE;
+  }
+  return G_SOURCE_CONTINUE;
+}
+
 void OnSymbolButtonClicked(GtkButton* /*button*/, gpointer user_data) {
   SymbolButtonData* data = static_cast<SymbolButtonData*>(user_data);
   InputContext* ic = g_ic.get();
   if (!data || !g_engine || ic == nullptr) return;
+  std::string to_insert;
   if (data->is_odoriji) {
     MozcState* state = g_engine->mozcState(ic);
     if (state == nullptr) return;
@@ -479,11 +506,28 @@ void OnSymbolButtonClicked(GtkButton* /*button*/, gpointer user_data) {
     command.set_type(mozc::commands::SessionCommand::INSERT_ODORIJI_DEFAULT);
     command.set_id(data->odoriji_index);
     mozc::commands::Output output;
-    if (state->SendCommand(command, &output)) {
-      state->ParseResponse(output);
+    // Update the session default on the server, but do not ParseResponse:
+    // that would commit into an unfocused IC. Deliver via CommitToolbarText.
+    if (!state->SendCommand(command, &output)) {
+      return;
+    }
+    if (output.has_result()) {
+      to_insert = output.result().value();
     }
   } else {
-    g_engine->CommitToolbarText(ic, data->text);
+    to_insert = data->text;
+  }
+  if (!to_insert.empty()) {
+    if (!g_engine->CommitToolbarText(ic, to_insert)) {
+      // Queued until FocusIn; also retry briefly in case KDE is slow to
+      // hand focus back after a palette click.
+      auto* pending = new PendingToolbarFlush;
+      pending->target = ic->watch();
+      pending->attempts_left = 15;
+      if (OnPendingToolbarFlush(pending) == G_SOURCE_CONTINUE) {
+        g_timeout_add(200, OnPendingToolbarFlush, pending);
+      }
+    }
   }
   if (g_symbols_pin_check &&
       !gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(g_symbols_pin_check))) {

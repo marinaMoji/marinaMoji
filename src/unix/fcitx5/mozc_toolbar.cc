@@ -571,25 +571,36 @@ void OnComposerClicked(GtkWidget*, gpointer) {
   // Taken now: the composer window takes focus and clears the current one.
   const TrackableObjectReference<InputContext> target = g_ic;
   MozcSymbolsPaletteHide(/*force=*/true);
-  if (g_window != nullptr) {
-    CancelPendingHide();
-    gtk_widget_hide(g_window);
-  }
+  // Do not hide the toolbar here. FocusOut will hide it for the document;
+  // when the composer gets focus, activate shows it again so Japanese input
+  // and mode controls stay available in the tool.
   const std::string mode_arg = "--mode=character_composer";
   gchar* argv[] = {const_cast<gchar*>(tool.c_str()),
                    const_cast<gchar*>(mode_arg.c_str()), nullptr};
+  // KDE Wayland often leaves XMODIFIERS empty (correct for native Wayland
+  // apps). mozc_tool may still start as XWayland; without @im=fcitx it gets
+  // no input method, so the toolbar vanishes and Japanese typing fails.
+  gchar** envp = g_get_environ();
+  envp = g_environ_setenv(envp, "XMODIFIERS", "@im=fcitx", TRUE);
+  // Prefer Wayland so Qt can use text-input without QT_IM_MODULE.
+  if (g_getenv("WAYLAND_DISPLAY") != nullptr &&
+      g_getenv("WAYLAND_DISPLAY")[0] != '\0') {
+    envp = g_environ_setenv(envp, "QT_QPA_PLATFORM", "wayland", FALSE);
+  }
   GPid pid = 0;
   gint out_fd = -1;
   GError* error = nullptr;
   if (!g_spawn_async_with_pipes(
-          nullptr, argv, nullptr, G_SPAWN_DO_NOT_REAP_CHILD, nullptr, nullptr,
+          nullptr, argv, envp, G_SPAWN_DO_NOT_REAP_CHILD, nullptr, nullptr,
           &pid, nullptr, &out_fd, nullptr, &error)) {
     FCITX_ERROR() << "cannot start the character composer: "
                   << (error ? error->message : "unknown error");
     if (error) g_error_free(error);
+    g_strfreev(envp);
     ReshowToolbarAfterComposer();
     return;
   }
+  g_strfreev(envp);
   g_composer_jobs += 2;  // The child itself, and delivery of its output.
   g_child_watch_add(pid, OnComposerChildExited, nullptr);
   GIOChannel* channel = g_io_channel_unix_new(out_fd);
@@ -684,6 +695,27 @@ bool InitGtkOnX11() {
   return ok;
 }
 
+// The toolbar always opens GDK on X11 (XWayland under Wayland). Mark it
+// override-redirect so the compositor does not treat mapping it as a focus
+// change. Without this, KDE Wayland apps such as Kate bounce focus on every
+// show and the IME becomes unusable. Same approach as the IBus toolbar.
+void OnToolbarRealize(GtkWidget* w, gpointer /*data*/) {
+  GdkWindow* gw = gtk_widget_get_window(w);
+  if (gw != nullptr) {
+    gdk_window_set_override_redirect(gw, TRUE);
+  }
+}
+
+void RaiseToolbarWindow() {
+  if (g_window == nullptr) {
+    return;
+  }
+  GdkWindow* gw = gtk_widget_get_window(g_window);
+  if (gw != nullptr) {
+    gdk_window_raise(gw);
+  }
+}
+
 void EnsureToolbarWindow() {
   if (g_window != nullptr) {
     return;
@@ -712,6 +744,7 @@ void EnsureToolbarWindow() {
   gtk_container_set_border_width(GTK_CONTAINER(g_window), 0);
   // Small extra height so the soft shadow is not clipped.
   gtk_widget_set_size_request(g_window, -1, kToolbarHeight + 6);
+  g_signal_connect(g_window, "realize", G_CALLBACK(OnToolbarRealize), nullptr);
 
   GdkScreen* screen = gtk_widget_get_screen(g_window);
   if (GdkVisual* visual = gdk_screen_get_rgba_visual(screen)) {
@@ -906,8 +939,14 @@ void MozcToolbarShow(MozcEngine* engine, InputContext* ic) {
     return;
   }
   RefreshIconsFromState();
-  gtk_widget_show_all(g_window);
-  gtk_window_present(GTK_WINDOW(g_window));
+  // Do not call gtk_window_present: under XWayland that asks the compositor
+  // to activate the toolbar and steals focus from Kate/KWrite on KDE.
+  // override-redirect + raise keeps it visible without a focus change.
+  const bool already_visible = gtk_widget_get_visible(g_window);
+  if (!already_visible) {
+    gtk_widget_show_all(g_window);
+  }
+  RaiseToolbarWindow();
   PumpGtkEvents();
   FCITX_INFO() << "marinamoji toolbar: shown";
 }

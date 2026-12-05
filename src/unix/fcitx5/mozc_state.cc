@@ -92,6 +92,13 @@ bool IsShiftTapForSession(const mozc::commands::KeyEvent& key) {
   return false;
 }
 
+bool IsRightShiftAlone(const mozc::commands::KeyEvent& key) {
+  if (key.has_key_code() || key.has_special_key()) {
+    return false;
+  }
+  return HasModifier(key, mozc::commands::KeyEvent::RIGHT_SHIFT);
+}
+
 }  // namespace
 
 MozcState::MozcState(InputContext* ic, MozcEngine* engine)
@@ -150,7 +157,8 @@ void MozcState::UpdatePreeditMethod(bool update_ui) {
 bool MozcState::TrySendKeyEvent(InputContext* ic,
                                 const mozc::commands::KeyEvent& event,
                                 mozc::commands::Output* out,
-                                std::string* out_error) const {
+                                std::string* out_error,
+                                bool allow_macron_completion) {
   DCHECK(out);
   DCHECK(out_error);
 
@@ -165,9 +173,11 @@ bool MozcState::TrySendKeyEvent(InputContext* ic,
 
   // Shift taps are session-level (not SessionCommands): Left = Direct toggle,
   // Right = macron/Manyōshū. They must reach the server from DIRECT, same as
-  // IBus is_shift_toggle bypass of the inactive/Direct gate.
+  // IBus is_shift_toggle bypass of the inactive/Direct gate. A pending macron
+  // dead key also lets the next real key through so the vowel can commit āēīōū.
   if ((composition_mode_ == mozc::commands::DIRECT) &&
-      !client->IsDirectModeCommand(event) && !IsShiftTapForSession(event)) {
+      !client->IsDirectModeCommand(event) && !IsShiftTapForSession(event) &&
+      !allow_macron_completion) {
     MOZC_VLOG(1) << "In DIRECT mode. Not consumed.";
     return false;  // not consumed.
   }
@@ -335,9 +345,17 @@ bool MozcState::ProcessKeyEvent(KeySym sym, uint32_t keycode, KeyStates state,
     }
   } while (false);
 
+  // IBus parity: read before clearing. The key that completes a pending macron
+  // must still pass the DIRECT gate below.
+  const bool macron_was_pending = macron_dead_key_pending_;
+  if (!is_key_up && (event.has_key_code() || event.has_special_key())) {
+    macron_dead_key_pending_ = false;
+  }
+
   std::string error;
   mozc::commands::Output raw_response;
-  if (!TrySendKeyEvent(ic_, event, &raw_response, &error)) {
+  if (!TrySendKeyEvent(ic_, event, &raw_response, &error,
+                       macron_was_pending)) {
     // TODO(yusukes): Show |error|.
     if (compose && !compose->empty()) {
       ic_->commitString(*compose);
@@ -347,7 +365,15 @@ bool MozcState::ProcessKeyEvent(KeySym sym, uint32_t keycode, KeyStates state,
     return false;  // not consumed.
   }
 
-  return ParseResponse(raw_response);
+  const bool consumed = ParseResponse(raw_response);
+  // Arm from the server's answer (consumed Right Shift in Direct), not from
+  // our idea of the mode — same as IBus mozc_engine. KeyEventHandler sends
+  // modifier-only taps on key *up*, so do not require !is_key_up here: that
+  // skipped arming and the following vowel was blocked by the DIRECT gate.
+  if (IsRightShiftAlone(event) && raw_response.consumed()) {
+    macron_dead_key_pending_ = true;
+  }
+  return consumed;
 }
 
 // This function is called from SCIM framework when users click the candidate
@@ -379,6 +405,7 @@ void MozcState::Reset() {
                      &error)) {
     engine_->parser()->ParseResponse(raw_response, ic_);
   }
+  macron_dead_key_pending_ = false;
   ClearAll();  // just in case.
   DrawAll();
   engine_->instance()->resetCompose(ic_);
@@ -419,6 +446,7 @@ void MozcState::FocusOut(const InputContextEvent& event) {
   if (TrySendCommand(command, &raw_response, &error)) {
     engine_->parser()->ParseResponse(raw_response, ic_);
   }
+  macron_dead_key_pending_ = false;
   ClearAll();  // just in case.
   DrawAll();
   engine_->instance()->resetCompose(ic_);
