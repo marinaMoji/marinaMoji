@@ -10,7 +10,9 @@ bash packaging/debian/qa/docker_qa.sh
 
 It runs the whole chain in a clean `debian:sid` container: source package,
 Build-Depends from `debian/control`, `dpkg-buildpackage` with the network
-disconnected, install / remove / purge, and `lintian`. Artefacts land in
+disconnected, install / purge of the three packages (using
+`packaging/linux/install_test_deb.sh`, which also checks that Fcitx5 does not
+pull in IBus), and `lintian`. Artefacts land in
 `dist/debian-qa/built/`. Only the host's own architecture is built.
 
 ## sbuild + piuparts (Debian host)
@@ -18,7 +20,7 @@ disconnected, install / remove / purge, and `lintian`. Artefacts land in
 ```bash
 bash packaging/debian/build_source_package.sh --with-dpkg-source
 sbuild -d unstable dist/debian-source/marinamoji_*.dsc
-sudo piuparts marinamoji_*.deb
+sudo piuparts marinamoji*.deb
 ```
 
 This path has not been tried yet.

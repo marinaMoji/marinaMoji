@@ -1,3 +1,10 @@
+marinamoji (0.0.21+ds1-2) UNRELEASED; urgency=medium
+
+  * Split into marinamoji-common, marinamoji (IBus) and marinamoji-fcitx5,
+    as in the upstream packages, and build the Fcitx5 addon.
+
+ -- Daniel Patrick Morgan <daniel.morgan@college-de-france.fr>  Sat, 05 Dec 2026 15:00:00 +0100
+
 marinamoji (0.0.21+ds1-1) UNRELEASED; urgency=medium
 
   * Initial Debian source-package scaffold (#52).

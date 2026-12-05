@@ -48,11 +48,9 @@ run "cd /build/src && DEB_BUILD_OPTIONS=parallel=$JOBS dpkg-buildpackage -us -uc
 docker network connect bridge "$NAME"
 
 echo "=== install / remove / purge ==="
-run 'apt-get install -y -qq /build/marinamoji_*.deb >/dev/null
-test -f /usr/share/ibus/component/marinamoji.xml
-apt-get remove -y -qq marinamoji >/dev/null
-apt-get install -y -qq /build/marinamoji_*.deb >/dev/null
-apt-get purge -y -qq marinamoji >/dev/null'
+docker cp "$REPO_ROOT/packaging/linux/install_test_deb.sh" "$NAME:/install_test.sh"
+run 'mkdir /debs && cp /build/marinamoji*.deb /debs/ && rm -f /debs/*dbgsym*
+bash /install_test.sh /debs'
 
 echo "=== lintian (informational) ==="
 run 'lintian -i /build/marinamoji_*.changes || true'

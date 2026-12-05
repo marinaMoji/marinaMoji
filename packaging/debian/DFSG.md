@@ -56,7 +56,8 @@ pins 34) and Abseil. Ported upstream changes can break this.
 
 * **Emacs.** Debian's `emacs-mozc` owns `mozc_emacs_helper` and
   `emacs-mozc/mozc.el`, so this package installs `marinamoji_emacs_helper` and
-  `marinamoji/marinamoji.el` (`(require 'marinamoji)`). `debian/rules` renames
+  `marinamoji/marinamoji.el` (`(require 'marinamoji)`), both in
+  `marinamoji-common`. `debian/rules` renames
   them at install time; the source is unchanged. The Lisp symbols keep their
   `mozc-` names, so one Emacs session should load only one of the two clients.
 * **Update checks** need no change: that code is only built into the Windows and
@@ -65,5 +66,7 @@ pins 34) and Abseil. Ported upstream changes can break this.
 ## Open before an upload
 
 * **Tests** are not run during the package build.
-* **Package split** (#59): data, server, renderer and GUI are one package.
+* **Finer package split:** `marinamoji-common` holds data, server, renderer and
+  GUI together, unlike Debian mozc. The split into common, IBus and Fcitx5
+  matches the upstream packages.
 * **Sponsor and NEW** (#61).

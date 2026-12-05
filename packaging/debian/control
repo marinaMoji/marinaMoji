@@ -14,7 +14,11 @@ Build-Depends:
  bazel-rules-pkg,
  debhelper-compat (= 13),
  desktop-file-utils,
+ fcitx5-modules-dev,
+ gettext,
  libabsl-dev,
+ libfcitx5core-dev,
+ libfcitx5utils-dev,
  libgtk-3-dev,
  libibus-1.0-dev (>= 1.5.0),
  libopencc-dev,
@@ -31,22 +35,43 @@ Build-Depends:
  zip,
  zlib1g-dev
 
+Package: marinamoji-common
+Architecture: amd64 arm64
+Depends:
+ ${misc:Depends},
+ ${shlibs:Depends},
+ hicolor-icon-theme,
+ libqt6svg6
+Recommends: fonts-jigmo | fonts-babelstone-han | fonts-hanazono
+Breaks: marinamoji (<< 0.0.21+ds1-2~)
+Replaces: marinamoji (<< 0.0.21+ds1-2~)
+Description: Japanese input method for classical and literary Japanese (common)
+ marinaMoji is a fork of Mozc focused on classical, literary, and
+ pre-reform Japanese. This package provides the converter server, GUI tools
+ and Emacs helper used by both frontends. To type with it, install marinamoji
+ (IBus) or marinamoji-fcitx5 (Fcitx5).
+
 Package: marinamoji
 Architecture: amd64 arm64
 Depends:
  ${misc:Depends},
  ${shlibs:Depends},
+ marinamoji-common (= ${binary:Version}),
  ibus (>= 1.5.0),
- hicolor-icon-theme,
- wl-clipboard,
- libqt6svg6
-Recommends: fonts-jigmo | fonts-babelstone-han | fonts-hanazono
-Description: Japanese input method for classical and literary Japanese
+ wl-clipboard
+Description: Japanese input method for classical and literary Japanese (IBus)
  marinaMoji is a fork of Mozc focused on classical, literary, and
- pre-reform Japanese. It provides an IBus engine that installs
- alongside stock Mozc, GUI configuration tools, and an Emacs helper.
- .
- This binary package currently ships the engine, server, GUI tools,
- renderer, sync helper, and Emacs helper together (the same layout as
- the third-party apt .deb). Splitting along Debian Mozc lines
- (server / data / ibus / gui) is tracked separately.
+ pre-reform Japanese. This package provides the IBus engine, which installs
+ alongside stock Mozc. For Fcitx5, install marinamoji-fcitx5 instead.
+
+Package: marinamoji-fcitx5
+Architecture: amd64 arm64
+Depends:
+ ${misc:Depends},
+ ${shlibs:Depends},
+ marinamoji-common (= ${binary:Version}),
+ fcitx5
+Description: Japanese input method for classical and literary Japanese (Fcitx5)
+ marinaMoji is a fork of Mozc focused on classical, literary, and
+ pre-reform Japanese. This package provides the Fcitx5 addon, including its
+ floating toolbar. IBus is not needed.

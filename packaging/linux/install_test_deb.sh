@@ -4,7 +4,7 @@
 #
 #   install_test_deb.sh DIR
 #
-# DIR holds one .deb of each package. Used by linux.yaml and release.yaml.
+# DIR holds one .deb of each package. Used by linux.yaml, release.yaml and packaging/debian/qa/docker_qa.sh.
 set -euxo pipefail
 
 [ $# -eq 1 ] || { echo "usage: $0 DIR" >&2; exit 2; }
@@ -28,10 +28,13 @@ dpkg -s marinamoji-fcitx5 | grep -q "^Status: install ok installed"
 # Every shipped binary must find all its shared libraries.
 so="$(dpkg -L marinamoji-fcitx5 | grep "fcitx5-marinamoji\.so$" || true)"
 test -n "$so"
+# The Debian source package renames the helper, so ask dpkg where it is.
+helper="$(dpkg -L marinamoji-common | grep "^/usr/bin/.*emacs_helper$" || true)"
+test -n "$helper"
 for f in /usr/lib/marinamoji/mozc_server /usr/lib/marinamoji/mozc_tool \
   /usr/lib/marinamoji/mozc_renderer /usr/lib/marinamoji/mozc_sync \
   /usr/lib/ibus-marinamoji/ibus-engine-marinamoji \
-  /usr/bin/mozc_emacs_helper "$so"; do
+  "$helper" "$so"; do
   test -f "$f"
   if ldd "$f" | grep "not found"; then
     echo "missing libs: $f"

@@ -19,7 +19,10 @@ PRODUCT_VERSION := $(shell cat src/marina_product_version.txt)
 LINUX_PACKAGING := packaging/linux
 BAZEL_ROOT := $(CURDIR)/debian/.bazel
 HOST_PLATFORM := debian/third_party/platforms/host
-EMACS_CLIENT := debian/marinamoji/usr/share/emacs/site-lisp/marinamoji/marinamoji.el
+COMMON := debian/marinamoji-common
+IBUS := debian/marinamoji
+FCITX5 := debian/marinamoji-fcitx5
+EMACS_CLIENT := $(COMMON)/usr/share/emacs/site-lisp/marinamoji/marinamoji.el
 
 BAZEL_STARTUP = \
 	--max_idle_secs=10 \
@@ -87,49 +90,60 @@ override_dh_auto_configure:
 
 override_dh_auto_build:
 	rm -f src/MODULE.bazel.lock
-	cd src && HOME=$(BAZEL_ROOT)/home bazel $(BAZEL_STARTUP) build $(BAZEL_FLAGS) //:package
+	cd src && HOME=$(BAZEL_ROOT)/home bazel $(BAZEL_STARTUP) build $(BAZEL_FLAGS) //:package //unix:fcitx5_package
 
 # Tests are not run during the package build yet: they need test-only
 # packages and much more time.
 override_dh_auto_test:
 
 override_dh_auto_install:
-	install -d debian/marinamoji
-	unzip -q src/bazel-bin/unix/mozc.zip -d debian/marinamoji
-	rm -rf debian/marinamoji/tmp
+	# mozc.zip is common except for the IBus engine and component file;
+	# fcitx5.zip is the Fcitx5 addon. Same split as packaging/linux/build_deb.sh.
+	install -d $(COMMON) $(IBUS) $(FCITX5)
+	unzip -q src/bazel-bin/unix/mozc.zip -d $(COMMON)
+	rm -rf $(COMMON)/tmp
 	bash $(LINUX_PACKAGING)/install_desktop_metadata.sh \
-		--root debian/marinamoji \
+		--root $(COMMON) \
 		--version $(PRODUCT_VERSION) \
 		--data-dir $(LINUX_PACKAGING)/data
-	# The zip entry is extracted executable; the released .deb ships 0644.
-	chmod 644 debian/marinamoji/usr/share/ibus/component/marinamoji.xml
 	# Debian's emacs-mozc owns mozc_emacs_helper and emacs-mozc/mozc.el, so the
 	# Debian package installs both under its own names.
-	mv debian/marinamoji/usr/bin/mozc_emacs_helper \
-		debian/marinamoji/usr/bin/marinamoji_emacs_helper
-	install -d debian/marinamoji/usr/share/emacs/site-lisp/marinamoji
-	mv debian/marinamoji/usr/share/emacs/site-lisp/emacs-mozc/mozc.el \
+	mv $(COMMON)/usr/bin/mozc_emacs_helper \
+		$(COMMON)/usr/bin/marinamoji_emacs_helper
+	install -d $(COMMON)/usr/share/emacs/site-lisp/marinamoji
+	mv $(COMMON)/usr/share/emacs/site-lisp/emacs-mozc/mozc.el \
 		$(EMACS_CLIENT)
-	rmdir debian/marinamoji/usr/share/emacs/site-lisp/emacs-mozc
+	rmdir $(COMMON)/usr/share/emacs/site-lisp/emacs-mozc
 	grep -q '^(defvar mozc-helper-program-name "mozc_emacs_helper"' $(EMACS_CLIENT)
 	grep -q "^(provide 'mozc)" $(EMACS_CLIENT)
 	sed -i -e 's/^(defvar mozc-helper-program-name "mozc_emacs_helper"/(defvar mozc-helper-program-name "marinamoji_emacs_helper"/' \
 		-e "s/^(provide 'mozc)/(provide 'mozc)\n(provide 'marinamoji)/" $(EMACS_CLIENT)
 	chmod 644 $(EMACS_CLIENT)
 	# Man page for the only program on PATH.
-	install -d debian/marinamoji/usr/share/man/man1
+	install -d $(COMMON)/usr/share/man/man1
 	gzip -9n < debian/marinamoji_emacs_helper.1 \
-		> debian/marinamoji/usr/share/man/man1/marinamoji_emacs_helper.1.gz
-	chmod 644 debian/marinamoji/usr/share/man/man1/marinamoji_emacs_helper.1.gz
+		> $(COMMON)/usr/share/man/man1/marinamoji_emacs_helper.1.gz
+	chmod 644 $(COMMON)/usr/share/man/man1/marinamoji_emacs_helper.1.gz
 	for bin in \
 		usr/lib/marinamoji/mozc_server \
 		usr/lib/marinamoji/mozc_tool \
 		usr/lib/marinamoji/mozc_renderer \
 		usr/lib/marinamoji/mozc_sync \
-		usr/lib/ibus-marinamoji/ibus-engine-marinamoji \
 		usr/bin/marinamoji_emacs_helper; do \
-		chmod 755 debian/marinamoji/$$bin; \
+		chmod 755 $(COMMON)/$$bin; \
 	done
+	# IBus engine and component file.
+	install -D -m 755 $(COMMON)/usr/lib/ibus-marinamoji/ibus-engine-marinamoji \
+		$(IBUS)/usr/lib/ibus-marinamoji/ibus-engine-marinamoji
+	# The zip entry is extracted executable; the released .deb ships 0644.
+	install -D -m 644 $(COMMON)/usr/share/ibus/component/marinamoji.xml \
+		$(IBUS)/usr/share/ibus/component/marinamoji.xml
+	rm -r $(COMMON)/usr/lib/ibus-marinamoji $(COMMON)/usr/share/ibus
+	# Fcitx5 addon.
+	unzip -q src/bazel-bin/unix/fcitx5.zip -d $(FCITX5)
+	rm -rf $(FCITX5)/tmp
+	bash $(LINUX_PACKAGING)/place_fcitx5_addon.sh --root $(FCITX5) \
+		--style debian --arch $(DEB_HOST_ARCH)
 
 override_dh_auto_clean:
 	rm -rf $(BAZEL_ROOT)

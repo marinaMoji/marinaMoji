@@ -14,7 +14,7 @@ third-party apt repo — those stay in [`../linux/`](../linux/).
 | Offline build with Debian's Bazel and `-dev` packages | #53 | Done on sid, amd64 and arm64 |
 | Maintainer QA (Docker smoke, sbuild notes) | #55 | Docker path; sbuild untried |
 | `+ds1` orig + `orig-thirdparty` component | #52/#53 | Done, see [DFSG.md](DFSG.md) |
-| Package split | #59 | Later |
+| Split: common, IBus, Fcitx5 | #59 | Done |
 | AppStream screenshots | #58 | Optional later |
 | Sponsor / NEW | #61 | Later |
 
