@@ -20,8 +20,10 @@ Summary:        Japanese input method for classical and literary Japanese (IBus)
 
 # Per-file detail: packaging/linux/data/copyright
 License:        BSD-3-Clause AND BSD-2-Clause AND Apache-2.0 AND MIT AND ISC AND Zlib AND Unicode-3.0 AND NAIST-2003 AND LicenseRef-ICOT-Free-Software AND LicenseRef-Japan-Post-Postal-Code-Data AND LicenseRef-Fedora-Public-Domain
+# Version cannot contain "-": 0.0.22~rc1 here is the tag v0.0.22-rc1.
+%global upstream_version %(echo "%{version}" | sed "s/~/-/")
 URL:            https://github.com/marinaMoji/marinaMoji
-Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
+Source0:        %{url}/archive/refs/tags/v%{upstream_version}.tar.gz#/%{name}-%{upstream_version}.tar.gz
 
 # Same arches as the Debian/Arch packages.
 ExclusiveArch:  x86_64 aarch64
@@ -91,7 +93,9 @@ marinaMoji in fcitx5-configtool and restart Fcitx5.
 
 
 %prep
-%autosetup -n marinaMoji-%{version}
+%autosetup -n marinaMoji-%{upstream_version}
+# About and the update check read this; the tag carries an older value.
+echo "%{upstream_version}" > src/marina_product_version.txt
 
 
 %build
@@ -123,7 +127,7 @@ unzip -q src/bazel-bin/unix/mozc.zip -d "${mozc_staging}"
 rm -rf "${mozc_staging}/tmp"
 
 bash packaging/linux/install_desktop_metadata.sh \
-  --root "${mozc_staging}" --version "%{version}"
+  --root "${mozc_staging}" --version "%{upstream_version}"
 
 cp -a "${mozc_staging}/usr" "%{buildroot}/usr"
 

@@ -1,13 +1,14 @@
 # Maintainer: Daniel Patrick Morgan <daniel.morgan@college-de-france.fr>
 #
 # Binary package repacking the official marinaMoji release archives.
-# Per release: bump pkgver, reset pkgrel to 1, and update sha256sums from
-# the SHA256SUMS file attached to the GitHub release.
+# Per release: packaging/linux/bump_version.py (see packaging/linux/README.md).
 
 pkgbase=marinamoji-bin
 pkgname=('marinamoji-common-bin' 'marinamoji-bin')
-pkgver=0.1.0
+pkgver=0.0.22
 pkgrel=1
+# pkgver cannot contain "-": 0.0.22rc1 here is the tag v0.0.22-rc1.
+_upver=$(printf '%s' "$pkgver" | sed -E 's/(rc|alpha|beta)/-\1/')
 arch=('x86_64' 'aarch64')
 url='https://github.com/marinaMoji/marinaMoji'
 license=('BSD-3-Clause')
@@ -15,15 +16,15 @@ license=('BSD-3-Clause')
 # The release zips carry the install tree only, so the desktop entries and
 # AppStream metainfo are fetched from the tag. These are the same files the
 # .deb build stages (packaging/linux/), applied by the same script.
-_raw="https://raw.githubusercontent.com/marinaMoji/marinaMoji/v${pkgver}"
+_raw="https://raw.githubusercontent.com/marinaMoji/marinaMoji/v${_upver}"
 _appid='io.github.marinamoji.marinaMoji'
 source=("LICENSE-${pkgver}::${_raw}/LICENSE"
         "install_desktop_metadata-${pkgver}.sh::${_raw}/packaging/linux/install_desktop_metadata.sh"
         "${_appid}.desktop::${_raw}/packaging/linux/data/${_appid}.desktop"
         "${_appid}.Dictionary.desktop::${_raw}/packaging/linux/data/${_appid}.Dictionary.desktop"
         "${_appid}.metainfo.xml.in::${_raw}/packaging/linux/data/${_appid}.metainfo.xml.in")
-source_x86_64=("${url}/releases/download/v${pkgver}/marinaMoji-v${pkgver}-linux-x86_64.zip")
-source_aarch64=("${url}/releases/download/v${pkgver}/marinaMoji-v${pkgver}-linux-arm64.zip")
+source_x86_64=("${url}/releases/download/v${_upver}/marinaMoji-v${_upver}-linux-x86_64.zip")
+source_aarch64=("${url}/releases/download/v${_upver}/marinaMoji-v${_upver}-linux-arm64.zip")
 sha256sums=('SKIP'
             'SKIP'
             'SKIP'
@@ -34,7 +35,7 @@ sha256sums_aarch64=('SKIP')
 
 package_marinamoji-common-bin() {
   pkgdesc='marinaMoji conversion server and tools'
-  depends=('qt6-base' 'opencc' 'hicolor-icon-theme')
+  depends=('qt6-base' 'qt6-svg' 'opencc' 'hicolor-icon-theme')
   optdepends=('ttf-jigmo: draws rare ideographs (CJK Extensions B-J) instead of falling back to GlyphWiki drawings')
   provides=("marinamoji-common=${pkgver}")
   conflicts=('marinamoji-common')
@@ -64,7 +65,7 @@ package_marinamoji-common-bin() {
                  "${srcdir}/${_appid}.metainfo.xml.in" \
                  "${data_dir}/"
   bash "${srcdir}/install_desktop_metadata-${pkgver}.sh" \
-    --root "${pkgdir}" --version "${pkgver}" --data-dir "${data_dir}"
+    --root "${pkgdir}" --version "${_upver}" --data-dir "${data_dir}"
 
   install -Dm644 "${srcdir}/LICENSE-${pkgver}" \
     "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"

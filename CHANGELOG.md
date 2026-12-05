@@ -10,6 +10,13 @@ changed and, where it isn't obvious, why.
 
 ## Unreleased (2026-12-05)
 
+### Linux: Fedora and Arch packages with each release
+
+Releases now also carry Fedora RPMs (x86_64 and arm64) and Arch packages
+(x86_64), split like the Debian ones and built from source by
+`.github/workflows/distro.yaml`. The Fcitx 5 addon also builds with Fcitx 5.1.23
+and later again.
+
 ### Linux: the Debian package is split, so Fcitx5 no longer needs IBus
 
 The server, tools, OpenCC tables, icons and Emacs helper are now in

@@ -3,8 +3,10 @@
 # Binary Fcitx5 frontend from the official marinaMoji release archives.
 
 pkgname=marinamoji-fcitx5-bin
-pkgver=0.1.0
+pkgver=0.0.22
 pkgrel=1
+# pkgver cannot contain "-": 0.0.22rc1 here is the tag v0.0.22-rc1.
+_upver=$(printf '%s' "$pkgver" | sed -E 's/(rc|alpha|beta)/-\1/')
 pkgdesc='Fcitx5 addon for marinaMoji (floating GTK toolbar)'
 arch=('x86_64' 'aarch64')
 url='https://github.com/marinaMoji/marinaMoji'
@@ -13,12 +15,13 @@ depends=("marinamoji-common=${pkgver}" 'fcitx5' 'gtk3' 'librsvg' 'hicolor-icon-t
 provides=('marinamoji-fcitx5')
 conflicts=('marinamoji-fcitx5')
 
-_raw="https://raw.githubusercontent.com/marinaMoji/marinaMoji/v${pkgver}"
+_raw="https://raw.githubusercontent.com/marinaMoji/marinaMoji/v${_upver}"
 source=("LICENSE-${pkgver}::${_raw}/LICENSE"
         "place_fcitx5_addon-${pkgver}.sh::${_raw}/packaging/linux/place_fcitx5_addon.sh")
-source_x86_64=("${url}/releases/download/v${pkgver}/marinaMoji-fcitx5-v${pkgver}-linux-x86_64.zip")
-source_aarch64=("${url}/releases/download/v${pkgver}/marinaMoji-fcitx5-v${pkgver}-linux-arm64.zip")
-sha256sums=('SKIP' 'SKIP')
+source_x86_64=("${url}/releases/download/v${_upver}/marinaMoji-fcitx5-v${_upver}-linux-x86_64.zip")
+source_aarch64=("${url}/releases/download/v${_upver}/marinaMoji-fcitx5-v${_upver}-linux-arm64.zip")
+sha256sums=('SKIP'
+            'SKIP')
 sha256sums_x86_64=('SKIP')
 sha256sums_aarch64=('SKIP')
 

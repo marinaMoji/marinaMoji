@@ -152,6 +152,31 @@ Local / non-tag builds still use whatever is in the tree (useful for
 day-to-day development). The Mozc four-part engine version in `version.bzl`
 stays separate (IPC / installer PE metadata).
 
+## Fedora and Arch packages
+
+[`distro.yaml`](../../.github/workflows/distro.yaml) builds them from source and
+install-tests them in a clean container: on packaging or Linux code changes,
+weekly, and for every release tag, which attaches them to the GitHub release.
+No Fedora or Arch repository is published yet.
+
+The same scripts run in any throwaway container, given a `git archive` tarball
+with the prefix `marinaMoji-<version>/`:
+[`../fedora/build_rpm.sh`](../fedora/build_rpm.sh),
+[`../arch/build_pkg.sh`](../arch/build_pkg.sh) and
+[`install_test_distro.sh`](install_test_distro.sh).
+
+Before tagging a release, set its version in the spec and PKGBUILDs and commit:
+
+```bash
+packaging/linux/bump_version.py 0.0.22-rc1
+```
+
+Once the GitHub release is published, record the checksums and commit again:
+
+```bash
+packaging/linux/bump_version.py 0.0.22-rc1 --checksums
+```
+
 ## Apt repository
 
 `build_apt_repo.sh` builds a signed `dists/` + `pool/` tree from one or more

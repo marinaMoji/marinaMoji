@@ -4,33 +4,47 @@
 # package for mozc_server and OpenCC tables.
 
 pkgname=marinamoji-fcitx5
-pkgver=0.1.0
+pkgver=0.0.22
 pkgrel=1
+# pkgver cannot contain "-": 0.0.22rc1 here is the tag v0.0.22-rc1.
+_upver=$(printf '%s' "$pkgver" | sed -E 's/(rc|alpha|beta)/-\1/')
 pkgdesc='Fcitx5 addon for marinaMoji (floating GTK toolbar)'
 arch=('x86_64' 'aarch64')
 url='https://github.com/marinaMoji/marinaMoji'
 license=('BSD-3-Clause' 'LGPL-2.0-or-later' 'Apache-2.0' 'MIT' 'Zlib')
 depends=("marinamoji-common=${pkgver}" 'fcitx5' 'gtk3' 'librsvg' 'hicolor-icon-theme')
-makedepends=('bazel' 'python' 'unzip' 'fcitx5' 'gettext' 'librsvg' 'gtk3')
+makedepends=('bazelisk' 'clang' 'lld' 'python' 'git' 'unzip' 'zip' 'pkgconf' 'gettext'
+             'qt6-base' 'ibus' 'fcitx5' 'gtk3' 'librsvg' 'opencc')
+# Bazel does its own optimisation; makepkg's debug and LTO passes do not apply.
+options=('!debug' '!lto')
 conflicts=('marinamoji-fcitx5-bin')
-source=("marinaMoji-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")
+source=("marinaMoji-${_upver}.tar.gz::${url}/archive/refs/tags/v${_upver}.tar.gz")
 sha256sums=('SKIP')
 
+prepare() {
+  # About and the update check read this; the tag carries an older value.
+  printf '%s\n' "${_upver}" > "marinaMoji-${_upver}/src/marina_product_version.txt"
+}
+
 build() {
-  cd "marinaMoji-${pkgver}/src"
-  bazel build //unix:fcitx5_package --config release_build --define CHANNEL=stable
+  cd "marinaMoji-${_upver}/src"
+  export CC=clang CXX=clang++
+  # Bazel sets its own flags; the makepkg ones are written for GCC.
+  unset CFLAGS CXXFLAGS LDFLAGS
+  bazelisk build //unix:fcitx5_package --config release_build --define CHANNEL=stable \
+    --linkopt=-fuse-ld=lld --host_linkopt=-fuse-ld=lld
 }
 
 package() {
   local staging="${srcdir}/install-tree"
   mkdir -p "${staging}"
-  unzip -q "${srcdir}/marinaMoji-${pkgver}/src/bazel-bin/unix/fcitx5.zip" \
+  unzip -q "${srcdir}/marinaMoji-${_upver}/src/bazel-bin/unix/fcitx5.zip" \
     -d "${staging}"
-  bash "${srcdir}/marinaMoji-${pkgver}/packaging/linux/place_fcitx5_addon.sh" \
+  bash "${srcdir}/marinaMoji-${_upver}/packaging/linux/place_fcitx5_addon.sh" \
     --root "${staging}" --style arch
   cp -a "${staging}/usr" "${pkgdir}/usr"
   chmod 755 "${pkgdir}/usr/lib/fcitx5/fcitx5-marinamoji.so"
 
-  install -Dm644 "${srcdir}/marinaMoji-${pkgver}/LICENSE" \
+  install -Dm644 "${srcdir}/marinaMoji-${_upver}/LICENSE" \
     "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 }

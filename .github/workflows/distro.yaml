@@ -1,0 +1,115 @@
+name: Distro packages (Fedora, Arch)
+
+# Builds the RPMs and Arch packages from source and install-tests them in a
+# clean container. release.yaml calls this and attaches the packages.
+#
+# These are full Bazel builds, so ordinary pushes only run them when packaging
+# or Linux-only code changes. The weekly run catches rolling-release changes
+# (a new Fcitx 5 or compiler) that no commit of ours would trigger.
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: 'Tag name such as v0.0.22; empty for a development build'
+        type: string
+        default: ''
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * 3'  # Wednesdays
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/distro.yaml'
+      - 'packaging/arch/**'
+      - 'packaging/fedora/**'
+      - 'packaging/linux/**'
+      - 'src/MODULE.bazel'
+      - 'src/bazel/**'
+      - 'src/unix/**'
+  pull_request:
+    paths:
+      - '.github/workflows/distro.yaml'
+      - 'packaging/arch/**'
+      - 'packaging/fedora/**'
+      - 'packaging/linux/**'
+      - 'src/MODULE.bazel'
+      - 'src/bazel/**'
+      - 'src/unix/**'
+
+permissions:
+  contents: read
+
+# Not just github.workflow: when release.yaml calls this, that is "Release",
+# and the same group as the caller's would deadlock.
+concurrency:
+  group: distro-packages-${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: fedora
+            arch: x86_64
+            runner: ubuntu-24.04
+            image: 'fedora:latest'
+            script: packaging/fedora/build_rpm.sh
+          - distro: fedora
+            arch: arm64
+            runner: ubuntu-24.04-arm
+            image: 'fedora:latest'
+            script: packaging/fedora/build_rpm.sh
+          # Arch publishes x86_64 images only.
+          - distro: arch
+            arch: x86_64
+            runner: ubuntu-24.04
+            image: 'archlinux:base-devel'
+            script: packaging/arch/build_pkg.sh
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          submodules: false
+          persist-credentials: false
+
+      - name: Source tarball
+        env:
+          TAG: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          VERSION="${TAG#v}"
+          [ -n "$VERSION" ] || VERSION="0.0.0+g$(git rev-parse --short HEAD)"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          mkdir -p dist
+          git archive --format=tar.gz --prefix="marinaMoji-$VERSION/" \
+            -o "$RUNNER_TEMP/source.tar.gz" HEAD
+
+      - name: Build packages
+        run: |
+          docker run --rm \
+            -v "$PWD/${{ matrix.script }}:/build.sh:ro" \
+            -v "$RUNNER_TEMP/source.tar.gz:/source.tar.gz:ro" \
+            -v "$PWD/dist:/out" \
+            '${{ matrix.image }}' bash /build.sh /source.tar.gz "$VERSION" /out
+
+      - name: Install test
+        run: |
+          docker run --rm \
+            -v "$PWD/packaging/linux/install_test_distro.sh:/test.sh:ro" \
+            -v "$PWD/dist:/dist:ro" \
+            '${{ matrix.image }}' bash /test.sh ${{ matrix.distro }} /dist
+
+      - name: Upload packages
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: marinaMoji-${{ matrix.distro }}-${{ matrix.arch }}
+          path: |
+            dist/*.rpm
+            dist/*.pkg.tar.zst
+          if-no-files-found: error

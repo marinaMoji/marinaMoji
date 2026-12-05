@@ -1,8 +1,8 @@
 # Maintainer: Daniel Patrick Morgan <daniel.morgan@college-de-france.fr>
 #
 # Source package building marinaMoji from a release tag with Bazel.
-# Per release: bump pkgver, reset pkgrel to 1, and update sha256sums
-# (makepkg -g). Note that Bazel fetches module dependencies over the
+# Per release: packaging/linux/bump_version.py (see packaging/linux/README.md).
+# Note that Bazel fetches module dependencies over the
 # network during build(), like other Bazel-based AUR packages.
 #
 # For a prebuilt alternative, see ../marinamoji-bin.
@@ -10,30 +10,44 @@
 
 pkgbase=marinamoji
 pkgname=('marinamoji-common' 'marinamoji')
-pkgver=0.1.0
+pkgver=0.0.22
 pkgrel=1
+# pkgver cannot contain "-": 0.0.22rc1 here is the tag v0.0.22-rc1.
+_upver=$(printf '%s' "$pkgver" | sed -E 's/(rc|alpha|beta)/-\1/')
 arch=('x86_64' 'aarch64')
 url='https://github.com/marinaMoji/marinaMoji'
 license=('BSD-3-Clause')
-makedepends=('bazel' 'python' 'unzip' 'librsvg' 'gtk3')
-source=("${pkgbase}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")
+makedepends=('bazelisk' 'clang' 'lld' 'python' 'git' 'unzip' 'zip' 'pkgconf' 'gettext'
+             'qt6-base' 'ibus' 'fcitx5' 'gtk3' 'librsvg' 'opencc')
+# Bazel does its own optimisation; makepkg's debug and LTO passes do not apply.
+options=('!debug' '!lto')
+source=("marinaMoji-${_upver}.tar.gz::${url}/archive/refs/tags/v${_upver}.tar.gz")
 sha256sums=('SKIP')
 
+prepare() {
+  # About and the update check read this; the tag carries an older value.
+  printf '%s\n' "${_upver}" > "marinaMoji-${_upver}/src/marina_product_version.txt"
+}
+
 build() {
-  cd "marinaMoji-${pkgver}/src"
-  bazel build //unix:package --config release_build --define CHANNEL=stable
+  cd "marinaMoji-${_upver}/src"
+  export CC=clang CXX=clang++
+  # Bazel sets its own flags; the makepkg ones are written for GCC.
+  unset CFLAGS CXXFLAGS LDFLAGS
+  bazelisk build //unix:package --config release_build --define CHANNEL=stable \
+    --linkopt=-fuse-ld=lld --host_linkopt=-fuse-ld=lld
 }
 
 package_marinamoji-common() {
   pkgdesc='marinaMoji conversion server and tools'
-  depends=('qt6-base' 'opencc' 'hicolor-icon-theme')
+  depends=('qt6-base' 'qt6-svg' 'opencc' 'hicolor-icon-theme')
   optdepends=('ttf-jigmo: draws rare ideographs (CJK Extensions B-J) instead of falling back to GlyphWiki drawings')
   provides=('marinamoji-common')
   conflicts=('marinamoji-common-bin')
 
   local staging="${srcdir}/install-tree"
   mkdir -p "${staging}"
-  unzip -q "${srcdir}/marinaMoji-${pkgver}/src/bazel-bin/unix/mozc.zip" \
+  unzip -q "${srcdir}/marinaMoji-${_upver}/src/bazel-bin/unix/mozc.zip" \
     -d "${staging}"
   # tmp/icons.zip is a staging artifact of the packaging script.
   rm -rf "${staging}/tmp"
@@ -54,10 +68,10 @@ package_marinamoji-common() {
   # .desktop entries, AppStream metainfo and hicolor icons, so the package is
   # presentable in GNOME Software / KDE Discover and the GUI tools have menu
   # entries. Shared with the .deb build.
-  bash "${srcdir}/marinaMoji-${pkgver}/packaging/linux/install_desktop_metadata.sh" \
-    --root "${pkgdir}" --version "${pkgver}"
+  bash "${srcdir}/marinaMoji-${_upver}/packaging/linux/install_desktop_metadata.sh" \
+    --root "${pkgdir}" --version "${_upver}"
 
-  install -Dm644 "${srcdir}/marinaMoji-${pkgver}/LICENSE" \
+  install -Dm644 "${srcdir}/marinaMoji-${_upver}/LICENSE" \
     "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 
   # Everything but the IBus engine and component file.
@@ -75,13 +89,13 @@ package_marinamoji() {
   local staging="${srcdir}/install-tree"
   rm -rf "${staging}"
   mkdir -p "${staging}"
-  unzip -q "${srcdir}/marinaMoji-${pkgver}/src/bazel-bin/unix/mozc.zip" \
+  unzip -q "${srcdir}/marinaMoji-${_upver}/src/bazel-bin/unix/mozc.zip" \
     -d "${staging}"
   install -Dm755 "${staging}/usr/lib/ibus-marinamoji/ibus-engine-marinamoji" \
     "${pkgdir}/usr/lib/ibus-marinamoji/ibus-engine-marinamoji"
   install -d "${pkgdir}/usr/share/ibus"
   cp -a "${staging}/usr/share/ibus/component" "${pkgdir}/usr/share/ibus/component"
 
-  install -Dm644 "${srcdir}/marinaMoji-${pkgver}/LICENSE" \
+  install -Dm644 "${srcdir}/marinaMoji-${_upver}/LICENSE" \
     "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 }
