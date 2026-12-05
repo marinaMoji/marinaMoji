@@ -1,5 +1,14 @@
 # Linux packaging
 
+## Distro packaging tracks
+
+| Track | Location | Role |
+| --- | --- | --- |
+| Third-party `.deb` + apt | this directory | GitHub Releases / Pages (amd64 + arm64) |
+| Arch | [`../arch/`](../arch/) | PKGBUILDs (source + `-bin`) |
+| Fedora | [`../fedora/`](../fedora/) | COPR scaffold → eventual official Fedora |
+| Debian archive | [`../debian/`](../debian/) | Offline source package / NEW readiness |
+
 ## `.deb` packages
 
 Three packages ship from two Bazel zips:

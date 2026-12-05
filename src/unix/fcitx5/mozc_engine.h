@@ -85,9 +85,11 @@ FCITX_CONFIG_ENUM_NAME_WITH_I18N(InitialMode, N_("Direct"), N_("Hiragana"),
                                  N_("Full ASCII"), N_("Half Katakana"));
 
 // Also reads the two names that earlier versions saved for katakana.
+// unmarshall() is virtual in some Fcitx 5 releases and not in others (5.1.23),
+// so it is declared without "override".
 struct InitialModeMarshaller : public DefaultMarshaller<InitialMode> {
   bool unmarshall(InitialMode& value, const RawConfig& config,
-                  bool partial) const override {
+                  bool partial) const {
     if (config.value() == "Full Katakana" || config.value() == "Manyoshu") {
       value = InitialMode::Katakana;
       return true;

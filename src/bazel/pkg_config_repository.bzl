@@ -215,6 +215,9 @@ def _pkg_config_repository_impl(repo_ctx):
         for item in include_flags
         if item.startswith("-I") and len(item) > 2
     ]
+    # Some .pc files report paths such as /usr/lib64/pkgconfig/../../include
+    # (dbus-1 on Fedora), and glob() rejects ".." segments.
+    includes = [str(repo_ctx.path(item).realpath) if ".." in item else item for item in includes]
     includes = [item[1:] if item.startswith("/") else item for item in includes]
     _symlinks(repo_ctx, includes)
     data = {

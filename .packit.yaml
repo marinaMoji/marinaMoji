@@ -1,0 +1,41 @@
+# Packit → COPR builds for marinaMoji Fedora RPMs.
+#
+# Before this does useful work:
+#   1. FAS account + COPR project (see packaging/fedora/README.md)
+#   2. Install the Packit GitHub App on the marinaMoji org
+#   3. Set `owner` below to your FAS username (COPR namespace)
+#
+# Interim builds may use network Bazel; official Fedora review must not.
+
+specfile_path: packaging/fedora/marinamoji.spec
+
+upstream_package_name: marinaMoji
+downstream_package_name: marinamoji
+
+files_to_sync:
+  - packaging/fedora/marinamoji.spec
+  - .packit.yaml
+
+jobs:
+  - job: copr_build
+    trigger: pull_request
+    targets:
+      - fedora-rawhide-x86_64
+      - fedora-rawhide-aarch64
+      - fedora-stable-x86_64
+      - fedora-stable-aarch64
+    # Uncomment after COPR project exists (owner = FAS username):
+    # owner: YOUR_FAS_USERNAME
+    # project: marinamoji
+    # additional_repos: []  # not required for Rawhide/stable
+
+  - job: copr_build
+    trigger: commit
+    branch: master
+    targets:
+      - fedora-rawhide-x86_64
+      - fedora-rawhide-aarch64
+      - fedora-stable-x86_64
+      - fedora-stable-aarch64
+    # owner: YOUR_FAS_USERNAME
+    # project: marinamoji
