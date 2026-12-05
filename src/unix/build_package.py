@@ -117,6 +117,7 @@ class Packager:
         # move it to the distro addon dir (Debian multiarch or /usr/lib/fcitx5).
         'fcitx5-marinamoji.so': os.path.join(
             args.mozc_dir, 'fcitx5', 'fcitx5-marinamoji.so'),
+        'marinamoji_toolbar': os.path.join(args.mozc_dir, 'marinamoji_toolbar'),
         'marinamoji-addon.conf': '/usr/share/fcitx5/addon/marinamoji.conf',
         'marinamoji.conf': '/usr/share/fcitx5/inputmethod/marinamoji.conf',
         'org.fcitx.Fcitx5.Addon.marinaMoji.metainfo.xml.in': (

@@ -34,12 +34,18 @@ test -n "$helper"
 for f in /usr/lib/marinamoji/mozc_server /usr/lib/marinamoji/mozc_tool \
   /usr/lib/marinamoji/mozc_renderer /usr/lib/marinamoji/mozc_sync \
   /usr/lib/ibus-marinamoji/ibus-engine-marinamoji \
-  "$helper" "$so"; do
+  "$helper" "$so" /usr/lib/marinamoji/marinamoji_toolbar; do
   test -f "$f"
   if ldd "$f" | grep "not found"; then
     echo "missing libs: $f"
     exit 1
   fi
 done
+# GTK belongs to the toolbar process, not to fcitx5.
+if ldd "$so" | grep -E "libgtk|librsvg"; then
+  echo "the Fcitx5 addon links GTK"
+  exit 1
+fi
+test -x /usr/lib/marinamoji/marinamoji_toolbar
 # Removal must also work (frontends before the common package).
 apt-get purge -y -qq marinamoji-fcitx5 marinamoji marinamoji-common

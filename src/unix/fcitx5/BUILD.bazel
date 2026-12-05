@@ -140,28 +140,66 @@ mozc_cc_test(
 )
 
 mozc_cc_library(
+    name = "toolbar_protocol",
+    srcs = ["toolbar_protocol.cc"],
+    hdrs = ["toolbar_protocol.h"],
+)
+
+mozc_cc_test(
+    name = "toolbar_protocol_test",
+    srcs = ["toolbar_protocol_test.cc"],
+    deps = [
+        ":toolbar_protocol",
+        "//testing:gunit_main",
+    ],
+)
+
+# The floating toolbar and Symbols Palette, run by the addon as a child process
+# so that GTK stays out of fcitx5.
+mozc_cc_binary(
+    name = "marinamoji_toolbar",
+    srcs = [
+        "toolbar_helper.h",
+        "toolbar_helper_main.cc",
+        "toolbar_helper_palette.cc",
+        "toolbar_helper_window.cc",
+    ],
+    deps = [
+        ":toolbar_protocol",
+        "//base:file_util",
+        "//base:init_mozc",
+        "//base:process",
+        "//base:system_util",
+        "//composer:kaeriten_table_util",
+        "//config:config_handler",
+        "//protocol:commands_cc_proto",
+        "//protocol:config_cc_proto",
+        "//unix/ibus:ibus_utils",
+        "@fcitx5_toolbar_gtk",
+    ],
+)
+
+mozc_cc_library(
     name = "mozc_engine",
     srcs = [
         "mozc_engine.cc",
         "mozc_response_parser.cc",
         "mozc_state.cc",
-        "mozc_symbols_palette.cc",
         "mozc_toolbar.cc",
     ],
     hdrs = [
         "mozc_engine.h",
         "mozc_response_parser.h",
         "mozc_state.h",
-        "mozc_symbols_palette.h",
         "mozc_toolbar.h",
     ],
-    defines = ["MOZC_HAVE_GTK_TOOLBAR"],
     deps = [
         ":fcitx_key_util",
         ":i18nwrapper",
         ":marina_number_row_dispatcher",
         ":mozc_client_pool",
         ":surrounding_text_util",
+        ":toolbar_protocol",
         "//base:clock",
         "//base:file_util",
         "//base:init_mozc",
@@ -171,7 +209,6 @@ mozc_cc_library(
         "//base:system_util",
         "//base:util",
         "//base:vlog",
-        "//composer:kaeriten_table_util",
         "//protocol:candidate_window_cc_proto",
         "//protocol:commands_cc_proto",
         "//protocol:config_cc_proto",

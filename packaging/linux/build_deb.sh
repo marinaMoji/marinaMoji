@@ -253,7 +253,8 @@ else
     echo "error: Fcitx5 addon .so missing after place_fcitx5_addon.sh" >&2
     exit 1
   fi
-  prepare_binaries "$FCITX_SO"
+  # The toolbar helper, a separate process so GTK stays out of fcitx5.
+  prepare_binaries "$FCITX_SO" usr/lib/marinamoji/marinamoji_toolbar
 
   write_control "Depends: marinamoji-common (= $DEB_VERSION), fcitx5${SHLIB_DEPS:+, $SHLIB_DEPS}" \
 "Fcitx5 addon for marinaMoji

@@ -88,6 +88,7 @@ cd /src/src && bazelisk version >/dev/null
 ARTIFACTS_OK=0
 if [[ "${MARINAMOJI_SKIP_BUILD:-0}" == "1" ]] \
   && [[ -f "$ARTIFACTS_HOST/fcitx5-marinamoji.so" ]] \
+  && [[ -f "$ARTIFACTS_HOST/marinamoji_toolbar" ]] \
   && [[ -f "$ARTIFACTS_HOST/mozc_server" ]]; then
   ARTIFACTS_OK=1
 fi
@@ -107,8 +108,10 @@ ARTIFACTS=/src/packaging/linux/.fcitx5-smoke-artifacts
 mkdir -p "$OUT" "$ARTIFACTS"
 bazelisk --output_base="$OUT" build -c opt --copt=-fPIC --config=oss_linux \
   //unix/fcitx5:fcitx5-marinamoji.so \
+  //unix/fcitx5:marinamoji_toolbar \
   //server:mozc_server
 cp -f bazel-bin/unix/fcitx5/fcitx5-marinamoji.so "$ARTIFACTS/"
+cp -f bazel-bin/unix/fcitx5/marinamoji_toolbar "$ARTIFACTS/"
 cp -f bazel-bin/server/mozc_server "$ARTIFACTS/"
 ls -lh "$ARTIFACTS"
 '

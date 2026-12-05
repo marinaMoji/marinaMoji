@@ -38,10 +38,16 @@ install "${all[@]}"
 for f in /usr/lib/marinamoji/mozc_server /usr/lib/marinamoji/mozc_tool \
          /usr/lib/marinamoji/mozc_renderer /usr/lib/marinamoji/mozc_sync \
          /usr/lib/ibus-marinamoji/ibus-engine-marinamoji \
-         /usr/bin/mozc_emacs_helper "$addon"; do
+         /usr/bin/mozc_emacs_helper /usr/lib/marinamoji/marinamoji_toolbar \
+         "$addon"; do
   test -f "$f"
   if ldd "$f" | grep "not found"; then echo "missing libs: $f" >&2; exit 1; fi
 done
+# GTK belongs to the toolbar process, not to fcitx5.
+test -x /usr/lib/marinamoji/marinamoji_toolbar
+if ldd "$addon" | grep -E "libgtk|librsvg"; then
+  echo "the Fcitx5 addon links GTK" >&2; exit 1
+fi
 
 remove
 echo "install test passed"

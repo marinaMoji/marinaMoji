@@ -32,6 +32,10 @@ package() {
   bash "${srcdir}/place_fcitx5_addon-${pkgver}.sh" --root "${staging}" --style arch
   cp -a "${staging}/usr" "${pkgdir}/usr"
   chmod 755 "${pkgdir}/usr/lib/fcitx5/fcitx5-marinamoji.so"
+  # Not in releases before the toolbar became its own process.
+  if [[ -f "${pkgdir}/usr/lib/marinamoji/marinamoji_toolbar" ]]; then
+    chmod 755 "${pkgdir}/usr/lib/marinamoji/marinamoji_toolbar"
+  fi
 
   install -Dm644 "${srcdir}/LICENSE-${pkgver}" \
     "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"

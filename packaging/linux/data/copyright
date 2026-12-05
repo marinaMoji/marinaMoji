@@ -27,6 +27,17 @@ Comment:
  LGPL-2+, so the linked addon is distributed under both. It also statically
  links Abseil, Protocol Buffers (including utf8_range, MIT) and zlib.
 
+Files: usr/lib/marinamoji/marinamoji_toolbar
+Copyright: 2010-2021, Google Inc.
+           2024-2026, Daniel Patrick Morgan and marinaMoji contributors
+           2008, Google Inc. (Protocol Buffers)
+           Google Inc. (Abseil)
+           1995-2022, Jean-loup Gailly and Mark Adler
+License: BSD-3-Clause and Apache-2.0 and MIT and Zlib
+Comment:
+ The floating toolbar of marinamoji-fcitx5. It statically links Abseil,
+ Protocol Buffers (including utf8_range, MIT) and zlib.
+
 Files: usr/share/locale/*/LC_MESSAGES/fcitx5-marinamoji.mo
 Copyright: 2017-2026, the translators named in src/unix/fcitx5/po
 License: BSD-3-Clause

@@ -1,13 +1,14 @@
 // Copyright 2026 marinaMoji contributors.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Fcitx5 Symbols Palette — adapted from unix/ibus/mozc_toolbar.cc.
+// Symbols Palette of the Fcitx5 toolbar helper process — adapted from
+// unix/ibus/mozc_toolbar.cc.
 
-#include "unix/fcitx5/mozc_symbols_palette.h"
-
-#include <fcitx-utils/log.h>
-#include <fcitx-utils/trackableobject.h>
-#include <fcitx/inputcontext.h>
+#include <gdk/gdk.h>
+#include <gtk/gtk.h>
+#if defined(GDK_WINDOWING_WAYLAND)
+#include <gdk/gdkwayland.h>
+#endif
 
 #include <fstream>
 #include <set>
@@ -17,38 +18,25 @@
 
 #include "base/file_util.h"
 #include "composer/kaeriten_table_util.h"
-#include "protocol/commands.pb.h"
+#include "config/config_handler.h"
 #include "protocol/config.pb.h"
-#include "unix/fcitx5/mozc_engine.h"
-#include "unix/fcitx5/mozc_state.h"
+#include "unix/fcitx5/toolbar_helper.h"
+#include "unix/fcitx5/toolbar_protocol.h"
 #include "unix/ibus/marina_localized_string.h"
 #include "unix/ibus/path_util.h"
 
-#ifdef MOZC_HAVE_GTK_TOOLBAR
-#include <gdk/gdk.h>
-#include <gtk/gtk.h>
-#if defined(GDK_WINDOWING_WAYLAND)
-#include <gdk/gdkwayland.h>
-#endif
-#endif
-
-namespace fcitx {
-
-#ifdef MOZC_HAVE_GTK_TOOLBAR
+namespace marinamoji {
+namespace toolbar {
 namespace {
 
 using mozc::ibus::MarinaLocalizedString;
 
-MozcEngine* g_engine = nullptr;
-// Null once the window it belongs to has been destroyed.
-TrackableObjectReference<InputContext> g_ic;
 bool g_dark = false;
 
 GtkWidget* g_symbols_window = nullptr;
 GtkWidget* g_symbols_notebook = nullptr;
 GtkWidget* g_symbols_pin_check = nullptr;
 GtkCssProvider* g_symbols_css_provider = nullptr;
-bool g_symbols_palette_visible = false;
 bool g_symbols_drag_active = false;
 int g_symbols_drag_offset_x = 0;
 int g_symbols_drag_offset_y = 0;
@@ -115,15 +103,8 @@ std::vector<std::string> BuildDefaultOdorijiSymbols() {
 }
 
 std::vector<std::string> BuildDefaultKaeritenSymbols() {
-  mozc::config::Config config;
-  const mozc::config::Config* config_ptr = nullptr;
-  if (g_engine && g_engine->GetConfig(&config)) {
-    config_ptr = &config;
-  }
-  mozc::config::Config effective;
-  if (config_ptr != nullptr) {
-    effective = *config_ptr;
-  }
+  const mozc::config::Config effective =
+      mozc::config::ConfigHandler::GetCopiedConfig();
   std::vector<std::pair<std::string, std::string>> pairs;
   mozc::composer::LoadKaeritenShortcutEntries(effective, &pairs);
   std::vector<std::string> symbols;
@@ -471,69 +452,22 @@ gboolean OnSymbolsWindowMotion(GtkWidget* /*widget*/, GdkEventMotion* event,
   return TRUE;
 }
 
-struct PendingToolbarFlush {
-  int attempts_left = 0;
-  TrackableObjectReference<InputContext> target;
-};
-
-gboolean OnPendingToolbarFlush(gpointer data) {
-  auto* pending = static_cast<PendingToolbarFlush*>(data);
-  InputContext* target = pending->target.get();
-  if (target == nullptr || g_engine == nullptr) {
-    delete pending;
-    return G_SOURCE_REMOVE;
-  }
-  if (g_engine->TryFlushPendingToolbarCommit(target)) {
-    delete pending;
-    return G_SOURCE_REMOVE;
-  }
-  if (--pending->attempts_left <= 0) {
-    delete pending;
-    return G_SOURCE_REMOVE;
-  }
-  return G_SOURCE_CONTINUE;
-}
-
 void OnSymbolButtonClicked(GtkButton* /*button*/, gpointer user_data) {
   SymbolButtonData* data = static_cast<SymbolButtonData*>(user_data);
-  InputContext* ic = g_ic.get();
-  if (!data || !g_engine || ic == nullptr) return;
-  std::string to_insert;
+  if (!data) return;
+  Message message;
   if (data->is_odoriji) {
-    MozcState* state = g_engine->mozcState(ic);
-    if (state == nullptr) return;
-    mozc::commands::SessionCommand command;
-    command.set_type(mozc::commands::SessionCommand::INSERT_ODORIJI_DEFAULT);
-    command.set_id(data->odoriji_index);
-    mozc::commands::Output output;
-    // Update the session default on the server, but do not ParseResponse:
-    // that would commit into an unfocused IC. Deliver via CommitToolbarText.
-    if (!state->SendCommand(command, &output)) {
-      return;
-    }
-    if (output.has_result()) {
-      to_insert = output.result().value();
-    }
+    message.command = Command::kOdoriji;
+    message.number = data->odoriji_index;
   } else {
-    to_insert = data->text;
+    message.command = Command::kInsert;
+    message.text = data->text;
   }
-  if (!to_insert.empty()) {
-    if (!g_engine->CommitToolbarText(ic, to_insert)) {
-      // Queued until FocusIn; also retry briefly in case KDE is slow to
-      // hand focus back after a palette click.
-      auto* pending = new PendingToolbarFlush;
-      pending->target = ic->watch();
-      pending->attempts_left = 15;
-      if (OnPendingToolbarFlush(pending) == G_SOURCE_CONTINUE) {
-        g_timeout_add(200, OnPendingToolbarFlush, pending);
-      }
-    }
-  }
+  SendToAddon(message);
   if (g_symbols_pin_check &&
       !gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(g_symbols_pin_check))) {
     gtk_widget_hide(g_symbols_window);
-    g_symbols_palette_visible = false;
-  }
+    }
 }
 
 GtkWidget* CreateSymbolsTabPage(const std::vector<std::string>& symbols,
@@ -617,7 +551,6 @@ void OnSymbolsWindowDestroy(GtkWidget* /*widget*/, gpointer /*data*/) {
   g_symbols_window = nullptr;
   g_symbols_notebook = nullptr;
   g_symbols_pin_check = nullptr;
-  g_symbols_palette_visible = false;
 }
 
 void RaiseSymbolsPaletteWithoutFocus() {
@@ -643,7 +576,6 @@ void ShowSymbolsPaletteInternal() {
   if (g_symbols_window) {
     RefreshUserSymbolsTab();
     RaiseSymbolsPaletteWithoutFocus();
-    g_symbols_palette_visible = true;
     return;
   }
 
@@ -733,29 +665,17 @@ void ShowSymbolsPaletteInternal() {
                    G_CALLBACK(OnSymbolsWindowDestroy), nullptr);
 
   RaiseSymbolsPaletteWithoutFocus();
-  g_symbols_palette_visible = true;
 }
 
 }  // namespace
 
-void MozcSymbolsPaletteShow(MozcEngine* engine, InputContext* ic, bool dark) {
-  g_engine = engine;
-  MozcSymbolsPaletteSetInputContext(ic);
+void SymbolsPaletteShow(bool dark) {
   g_dark = dark;
   ShowSymbolsPaletteInternal();
 }
 
-void MozcSymbolsPaletteSetInputContext(InputContext* ic) {
-  if (ic != nullptr) {
-    g_ic = ic->watch();
-  } else {
-    g_ic.unwatch();
-  }
-}
-
-void MozcSymbolsPaletteHide(bool force) {
+void SymbolsPaletteHide(bool force) {
   if (!g_symbols_window) {
-    g_symbols_palette_visible = false;
     return;
   }
   if (!force && g_symbols_pin_check &&
@@ -763,18 +683,7 @@ void MozcSymbolsPaletteHide(bool force) {
     return;
   }
   gtk_widget_hide(g_symbols_window);
-  g_symbols_palette_visible = false;
 }
 
-bool MozcSymbolsPaletteVisible() { return g_symbols_palette_visible; }
-
-#else
-
-void MozcSymbolsPaletteShow(MozcEngine*, InputContext*, bool) {}
-void MozcSymbolsPaletteSetInputContext(InputContext*) {}
-void MozcSymbolsPaletteHide(bool) {}
-bool MozcSymbolsPaletteVisible() { return false; }
-
-#endif  // MOZC_HAVE_GTK_TOOLBAR
-
-}  // namespace fcitx
+}  // namespace toolbar
+}  // namespace marinamoji

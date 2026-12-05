@@ -147,6 +147,7 @@ override_dh_auto_install:
 	# Files from the zip are extracted executable, which lintian rejects for
 	# data such as the translations (the addon itself is also 0644 in Debian).
 	find $(FCITX5)/usr -type f -exec chmod 644 {} +
+	chmod 755 $(FCITX5)/usr/lib/marinamoji/marinamoji_toolbar
 
 override_dh_auto_clean:
 	rm -rf $(BAZEL_ROOT)

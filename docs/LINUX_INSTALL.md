@@ -171,6 +171,10 @@ under `$XDG_CONFIG_HOME` if you set it).
 
 ## X11 and Wayland
 
+- With Fcitx 5 the toolbar and Symbols Palette run as their own program,
+  `marinamoji_toolbar`. If it stops, for instance because XWayland restarted,
+  typing carries on and the toolbar comes back the next time marinaMoji is
+  activated (at most three times a minute).
 - The floating toolbar has to position its own window, which Wayland does not
   allow. The Fcitx 5 toolbar therefore runs through XWayland, as does the IBus
   toolbar on GNOME. If XWayland is disabled, expect the toolbar not to appear or

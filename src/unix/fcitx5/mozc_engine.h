@@ -57,6 +57,7 @@ namespace fcitx {
 
 class MozcResponseParser;
 class MozcEngine;
+class MozcToolbar;
 
 enum class ExpandMode { Always, OnFocus, Hotkey };
 
@@ -265,6 +266,9 @@ class MozcEngine final : public InputMethodEngineV2 {
   std::string pending_toolbar_commit_;
   absl::Time pending_toolbar_commit_time_ = absl::InfinitePast();
   TrackableObjectReference<InputContext> pending_toolbar_ic_;
+
+  // Last, so that the helper is stopped before anything it uses goes away.
+  std::unique_ptr<MozcToolbar> toolbar_;
 
   FCITX_ADDON_DEPENDENCY_LOADER(clipboard, instance_->addonManager());
 };

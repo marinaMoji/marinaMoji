@@ -365,6 +365,8 @@ MozcEngine::MozcEngine(Instance* instance)
                               return true;
                             });
 
+  toolbar_ = std::make_unique<MozcToolbar>(this);
+
   reloadConfig();
 }
 
@@ -401,7 +403,7 @@ void MozcEngine::activate(const fcitx::InputMethodEntry& /*entry*/,
   status.addAction(StatusGroup::InputMethod, &configToolAction_);
   status.addAction(StatusGroup::InputMethod, &addWordAction_);
   status.addAction(StatusGroup::InputMethod, &dictionaryToolAction_);
-  MozcToolbarShow(this, ic);
+  toolbar_->Show(ic);
 }
 void MozcEngine::deactivate(const fcitx::InputMethodEntry& /*entry*/,
                             fcitx::InputContextEvent& event) {
@@ -410,7 +412,7 @@ void MozcEngine::deactivate(const fcitx::InputMethodEntry& /*entry*/,
   auto* mozc_state = mozcState(ic);
   mozc_state->FocusOut(event);
   deactivating_ = false;
-  MozcToolbarHide(ic);
+  toolbar_->Hide(ic);
 }
 void MozcEngine::keyEvent(const InputMethodEntry& entry, KeyEvent& event) {
   auto* mozc_state = mozcState(event.inputContext());
@@ -470,7 +472,7 @@ void MozcEngine::compositionModeUpdated(InputContext* ic) {
     modeAction_->update(ic);
   }
   ic->updateUserInterface(UserInterfaceComponent::StatusArea);
-  MozcToolbarUpdate(this, ic);
+  toolbar_->Update(ic);
 }
 
 void MozcEngine::togglesUpdated(InputContext* ic) {
@@ -480,7 +482,7 @@ void MozcEngine::togglesUpdated(InputContext* ic) {
     action->update(ic);
   }
   ic->updateUserInterface(UserInterfaceComponent::StatusArea);
-  MozcToolbarUpdate(this, ic);
+  toolbar_->Update(ic);
 }
 
 AddonInstance* MozcEngine::clipboardAddon() { return clipboard(); }

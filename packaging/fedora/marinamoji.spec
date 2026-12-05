@@ -149,7 +149,8 @@ bash packaging/linux/place_fcitx5_addon.sh \
   --style fedora \
   --libdir "%{_libdir}"
 cp -a "${fcitx_staging}/usr/." "%{buildroot}/usr/"
-chmod 755 "%{buildroot}%{_libdir}/fcitx5/fcitx5-marinamoji.so"
+chmod 755 "%{buildroot}%{_libdir}/fcitx5/fcitx5-marinamoji.so" \
+          "%{buildroot}/usr/lib/marinamoji/marinamoji_toolbar"
 
 
 %post
@@ -184,6 +185,7 @@ echo "marinamoji-fcitx5: restart Fcitx5 after removal so the addon is unloaded."
 %license LICENSE
 %doc README.md
 /usr/lib/marinamoji/
+%exclude /usr/lib/marinamoji/marinamoji_toolbar
 /usr/bin/mozc_emacs_helper
 /usr/share/ibus-marinamoji/
 /usr/share/icons/marinamoji/
@@ -197,6 +199,7 @@ echo "marinamoji-fcitx5: restart Fcitx5 after removal so the addon is unloaded."
 %files fcitx5
 %license LICENSE
 %{_libdir}/fcitx5/fcitx5-marinamoji.so
+/usr/lib/marinamoji/marinamoji_toolbar
 /usr/share/fcitx5/addon/marinamoji.conf
 /usr/share/fcitx5/inputmethod/marinamoji.conf
 /usr/share/metainfo/org.fcitx.Fcitx5.Addon.marinaMoji.metainfo.xml

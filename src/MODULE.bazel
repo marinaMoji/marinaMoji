@@ -246,6 +246,14 @@ pkg_config_repository(
     packages = [
         "Fcitx5Core",
         "Fcitx5Module",
+    ],
+)
+
+# GTK for the Fcitx 5 toolbar helper only; the addon does not link it.
+pkg_config_repository(
+    name = "fcitx5_toolbar_gtk",
+    exec_os = ["linux"],
+    packages = [
         "gtk+-3.0",
         "librsvg-2.0",
     ],

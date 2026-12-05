@@ -135,6 +135,7 @@ genrule(
     name = "fcitx5_package",
     srcs = [
         "//unix/fcitx5:fcitx5-marinamoji.so",
+        "//unix/fcitx5:marinamoji_toolbar",
         "//unix/fcitx5:fcitx5_data",
         "//unix/fcitx5:fcitx5_translations",
         ":icons",
