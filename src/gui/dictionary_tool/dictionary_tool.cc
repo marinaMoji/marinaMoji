@@ -1269,7 +1269,8 @@ void DictionaryTool::SyncNow() {
     }
     if (status_or->state == "done") {
       reload_dictionary_view();
-      client::ClientImpl* client = static_cast<client::ClientImpl*>(client_.get());
+      client::ClientImpl* client =
+          static_cast<client::ClientImpl*>(client_.get());
       client->CheckVersionOrRestartServer();
       client->Reload();
       QMessageBox::information(this, window_title_, tr("Sync completed."));
