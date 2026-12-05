@@ -608,9 +608,7 @@ ConfigDialog::ConfigDialog()
     updates_layout->setContentsMargins(0, 0, 5, 10);
     updates_layout->setSpacing(8);
 
-    // The installed version, so it can be compared with the latest release
-    // without hunting for the About dialog (which on Windows is only in the
-    // language bar menu, easy to miss on Windows 11).
+    // The installed version, so it can be compared with the latest release.
     auto *version_label = new QLabel(
         tr("Current version: %1")
             .arg(QString::fromStdString(Version::GetProductVersion())),

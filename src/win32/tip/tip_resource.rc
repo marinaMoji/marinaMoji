@@ -165,13 +165,6 @@ BEGIN
     IDS_DICTIONARY          "辞書ツール"
     IDS_WORD_REGISTER       "単語登録"
     IDS_HELP                "ヘルプ"
-#if defined(GOOGLE_JAPANESE_INPUT_BUILD)
-    IDS_ABOUT               "Google 日本語入力について"
-#elif defined(MARINAMOJI)
-    IDS_ABOUT               "marinaMoji について"
-#else
-    IDS_ABOUT               "Mozc について"
-#endif
     IDS_FULL_KATAKANA       "全角カタカナ"
     IDS_HALF_ALPHANUMERIC   "半角英数"
     IDS_FULL_ALPHANUMERIC   "全角英数"
@@ -221,13 +214,6 @@ BEGIN
     IDS_DICTIONARY          "Dictionary Tool"
     IDS_WORD_REGISTER       "Add Word"
     IDS_HELP                "Help"
-#if defined(GOOGLE_JAPANESE_INPUT_BUILD)
-    IDS_ABOUT               "About Google Japanese Input"
-#elif defined(MARINAMOJI)
-    IDS_ABOUT               "About marinaMoji"
-#else
-    IDS_ABOUT               "About Mozc"
-#endif
     IDS_FULL_KATAKANA       "Full-width Katakana"
     IDS_HALF_ALPHANUMERIC   "Half-width Alphanumeric"
     IDS_FULL_ALPHANUMERIC   "Full-width Alphanumeric"

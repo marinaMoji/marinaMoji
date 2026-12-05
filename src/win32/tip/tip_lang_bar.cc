@@ -147,7 +147,6 @@ HRESULT TipLangBar::InitLangBar(TipLangBarCallback* text_service) {
         {kTipLangBarItemTypeDefault, TipLangBarCallback::kProperty,
          IDS_PROPERTY, 0},
         {kTipLangBarItemTypeSeparator, 0, 0, 0},
-        {kTipLangBarItemTypeDefault, TipLangBarCallback::kAbout, IDS_ABOUT, 0},
         {kTipLangBarItemTypeDefault, TipLangBarCallback::kHelp, IDS_HELP, 0},
     };
 

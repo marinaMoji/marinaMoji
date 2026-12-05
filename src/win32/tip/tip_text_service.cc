@@ -267,9 +267,6 @@ std::string GetMozcToolCommand(TipLangBarCallback::ItemId menu_id) {
     case TipLangBarCallback::kWordRegister:
       // Open the word register dialog.
       return "word_register_dialog";
-    case TipLangBarCallback::kAbout:
-      // Open the about dialog.
-      return "about_dialog";
     default:
       DLOG(FATAL) << "Unexpected item id: " << menu_id;
       return "";
@@ -1020,7 +1017,6 @@ class TipTextServiceImpl
       case TipLangBarCallback::kProperty:
       case TipLangBarCallback::kDictionary:
       case TipLangBarCallback::kWordRegister:
-      case TipLangBarCallback::kAbout:
         return SpawnTool(GetMozcToolCommand(menu_id));
       case TipLangBarCallback::kTraditionalKanji: {
         auto* private_context = GetFocusedPrivateContext();

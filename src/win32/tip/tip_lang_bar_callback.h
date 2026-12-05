@@ -57,7 +57,6 @@ class TipLangBarCallback : public IUnknown {
 
     // Help Menu
     kHelp = 30,
-    kAbout = 31,
 
     // Shortcut commands
     kReconversion = 41,

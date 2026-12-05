@@ -10,6 +10,10 @@ changed and, where it isn't obvious, why.
 
 ## Unreleased (2026-12-05)
 
+### Windows: no more "About" in the input method menu
+
+The same information is in Settings.
+
 ### Linux: installation and troubleshooting guide
 
 [`docs/LINUX_INSTALL.md`](docs/LINUX_INSTALL.md) covers installing, setting up
