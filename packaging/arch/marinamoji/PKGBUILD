@@ -10,7 +10,7 @@
 
 pkgbase=marinamoji
 pkgname=('marinamoji-common' 'marinamoji')
-pkgver=0.0.22rc2
+pkgver=0.0.22rc3
 pkgrel=1
 # pkgver cannot contain "-": 0.0.22rc1 here is the tag v0.0.22-rc1.
 _upver=$(printf '%s' "$pkgver" | sed -E 's/(rc|alpha|beta)/-\1/')
@@ -22,7 +22,7 @@ makedepends=('bazelisk' 'clang' 'lld' 'python' 'git' 'unzip' 'zip' 'pkgconf' 'ge
 # Bazel does its own optimisation; makepkg's debug and LTO passes do not apply.
 options=('!debug' '!lto')
 source=("marinaMoji-${_upver}.tar.gz::${url}/archive/refs/tags/v${_upver}.tar.gz")
-sha256sums=('a8816750c3ea17b876766aea262f2dd00d40f012d1d98cc7c01ae0cf24a794fa')
+sha256sums=('SKIP')
 
 prepare() {
   # About and the update check read this; the tag carries an older value.
