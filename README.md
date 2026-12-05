@@ -110,6 +110,9 @@ another has not been tested yet.
 
 ### Linux
 
+Fedora, Arch, IBus and Fcitx 5 setup, troubleshooting and uninstalling:
+[Linux installation guide](docs/LINUX_INSTALL.md).
+
 **Register the apt repository and install (Debian/Ubuntu, amd64 or arm64)**
 
 Two channels are published: **stable** (final releases only, recommended) and

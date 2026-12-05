@@ -10,6 +10,12 @@ changed and, where it isn't obvious, why.
 
 ## Unreleased (2026-12-05)
 
+### Linux: installation and troubleshooting guide
+
+[`docs/LINUX_INSTALL.md`](docs/LINUX_INSTALL.md) covers installing, setting up
+IBus or Fcitx 5, reporting problems and uninstalling, and says which systems
+have been tried on a real desktop.
+
 ### Linux: Fedora and Arch packages with each release
 
 Releases now also carry Fedora RPMs (x86_64 and arm64) and Arch packages
