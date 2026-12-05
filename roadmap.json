@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-05T19:16:03+00:00",
+  "generated": "2026-12-05T19:39:48+00:00",
   "nodes": [
     {
       "id": "issue-104",
@@ -659,7 +659,7 @@
       "milestone": "Linux Integration & Distribution",
       "assignee": null,
       "progress": {
-        "done": 0,
+        "done": 2,
         "total": 3
       },
       "category": "platform",
