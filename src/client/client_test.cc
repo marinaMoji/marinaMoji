@@ -910,6 +910,146 @@ TEST_F(ClientTest, NoInitRequestForSvsJapaneseTest) {
       commands::DecoderExperimentParams::SVS_JAPANESE);
 }
 
+// Tests for marinaMoji's additions to Client.
+class ClientMarinaTest : public ClientTest {
+ protected:
+  commands::Input ParseRequest() {
+    commands::Input input;
+    EXPECT_TRUE(input.ParseFromString(
+        std::string(client_factory_->GetGeneratedRequest())));
+    return input;
+  }
+
+  void SetUp() override {
+    ClientTest::SetUp();
+    ASSERT_TRUE(SetupConnection(123));
+  }
+};
+
+TEST_F(ClientMarinaTest, SimpleSyncCommands) {
+  SetMockOutput(commands::Output());
+
+  EXPECT_TRUE(client_->ReloadAndWait());
+  EXPECT_EQ(ParseRequest().type(), commands::Input::RELOAD_AND_WAIT);
+
+  EXPECT_TRUE(client_->BeginSyncLock());
+  EXPECT_EQ(ParseRequest().type(), commands::Input::BEGIN_SYNC_LOCK);
+
+  EXPECT_TRUE(client_->EndSyncLock());
+  EXPECT_EQ(ParseRequest().type(), commands::Input::END_SYNC_LOCK);
+}
+
+TEST_F(ClientMarinaTest, ReloadAndWaitFailure) {
+  client_factory_->SetResult(false);
+  EXPECT_FALSE(client_->ReloadAndWait());
+}
+
+TEST_F(ClientMarinaTest, BeginSyncLockFailure) {
+  client_factory_->SetResult(false);
+  EXPECT_FALSE(client_->BeginSyncLock());
+}
+
+TEST_F(ClientMarinaTest, EndSyncLockFailure) {
+  client_factory_->SetResult(false);
+  EXPECT_FALSE(client_->EndSyncLock());
+}
+
+TEST_F(ClientMarinaTest, GetSyncState) {
+  commands::Output mock_output;
+  mock_output.mutable_sync_state()->set_sync_locked(true);
+  mock_output.mutable_sync_state()->set_active_session_count(2);
+  SetMockOutput(mock_output);
+
+  commands::SyncState state;
+  EXPECT_TRUE(client_->GetSyncState(&state));
+  EXPECT_TRUE(state.sync_locked());
+  EXPECT_EQ(state.active_session_count(), 2);
+  EXPECT_EQ(ParseRequest().type(), commands::Input::GET_SYNC_STATE);
+
+  SetMockOutput(commands::Output());
+  EXPECT_FALSE(client_->GetSyncState(&state));
+}
+
+TEST_F(ClientMarinaTest, GetUserSyncConfig) {
+  commands::Output mock_output;
+  mock_output.mutable_user_sync_config()->set_sync_file_path("/sync/file");
+  SetMockOutput(mock_output);
+
+  commands::UserSyncConfig config;
+  EXPECT_TRUE(client_->GetUserSyncConfig(&config));
+  EXPECT_EQ(config.sync_file_path(), "/sync/file");
+  EXPECT_EQ(ParseRequest().type(), commands::Input::GET_USER_SYNC_CONFIG);
+
+  SetMockOutput(commands::Output());
+  EXPECT_FALSE(client_->GetUserSyncConfig(&config));
+}
+
+TEST_F(ClientMarinaTest, SetUserSyncConfig) {
+  SetMockOutput(commands::Output());
+
+  commands::UserSyncConfig config;
+  config.set_sync_file_path("/sync/file");
+  EXPECT_TRUE(client_->SetUserSyncConfig(config));
+  const commands::Input input = ParseRequest();
+  EXPECT_EQ(input.type(), commands::Input::SET_USER_SYNC_CONFIG);
+  EXPECT_EQ(input.user_sync_config().sync_file_path(), "/sync/file");
+
+  client_factory_->SetResult(false);
+  EXPECT_FALSE(client_->SetUserSyncConfig(config));
+}
+
+TEST_F(ClientMarinaTest, PerformUserSyncWithDefaults) {
+  commands::Output mock_output;
+  mock_output.mutable_user_sync_report();
+  SetMockOutput(mock_output);
+
+  commands::UserSyncReport report;
+  EXPECT_TRUE(client_->PerformUserSync(&report));
+  const commands::Input input = ParseRequest();
+  EXPECT_EQ(input.type(), commands::Input::PERFORM_USER_SYNC);
+  EXPECT_FALSE(input.has_user_sync_request());
+  EXPECT_FALSE(input.has_user_sync_config());
+  EXPECT_FALSE(input.has_user_sync_key());
+
+  SetMockOutput(commands::Output());
+  EXPECT_FALSE(client_->PerformUserSync(&report));
+}
+
+TEST_F(ClientMarinaTest, PerformUserSyncWithAllArguments) {
+  commands::Output mock_output;
+  mock_output.mutable_user_sync_report()->set_dictionary_added(3);
+  SetMockOutput(mock_output);
+
+  commands::UserSyncRequest request;
+  request.set_direction(commands::UserSyncConfig::DOWNLOAD);
+  commands::UserSyncConfig config_override;
+  config_override.set_sync_file_path("/override");
+
+  commands::UserSyncReport report;
+  EXPECT_TRUE(client_->PerformUserSync(&report, &request, &config_override,
+                                       "test-key"));
+  EXPECT_EQ(report.dictionary_added(), 3);
+  const commands::Input input = ParseRequest();
+  EXPECT_EQ(input.user_sync_request().direction(),
+            commands::UserSyncConfig::DOWNLOAD);
+  EXPECT_EQ(input.user_sync_config().sync_file_path(), "/override");
+  EXPECT_EQ(input.user_sync_key(), "test-key");
+}
+
+TEST_F(ClientMarinaTest, GenerateUserSyncKey) {
+  commands::Output mock_output;
+  mock_output.set_generated_sync_key("generated-key");
+  SetMockOutput(mock_output);
+
+  std::string key;
+  EXPECT_TRUE(client_->GenerateUserSyncKey(&key));
+  EXPECT_EQ(key, "generated-key");
+  EXPECT_EQ(ParseRequest().type(), commands::Input::GENERATE_USER_SYNC_KEY);
+
+  SetMockOutput(commands::Output());
+  EXPECT_FALSE(client_->GenerateUserSyncKey(&key));
+}
+
 class SessionPlaybackTestServerLauncher : public ServerLauncherInterface {
  public:
   explicit SessionPlaybackTestServerLauncher(IPCClientFactoryMock* factory)
