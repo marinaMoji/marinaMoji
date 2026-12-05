@@ -1,0 +1,58 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Architectures: amd64 arm64
+Codename: unstable
+Components: main
+Date: Sat, 05 Dec 2026 22:08:51 +0000
+Description: marinaMoji Debian/Ubuntu packages (unstable)
+Label: marinaMoji
+Origin: marinaMoji
+Suite: unstable
+MD5Sum:
+ 765d361559d5e514a6dc2b3b90e356cf              212 Release
+ d41d8cd98f00b204e9800998ecf8427e                0 main/Contents-amd64
+ 4a4dd3598707603b3f76a2378a4504aa               20 main/Contents-amd64.gz
+ d41d8cd98f00b204e9800998ecf8427e                0 main/Contents-arm64
+ 4a4dd3598707603b3f76a2378a4504aa               20 main/Contents-arm64.gz
+ 04ede0f511b149fb95b606cc62e27fbc            30018 main/binary-amd64/Packages
+ 9af473ea134f97ae8efdbad22d974192             3741 main/binary-amd64/Packages.gz
+ 3f4aa5bd35426fead27fbe7aa38e018a            30018 main/binary-arm64/Packages
+ 499c4669d5df648f1f1652eb2816d4aa             3720 main/binary-arm64/Packages.gz
+SHA1:
+ 91155518bbebc1d474304f054118f9991afb4636              212 Release
+ da39a3ee5e6b4b0d3255bfef95601890afd80709                0 main/Contents-amd64
+ a0fddd5458378c1bf3c10dd2f5c060d1347741ed               20 main/Contents-amd64.gz
+ da39a3ee5e6b4b0d3255bfef95601890afd80709                0 main/Contents-arm64
+ a0fddd5458378c1bf3c10dd2f5c060d1347741ed               20 main/Contents-arm64.gz
+ 072f30940ba60c413134efcca5a1b4ba18e808e4            30018 main/binary-amd64/Packages
+ 5a66f8c19c2b8968fbef5740ca0a0833485681f8             3741 main/binary-amd64/Packages.gz
+ 8117db38f6e2d5cd5dbd6d518666561bdb721927            30018 main/binary-arm64/Packages
+ 1f35f0c0fb8a0108fa063cfc686facab50c940fe             3720 main/binary-arm64/Packages.gz
+SHA256:
+ b83b73f00481bb57021b23e0338c6e4f68bb0d42d0b0b1320e410e011a87fb09              212 Release
+ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855                0 main/Contents-amd64
+ f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec               20 main/Contents-amd64.gz
+ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855                0 main/Contents-arm64
+ f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec               20 main/Contents-arm64.gz
+ 3b28ecd20540475a925e5a95cff4a4078bbbb2a550a8993cc6df5fe5fe465b04            30018 main/binary-amd64/Packages
+ a84ea66ee7c6c58bd53b26228d9d508c14f88d2e56a48a67dec531e64344577e             3741 main/binary-amd64/Packages.gz
+ f0c6060e83dd9166c27d311e790ad076e8f5ae16d7b01de87a4e50ebbc5f162e            30018 main/binary-arm64/Packages
+ c07fa94dec340c1ac89f830aa65fb0f002067ae859794974401c5fd10e8d9ae7             3720 main/binary-arm64/Packages.gz
+SHA512:
+ 93f7fbf867a3520f79dd16679861afd2c16bbc6a3b60ff267d93c2eb0d7a794066e3512f06356848b71899cd09ec461668e6f785682d2761164a2ec3c72c32ec              212 Release
+ cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e                0 main/Contents-amd64
+ 1b46b9b08d5b338be9d732a1724795b2eab63daffde377218727c90857b79fe6a47bceed495117fcde60f7339812ef75ef4c69f82dd79fb69b6cbf8006b521f2               20 main/Contents-amd64.gz
+ cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e                0 main/Contents-arm64
+ 1b46b9b08d5b338be9d732a1724795b2eab63daffde377218727c90857b79fe6a47bceed495117fcde60f7339812ef75ef4c69f82dd79fb69b6cbf8006b521f2               20 main/Contents-arm64.gz
+ edbfa35c84b8c487f9f819869d628afa86a417bb1edf5dbb41cd38948201129c1c1cb7b8b706d971d44947ecce28cab4021fb08950851d8442ef8c672452ae50            30018 main/binary-amd64/Packages
+ 6bac7846161b4df753078bfa15047f67b224a2fc510fcdbda5e865d1e7dc2504ecc652f137ff724df74b50c95ba2946d5eba404a7eba5b381955b0ada56eb21e             3741 main/binary-amd64/Packages.gz
+ 7e978fc5ee19afb5e25ff2719e2a226fe1a9062c44859cf458f7f6470b01e3ba84444caa9323252f6b726ad221f0fbc44ab96a381c6ab0023076b54fac30c671            30018 main/binary-arm64/Packages
+ 60ac37a02e63148264a6da0ccc17acc3e214b26d45e049bedc909518e8f4edaa7eb1aa0c8abc33170c1c17afcdf177674f989f1ca948f7ed49f8bfbb81c15bdb             3720 main/binary-arm64/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iHUEARYKAB0WIQSh37CP14uKj5QerV/kpPuLRioJ9QUCaxSLcwAKCRDkpPuLRioJ
+9XWlAQDRQze5V2LfORvevIWQ9rcLG9/dk675JxkOzsNR8m6FoQEAz+c/4IjA9z77
+WiR/qq+sJEQaPd7rPmuqcT2pJSN4FQE=
+=YBAy
+-----END PGP SIGNATURE-----
