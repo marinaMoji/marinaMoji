@@ -10,6 +10,13 @@ changed and, where it isn't obvious, why.
 
 ## Unreleased (2026-12-05)
 
+### Character composer: regional list letters on variants
+
+Small letters under each variant show the regional character lists it is on:
+C (mainland China), J (Japan), K (Korea), T (Taiwan), H (Hong Kong). The tooltip
+names the lists. No letter means nothing is recorded, not that a region does not
+use the character.
+
 ### Windows: no more "About" in the input method menu
 
 The same information is in Settings.

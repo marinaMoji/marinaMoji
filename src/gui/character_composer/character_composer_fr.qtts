@@ -651,6 +651,38 @@
         <source>&quot;Prefer GlyphWiki drawings&quot; needs the curl program to download drawings, but curl was not found. Install curl to fetch drawings that are not already bundled or cached; the composer draws them locally meanwhile.</source>
         <translation>« Préférer les dessins GlyphWiki » a besoin du programme curl pour télécharger les dessins, mais curl est introuvable. Installez curl pour récupérer les dessins qui ne sont pas déjà inclus ou en cache ; en attendant, le compositeur les dessine localement.</translation>
     </message>
+    <message>
+        <source>Listed in:</source>
+        <translation>Présent dans :</translation>
+    </message>
+    <message>
+        <source>China: 通用规范汉字表</source>
+        <translation>Chine : caractères normalisés d’usage général (通用规范汉字表)</translation>
+    </message>
+    <message>
+        <source>Japan: 常用漢字表</source>
+        <translation>Japon : kanji d’usage courant (常用漢字表)</translation>
+    </message>
+    <message>
+        <source>Japan: 人名用漢字</source>
+        <translation>Japon : kanji pour les noms de personne (人名用漢字)</translation>
+    </message>
+    <message>
+        <source>Korea: 한문 교육용 기초 한자</source>
+        <translation>Corée : hanja de base pour l’enseignement (한문 교육용 기초 한자)</translation>
+    </message>
+    <message>
+        <source>Korea: 인명용 한자</source>
+        <translation>Corée : hanja pour les noms de personne (인명용 한자)</translation>
+    </message>
+    <message>
+        <source>Taiwan: 常用國字標準字體表</source>
+        <translation>Taïwan : caractères nationaux courants (常用國字標準字體表)</translation>
+    </message>
+    <message>
+        <source>Hong Kong: 常用字字形表</source>
+        <translation>Hong Kong : formes des caractères courants (常用字字形表)</translation>
+    </message>
 </context>
 <context>
     <name>mozc::gui::LayoutAdjustDialog</name>

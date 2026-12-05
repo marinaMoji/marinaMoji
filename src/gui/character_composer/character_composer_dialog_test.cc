@@ -729,7 +729,8 @@ TEST_F(CharacterComposerDialogTest, VariantsChipsIncludeUndrawable) {
   ASSERT_TRUE(table.ok());
   // char cp strokes pinyin ja_on ja_kun rs definition variants
   auto info = composer_ids::CharInfoTable::FromTsv(
-      "某\tU+67D0\t9\t\t\t\t\t\t" + (QStringLiteral("相 ") + kUndrawable).toStdString() + "\n");
+      "某\tU+67D0\t9\t\t\t\t\t\t" + (QStringLiteral("相 ") + kUndrawable).toStdString() + "\n" +
+      "相\tU+76F8\t9\t\t\t\t\t\t\t\t\t\t\t\thk kn jo jn cn\n");
   ASSERT_TRUE(info.ok());
   auto dialog = std::make_unique<CharacterComposerDialog>(
       std::make_unique<composer_ids::IdsTable>(*std::move(table)), QString(),
@@ -751,6 +752,9 @@ TEST_F(CharacterComposerDialogTest, VariantsChipsIncludeUndrawable) {
   ASSERT_NE(plain, nullptr);
   ASSERT_NE(missing, nullptr);
   EXPECT_EQ(plain->property("specimenKind").toString(), QStringLiteral("plain"));
+  // Fixed order, one letter per region; nothing for a character with no record.
+  EXPECT_EQ(plain->property("listLetters").toString(), QStringLiteral("CJKH"));
+  EXPECT_EQ(missing->property("listLetters").toString(), QString());
   EXPECT_EQ(missing->property("specimenKind").toString(),
             QStringLiteral("missingFont"));
 }

@@ -161,5 +161,14 @@ class BuildCharInfoTest(unittest.TestCase):
       self.assertEqual(b.add_glyphwiki_itaiji(rows, dump), 0)
 
 
+class ListCodesTest(unittest.TestCase):
+
+    def test_codes_keep_one_order_without_repeats(self):
+        row = {}
+        for code in ('hk', 'jo', 'cn', 'jo'):
+            b.add_code(row, code)
+        self.assertEqual(row['lists'], 'cn jo hk')
+
+
 if __name__ == '__main__':
   unittest.main()

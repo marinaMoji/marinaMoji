@@ -521,15 +521,103 @@ QString JoinDot(const QStringList &parts) {
   return parts.join(QStringLiteral("\u2009·\u2009"));
 }
 
+QColor PlateInkColor(bool dark);
+
+// The small grey letters under a variant chip: the regions on whose character
+// lists it is (CharInfo::lists). No letter means nothing is recorded, never that
+// a region does not use the character.
+struct ListMarks {
+  QString letters;
+  QStringList names;  // the matching lists, for the tooltip
+};
+
+ListMarks ListMarksFor(const std::string &lists) {
+  struct Entry {
+    const char *code;
+    char letter;
+    const char *name;
+  };
+  // In the order the letters are shown.
+  static constexpr Entry kEntries[] = {
+      {"cn", 'C', QT_TRANSLATE_NOOP("mozc::gui::CharacterComposerDialog",
+                                    "China: 通用规范汉字表")},
+      {"jo", 'J', QT_TRANSLATE_NOOP("mozc::gui::CharacterComposerDialog",
+                                    "Japan: 常用漢字表")},
+      {"jn", 'J', QT_TRANSLATE_NOOP("mozc::gui::CharacterComposerDialog",
+                                    "Japan: 人名用漢字")},
+      {"ke", 'K', QT_TRANSLATE_NOOP("mozc::gui::CharacterComposerDialog",
+                                    "Korea: 한문 교육용 기초 한자")},
+      {"kn", 'K', QT_TRANSLATE_NOOP("mozc::gui::CharacterComposerDialog",
+                                    "Korea: 인명용 한자")},
+      {"tw", 'T', QT_TRANSLATE_NOOP("mozc::gui::CharacterComposerDialog",
+                                    "Taiwan: 常用國字標準字體表")},
+      {"hk", 'H', QT_TRANSLATE_NOOP("mozc::gui::CharacterComposerDialog",
+                                    "Hong Kong: 常用字字形表")},
+  };
+  const QStringList codes =
+      FromUtf8(lists).split(QLatin1Char(' '), Qt::SkipEmptyParts);
+  ListMarks marks;
+  for (const Entry &entry : kEntries) {
+    if (!codes.contains(QLatin1String(entry.code))) continue;
+    const QChar letter = QLatin1Char(entry.letter);
+    if (!marks.letters.contains(letter)) marks.letters += letter;
+    marks.names += Tr(entry.name);
+  }
+  return marks;
+}
+
+// A chip of the Variants row. text() stays the character alone; the list
+// letters are painted in the bottom padding the stylesheet leaves for them.
+class VariantChipLabel : public QLabel {
+ public:
+  VariantChipLabel(const QString &text, const QString &letters, QWidget *parent)
+      : QLabel(text, parent), letters_(letters) {
+    setAlignment(Qt::AlignCenter);
+    setProperty("listLetters", letters_);
+    if (!letters_.isEmpty()) {
+      setMinimumWidth(
+          static_cast<int>(QFontMetricsF(LetterFont()).horizontalAdvance(
+              letters_)) +
+          8);
+    }
+  }
+
+ protected:
+  void paintEvent(QPaintEvent *event) override {
+    QLabel::paintEvent(event);
+    if (letters_.isEmpty()) return;
+    QPainter painter(this);
+    painter.setFont(LetterFont());
+    const bool plain = property("specimenKind").toString() ==
+                       QLatin1String(specimen_kind::kPlainName);
+    const bool dark = theme::IsDark();
+    painter.setPen(plain ? theme::Colors(dark).secondary
+                         : PlateInkColor(dark));
+    painter.drawText(rect().adjusted(0, 0, 0, -1),
+                     Qt::AlignHCenter | Qt::AlignBottom, letters_);
+  }
+
+ private:
+  static QFont LetterFont() {
+    QFont font = theme::UiFont(9);
+    font.setLetterSpacing(QFont::AbsoluteSpacing, 2.0);
+    return font;
+  }
+
+  const QString letters_;
+};
+
 // One chip in the Variants row (character or "old form: …" label).
 struct VariantChip {
   QString text;
   QString kind;  // specimen_kind name: plain / missingFont / svg
   QString tip;
+  ListMarks marks;
 };
 
-std::vector<VariantChip> FormatVariantChips(const composer_ids::CharInfo &info,
-                                            QFont *font) {
+std::vector<VariantChip> FormatVariantChips(
+    const composer_ids::CharInfo &info,
+    const composer_ids::CharInfoTable *table, QFont *font) {
   GlyphCoverage &coverage = Coverage();
   std::vector<VariantChip> chips;
   auto add_char = [&](const QString &ch, const QString &tip) {
@@ -547,6 +635,11 @@ std::vector<VariantChip> FormatVariantChips(const composer_ids::CharInfo &info,
               ? Tr("No installed font can draw this character.")
               : tip + QStringLiteral("\n") +
                     Tr("No installed font can draw this character.");
+    }
+    if (table != nullptr) {
+      if (const composer_ids::CharInfo *other = table->Find(ToUtf8(ch))) {
+        chip.marks = ListMarksFor(other->lists);
+      }
     }
     chips.push_back(std::move(chip));
   };
@@ -711,9 +804,10 @@ QString ComposerStylesheet(bool dark) {
       "  padding: 0; color: @@PLATE_INK@@; }"
       "QLabel#variantChip {"
       "  background: transparent; border: none; border-radius: 6px;"
-      "  padding: 2px 6px; margin: 0 4px 0 0; }"
+      "  padding: 2px 6px 13px 6px; margin: 0 4px 0 0; }"
       "QLabel#variantChip[specimenKind=\"plain\"] {"
-      "  background: transparent; color: @@TEXT@@; padding: 2px 4px 2px 0; }"
+      "  background: transparent; color: @@TEXT@@;"
+      "  padding: 2px 4px 13px 0; }"
       "QLabel#variantChip[specimenKind=\"svg\"] {"
       "  background: @@SVG_PLATE@@; color: @@PLATE_INK@@; }"
       "QLabel#variantChip[specimenKind=\"missingFont\"] {"
@@ -2545,7 +2639,7 @@ void CharacterComposerDialog::SetVariantsChips(
   }
   QFont variants_font = WideCoverageFirst(theme::UiFont(16));
   const std::vector<VariantChip> chips =
-      FormatVariantChips(*info, &variants_font);
+      FormatVariantChips(*info, char_info_.get(), &variants_font);
   if (chips.empty()) {
     variants_label_->setVisible(false);
     variants_value_->setVisible(false);
@@ -2556,7 +2650,8 @@ void CharacterComposerDialog::SetVariantsChips(
   variants_value_->setVisible(true);
   int missing = 0;
   for (const VariantChip &chip : chips) {
-    auto *label = new QLabel(chip.text, variants_value_);
+    auto *label = new VariantChipLabel(chip.text, chip.marks.letters,
+                                       variants_value_);
     label->setObjectName(QStringLiteral("variantChip"));
     label->setFont(variants_font);
     label->setProperty(
@@ -2569,6 +2664,11 @@ void CharacterComposerDialog::SetVariantsChips(
     label->setCursor(Qt::PointingHandCursor);
     label->installEventFilter(this);
     QString tip = chip.tip;
+    if (!chip.marks.names.isEmpty()) {
+      tip += (tip.isEmpty() ? QString() : QStringLiteral("\n")) +
+             Tr("Listed in:") + QStringLiteral("\n") +
+             chip.marks.names.join(QLatin1Char('\n'));
+    }
     tip += (tip.isEmpty() ? QString() : QStringLiteral("\n")) +
            Tr("Click to choose this character. Right-click to copy.");
     label->setToolTip(tip);

@@ -651,6 +651,38 @@
         <source>&quot;Prefer GlyphWiki drawings&quot; needs the curl program to download drawings, but curl was not found. Install curl to fetch drawings that are not already bundled or cached; the composer draws them locally meanwhile.</source>
         <translation>「GlyphWikiの字形を優先する」で字形をダウンロードするには curl が必要ですが、curl が見つかりませんでした。同梱データやキャッシュにない字形を取得するには、curl をインストールしてください。それまでは字形をローカルで描画します。</translation>
     </message>
+    <message>
+        <source>Listed in:</source>
+        <translation>収録されている表：</translation>
+    </message>
+    <message>
+        <source>China: 通用规范汉字表</source>
+        <translation>中国：通用規範漢字表（通用规范汉字表）</translation>
+    </message>
+    <message>
+        <source>Japan: 常用漢字表</source>
+        <translation>日本：常用漢字表</translation>
+    </message>
+    <message>
+        <source>Japan: 人名用漢字</source>
+        <translation>日本：人名用漢字</translation>
+    </message>
+    <message>
+        <source>Korea: 한문 교육용 기초 한자</source>
+        <translation>韓国：漢文教育用基礎漢字</translation>
+    </message>
+    <message>
+        <source>Korea: 인명용 한자</source>
+        <translation>韓国：人名用漢字</translation>
+    </message>
+    <message>
+        <source>Taiwan: 常用國字標準字體表</source>
+        <translation>台湾：常用国字標準字体表</translation>
+    </message>
+    <message>
+        <source>Hong Kong: 常用字字形表</source>
+        <translation>香港：常用字字形表</translation>
+    </message>
 </context>
 <context>
     <name>mozc::gui::LayoutAdjustDialog</name>

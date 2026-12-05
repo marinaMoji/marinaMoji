@@ -16,6 +16,7 @@ import collections
 import pathlib
 import re
 import sys
+import zipfile
 
 # Same coverage as data/kage/build_kage_data.py when --composer-blocks is set.
 COMPOSER_BLOCKS = [
@@ -248,6 +249,74 @@ def add_ivs_forms(rows: dict[int, dict[str, str]],
     return added
 
 
+# Regional character lists, recorded in |lists|. A code means the character is
+# positively on that list; an absent code means nothing is recorded, never that
+# the region does not use the character.
+LIST_CODES = ('cn', 'jo', 'jn', 'ke', 'kn', 'tw', 'hk')
+LIST_FIELDS = {
+    'kTGH': 'cn',
+    'kJoyoKanji': 'jo',
+    'kJinmeiyoKanji': 'jn',
+    'kKoreanEducationHanja': 'ke',
+    'kKoreanName': 'kn',
+    'kHKGlyph': 'hk',
+}
+TAIWAN_SOURCE = '常用國字標準字體表'
+
+
+def add_code(row: dict[str, str], code: str) -> None:
+    have = set(row.get('lists', '').split()) | {code}
+    row['lists'] = ' '.join(c for c in LIST_CODES if c in have)
+
+
+def add_unihan_lists(rows: dict[int, dict[str, str]],
+                     directory: pathlib.Path) -> int:
+    """Adds the Unihan list fields to |lists|, for rows that already exist.
+
+    A kJoyoKanji value of the form U+XXXX marks a stand-in for the listed
+    character XXXX, not a listed character, and is skipped.
+    """
+    added = set()
+    for path in sorted(directory.glob('Unihan_*.txt')):
+        with path.open(encoding='utf-8') as f:
+            for line in f:
+                parts = line.rstrip('\n').split('\t')
+                if len(parts) < 3 or parts[1] not in LIST_FIELDS:
+                    continue
+                if parts[1] == 'kJoyoKanji' and parts[2].startswith('U+'):
+                    continue
+                cp = parse_cp(parts[0])
+                if cp in rows:
+                    add_code(rows[cp], LIST_FIELDS[parts[1]])
+                    added.add(cp)
+    return len(added)
+
+
+def add_taiwan_list(rows: dict[int, dict[str, str]],
+                    directory: pathlib.Path) -> int:
+    """Adds 'tw' to |lists| from the 全字庫 (CNS11643) open data.
+
+    |directory| holds Properties.zip and MapingTables.zip from
+    data.gov.tw dataset 5961.
+    """
+    with zipfile.ZipFile(directory / 'Properties.zip') as z:
+        source = z.read('CNS_source.txt').decode('utf-8-sig')
+    common = [line.split('\t')[0] for line in source.splitlines()
+              if line.split('\t')[-1].startswith(TAIWAN_SOURCE)]
+    with zipfile.ZipFile(directory / 'MapingTables.zip') as z:
+        mapping = z.read('Unicode/CNS2UNICODE_Unicode BMP.txt').decode(
+            'utf-8-sig')
+    to_cp = dict(line.split('\t')[:2] for line in mapping.splitlines()
+                 if '\t' in line)
+    added = 0
+    for cns in common:
+        cp = int(to_cp[cns], 16)
+        if cp in rows:
+            add_code(rows[cp], 'tw')
+            added += 1
+    return added
+
+
 # Source Han regional forms (Adobe CMaps). Source Han Sans/Serif keep one glyph
 # pool for all five regions and one code point -> CID map per region, so two
 # regions draw a character the same way exactly when their CIDs are equal. As
@@ -390,7 +459,7 @@ def write_tsv(rows: dict[int, dict[str, str]], out: pathlib.Path,
               composer_blocks: bool) -> int:
     columns = ('char', 'cp', 'strokes', 'pinyin', 'ja_on', 'ja_kun', 'rs',
                'definition', 'variants', 'ja_kana', 'old_form', 'new_form',
-               'region_forms', 'ivs_forms')
+               'region_forms', 'ivs_forms', 'lists')
     n = 0
     with out.open('w', encoding='utf-8', newline='\n') as f:
         f.write('# Character display info for the marinaMoji character composer.\n')
@@ -422,6 +491,7 @@ def write_tsv(rows: dict[int, dict[str, str]], out: pathlib.Path,
                 'new_form': info.get('new_form', ''),
                 'region_forms': info.get('region_forms', ''),
                 'ivs_forms': info.get('ivs_forms', ''),
+                'lists': info.get('lists', ''),
             }
             f.write('\t'.join(cells[c] for c in columns) + '\n')
             n += 1
@@ -454,9 +524,17 @@ def main() -> None:
                          'README.md)')
     ap.add_argument('--glyphwiki-itaiji', type=pathlib.Path,
                     help='GlyphWiki dump_newest_only.txt (see README.md)')
+    ap.add_argument('--cns11643', type=pathlib.Path,
+                    help='directory with Properties.zip and MapingTables.zip '
+                         '(OGDL-Taiwan 1.0; see README.md)')
     args = ap.parse_args()
 
     rows = load_unihan(args.unihan)
+    added = add_unihan_lists(rows, args.unihan)
+    print(f'{added} characters on a Unihan list', file=sys.stderr)
+    if args.cns11643:
+        added = add_taiwan_list(rows, args.cns11643)
+        print(f'{added} characters on the Taiwan list', file=sys.stderr)
     if args.cjkvi_variants:
         added = add_cjkvi_variants(rows, args.cjkvi_variants)
         print(f'{added} cjkvi variant links added', file=sys.stderr)

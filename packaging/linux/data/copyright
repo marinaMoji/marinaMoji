@@ -93,7 +93,8 @@ Copyright: 1991-2026, Unicode, Inc. (Unihan data)
            2014, CJKVI Database (cjkvi-variants.txt pairs)
            mandel59 (tghb variants data, CC0-1.0)
            1990-2025, Adobe (Source Han regional-form data)
-License: Unicode-3.0 and GlyphWiki-Free-Data and MIT and BSD-3-Clause and CC0-1.0
+           數位發展部 (CNS11643 data, Taiwan common-character list)
+License: Unicode-3.0 and GlyphWiki-Free-Data and MIT and BSD-3-Clause and CC0-1.0 and OGDL-Taiwan-1.0
 Comment:
  Generated from the Unicode Unihan database, variant links taken from
  GlyphWiki glyph names, and the pairs in cjkvi-variants.txt
@@ -106,6 +107,14 @@ Comment:
  are not shipped). UNICODE_NOTICE.txt carries the notice the Unicode licence
  requires. The other
  tables in that repository are not included.
+ .
+ The lists column records regional character lists, from Unihan and, for
+ Taiwan, from data.gov.tw dataset 5961 under the Open Government Data License
+ (OGDL-Taiwan-1.0), with this attribution:
+ .
+ 數位發展部 2026 CNS11643中文標準交換碼全字庫(簡稱全字庫)
+ 此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。
+ 政府資料開放授權條款：https://data.gov.tw/license
 
 Files: usr/lib/marinamoji/character_composer/char_info_mj.tsv
 Copyright: IPA (Information-technology Promotion Agency, Japan)

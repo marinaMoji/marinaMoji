@@ -39,6 +39,7 @@ build script is BSD-3-Clause like the rest of marinaMoji tooling.
 | `region_forms` | which regions draw this character alike in Source Han, e.g. `CN JP\|HK TW\|KR` (groups split by `\|`, regions CN HK TW JP KR); empty when all regions that have the character agree |
 
 | `ivs_forms` | forms registered in the Unicode IVD, per collection: `A` Adobe-Japan1, `H` Hanyo-Denshi, `M` Moji_Joho, `S` MSARG, `K` KRName, e.g. `A3 H2 M4`; empty if none |
+| `lists` | regional character lists the character is on (see "Regional lists") |
 
 Empty fields are left blank. The file is generated; it is not hand-edited.
 
@@ -60,6 +61,32 @@ Optional: limit to the same blocks the composer draws by default:
 ```bash
 python3 build_char_info.py --unihan /path/to/Unihan --out char_info.tsv --composer-blocks
 ```
+
+## Regional lists
+
+`lists` says which regional character lists a character is on, space-separated.
+A code is a positive record; an absent code means nothing is recorded, never
+that a region does not use the character.
+
+| code | list | source |
+|------|------|--------|
+| `cn` | 通用规范汉字表 (2013) | Unihan `kTGH` |
+| `jo` | 常用漢字表 | Unihan `kJoyoKanji` (values `U+XXXX` mark a stand-in and are skipped) |
+| `jn` | 人名用漢字 | Unihan `kJinmeiyoKanji` |
+| `ke` | 한문 교육용 기초 한자 | Unihan `kKoreanEducationHanja` |
+| `kn` | 인명용 한자 | Unihan `kKoreanName` |
+| `tw` | 常用國字標準字體表 | 全字庫 (CNS11643) open data |
+| `hk` | 常用字字形表 | Unihan `kHKGlyph` |
+
+The Taiwan list comes from [data.gov.tw dataset 5961](https://data.gov.tw/dataset/5961)
+(數位發展部), used under the Open Government Data License, version 1.0
+(<https://data.gov.tw/license>): entries tagged 常用國字標準字體表 in
+`CNS_source.txt` (`Properties.zip`, SHA-256 `dd5275cbb7a75a4f3211623f47c2e5f90c0bc9f312d0513711a8cc00bdfc62bb`), converted with
+`Unicode/CNS2UNICODE_Unicode BMP.txt` (`MapingTables.zip`, SHA-256 `605cadc2074cb5399bf03a268ab1f66a52384f08acb27021178c13d041cb87d2`).
+Fetched 2026-12-05. Put both zips in a folder and add `--cns11643 /that/folder`.
+
+Only characters that already have a row are annotated. The composer shows the
+lists as letters (C J K T H) under the variant chips.
 
 ## IVD forms
 

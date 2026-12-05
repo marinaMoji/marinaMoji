@@ -31,6 +31,13 @@ TEST(CharInfoTableTest, ParsesRegionForms) {
   EXPECT_EQ(table->Find("骨")->region_forms, "CN KR|HK TW|JP");
 }
 
+TEST(CharInfoTableTest, ParsesLists) {
+  auto table = CharInfoTable::FromTsv(
+      "一\tU+4E00\t1\t\t\t\t\t\t\t\t\t\t\t\tcn jo tw\n");
+  ASSERT_TRUE(table.ok());
+  EXPECT_EQ(table->Find("一")->lists, "cn jo tw");
+}
+
 TEST(CharInfoTableTest, MjLinksAreOfferedBothWaysAfterMainVariants) {
   auto table = CharInfoTable::FromTsv(
       "礦\tU+7926\t\t\t\t\t\t\t\t\t\t\t\t\n"

@@ -50,7 +50,7 @@ absl::StatusOr<CharInfoTable> CharInfoTable::FromTsv(std::string_view tsv) {
     const std::vector<std::string_view> cols =
         absl::StrSplit(line, '\t', absl::AllowEmpty());
     // char cp strokes pinyin ja_on ja_kun rs definition variants ja_kana old_form
-    // new_form region_forms ivs_forms
+    // new_form region_forms ivs_forms lists
     if (cols.size() < 2 || cols[0].empty()) {
       return absl::InvalidArgumentError(
           "char_info.tsv line needs at least char and cp");
@@ -69,6 +69,7 @@ absl::StatusOr<CharInfoTable> CharInfoTable::FromTsv(std::string_view tsv) {
     info.new_form = Cell(cols, 11);
     info.region_forms = Cell(cols, 12);
     info.ivs_forms = Cell(cols, 13);
+    info.lists = Cell(cols, 14);
     table.by_char_[std::string(cols[0])] = std::move(info);
   }
   return table;

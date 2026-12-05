@@ -37,6 +37,11 @@ struct CharInfo {
   // Ideographic Variation Database forms per collection, e.g. "A3 H2 M4"
   // (A Adobe-Japan1, H Hanyo-Denshi, M Moji_Joho, S MSARG, K KRName).
   std::string ivs_forms;
+  // Regional lists the character is on, space-separated: cn (通用规范汉字表),
+  // jo (常用漢字), jn (人名用漢字), ke (Korean education hanja), kn (Korean
+  // name hanja), tw (常用國字), hk (常用字字形表). An absent code means
+  // nothing is recorded.
+  std::string lists;
 };
 
 class CharInfoTable {
