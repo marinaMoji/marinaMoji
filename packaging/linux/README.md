@@ -156,6 +156,14 @@ Local / non-tag builds still use whatever is in the tree (useful for
 day-to-day development). The Mozc four-part engine version in `version.bzl`
 stays separate (IPC / installer PE metadata).
 
+## Release gates
+
+A release is published only if, on the files being published, `lintian` reports
+no errors or warnings and
+[`install_test_deb.sh`](install_test_deb.sh) passes on Ubuntu 24.04 and Debian
+trixie (amd64 and arm64), and the Fedora and Arch builds and install tests pass.
+Unit tests run in `linux.yaml` and do not block publishing.
+
 ## Fedora and Arch packages
 
 [`distro.yaml`](../../.github/workflows/distro.yaml) builds them from source and

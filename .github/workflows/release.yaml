@@ -566,12 +566,54 @@ jobs:
             --package marinamoji-fcitx5 \
             --output-dir dist
 
+      # Same gate as linux.yaml, applied to the files that get published.
+      - name: lintian
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y lintian
+          lintian --display-info --show-overrides --fail-on error,warning dist/*.deb
+
       - name: upload artifacts
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
           name: marinaMoji-linux-${{ matrix.arch }}
           path: dist/*
           if-no-files-found: error
+
+  # The published .deb files must install and purge cleanly, as in linux.yaml.
+  install_test_debs:
+    needs: build_linux
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, arm64]
+        image: ['ubuntu:24.04', 'debian:trixie']
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          submodules: false
+          persist-credentials: false
+
+      - name: Download packages
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131  # v7.0.0
+        with:
+          name: marinaMoji-linux-${{ matrix.arch }}
+          path: dist
+
+      - name: Install in ${{ matrix.image }}
+        run: |
+          docker run --rm -v "$PWD/dist:/dist:ro" \
+            -v "$PWD/packaging/linux/install_test_deb.sh:/test.sh:ro" \
+            '${{ matrix.image }}' bash /test.sh /dist
 
   # Fedora RPMs and Arch packages, built from source and install-tested.
   build_distros:
@@ -585,6 +627,7 @@ jobs:
       - build_macos
       - build_windows
       - build_linux
+      - install_test_debs
       - build_distros
     runs-on: ubuntu-24.04
     timeout-minutes: 10
