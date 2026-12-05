@@ -19,7 +19,7 @@ makedepends=('bazelisk' 'clang' 'lld' 'python' 'git' 'unzip' 'zip' 'pkgconf' 'ge
 options=('!debug' '!lto')
 conflicts=('marinamoji-fcitx5-bin')
 source=("marinaMoji-${_upver}.tar.gz::${url}/archive/refs/tags/v${_upver}.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('ac66fdde6d63ecc7ad1bdaa715c74b1efa3e97814231dba10d4e738bf2ce95c0')
 
 prepare() {
   # About and the update check read this; the tag carries an older value.
