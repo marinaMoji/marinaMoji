@@ -136,6 +136,16 @@ Then add "marinaMoji" in your desktop's input-source settings (or with
 `ibus-setup`). Packaging details:
 [packaging/linux/README.md](packaging/linux/README.md).
 
+**Fcitx5** (releases after v0.0.21): after registering the repository, install
+the addon, restart Fcitx5, then add "marinaMoji" in `fcitx5-configtool`. This
+also installs the `marinamoji` package, which holds the conversion server and
+tools.
+
+```bash
+sudo apt install marinamoji-fcitx5
+killall fcitx5; fcitx5 -d   # or log out and back in
+```
+
 **Manual `.deb`:** each
 [release](https://github.com/marinaMoji/marinaMoji/releases/latest) also
 attaches `marinamoji_<version>_<arch>.deb` if you prefer not to add the

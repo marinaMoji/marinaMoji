@@ -79,18 +79,25 @@ cp -f "${DEBS[@]}" "$POOL/"
 is_rc() { [[ "$(dpkg-deb -f "$1" Version)" =~ [-~+.]rc[0-9]*$ ]]; }
 
 # Repack a .deb with a new Version (control only; payload md5sums unchanged).
+# An exact dependency on marinamoji (= old version), as marinamoji-fcitx5 has,
+# moves with it: both packages are renumbered together.
 repack_deb_version() {
   local deb="$1" newver="$2"
-  local arch tmp out
+  local arch pkg oldver oldver_re tmp out
+  pkg="$(dpkg-deb -f "$deb" Package)"
+  oldver="$(dpkg-deb -f "$deb" Version)"
+  oldver_re="$(printf '%s' "$oldver" | sed 's/[.+]/\\&/g')"
   arch="$(dpkg-deb -f "$deb" Architecture)"
   tmp="$(mktemp -d)"
   dpkg-deb -R "$deb" "$tmp/root"
   # GNU sed (Ubuntu CI). Rewrites only the control Version field.
   sed -i "s/^Version: .*/Version: $newver/" "$tmp/root/DEBIAN/control"
-  out="$tmp/marinamoji_${newver}_${arch}.deb"
+  sed -i "/^Depends:/s/marinamoji (= $oldver_re)/marinamoji (= $newver)/" \
+    "$tmp/root/DEBIAN/control"
+  out="$tmp/${pkg}_${newver}_${arch}.deb"
   dpkg-deb --build --root-owner-group -Zxz "$tmp/root" "$out" >/dev/null
   rm -f "$deb"
-  mv "$out" "$POOL/marinamoji_${newver}_${arch}.deb"
+  mv "$out" "$POOL/${pkg}_${newver}_${arch}.deb"
   rm -rf "$tmp"
 }
 
@@ -246,6 +253,11 @@ echo "deb [signed-by=/usr/share/keyrings/marinamoji-archive-keyring.gpg] ${PAGES
 sudo apt update
 sudo apt install marinamoji
 ibus restart</pre>
+  <h2>Fcitx5</h2>
+  <p>For Fcitx5 (releases after 0.0.21), install the addon instead of restarting
+  IBus, restart Fcitx5, then add marinaMoji in <code>fcitx5-configtool</code>:</p>
+  <pre>sudo apt install marinamoji-fcitx5
+killall fcitx5; fcitx5 -d</pre>
   <p>To follow release candidates too, use <code>unstable</code> instead of
   <code>stable</code> in the <code>deb</code> line.</p>
   <p>See <a href="https://github.com/marinaMoji/marinaMoji#linux">README</a> and
