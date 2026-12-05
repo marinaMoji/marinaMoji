@@ -4,7 +4,7 @@
 # package for mozc_server and OpenCC tables.
 
 pkgname=marinamoji-fcitx5
-pkgver=0.0.22
+pkgver=0.0.22rc1
 pkgrel=1
 # pkgver cannot contain "-": 0.0.22rc1 here is the tag v0.0.22-rc1.
 _upver=$(printf '%s' "$pkgver" | sed -E 's/(rc|alpha|beta)/-\1/')
