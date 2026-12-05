@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-05T00:01:43+00:00",
+  "generated": "2026-12-05T09:22:08+00:00",
   "nodes": [
     {
       "id": "issue-104",
@@ -715,6 +715,26 @@
       "description_fr": null,
       "description_ja": null,
       "depends_on": "issue-140,issue-133,issue-161,issue-160,issue-139"
+    },
+    {
+      "id": "issue-186",
+      "ref": "marinaMoji/marinaMoji#186",
+      "github_url": "https://github.com/marinaMoji/marinaMoji/issues/186",
+      "state": "OPEN",
+      "status": "planned",
+      "milestone": null,
+      "assignee": null,
+      "progress": null,
+      "category": null,
+      "type": "capability",
+      "layer": null,
+      "title_en": "Distribution via Fedora repository",
+      "title_fr": "Distribution via Fedora repository",
+      "title_ja": "Distribution via Fedora repository",
+      "description_en": null,
+      "description_fr": null,
+      "description_ja": null,
+      "depends_on": null
     },
     {
       "id": "plugin-12",
