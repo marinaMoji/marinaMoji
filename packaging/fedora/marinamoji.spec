@@ -14,7 +14,7 @@
 %global debug_package %{nil}
 
 Name:           marinamoji
-Version:        0.0.22~rc1
+Version:        0.0.22~rc2
 Release:        1%{?dist}
 Summary:        Japanese input method for classical and literary Japanese (IBus)
 
@@ -205,6 +205,9 @@ echo "marinamoji-fcitx5: restart Fcitx5 after removal so the addon is unloaded."
 
 
 %changelog
+* Sat Dec 05 2026 Daniel Patrick Morgan <daniel.morgan@college-de-france.fr> - 0.0.22~rc2-1
+- Update to 0.0.22~rc2.
+
 * Sat Dec 05 2026 Daniel Patrick Morgan <daniel.morgan@college-de-france.fr> - 0.0.22~rc1-1
 - Update to 0.0.22~rc1.
 

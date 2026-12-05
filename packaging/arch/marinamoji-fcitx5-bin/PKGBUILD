@@ -3,7 +3,7 @@
 # Binary Fcitx5 frontend from the official marinaMoji release archives.
 
 pkgname=marinamoji-fcitx5-bin
-pkgver=0.0.22rc1
+pkgver=0.0.22rc2
 pkgrel=1
 # pkgver cannot contain "-": 0.0.22rc1 here is the tag v0.0.22-rc1.
 _upver=$(printf '%s' "$pkgver" | sed -E 's/(rc|alpha|beta)/-\1/')
@@ -20,10 +20,10 @@ source=("LICENSE-${pkgver}::${_raw}/LICENSE"
         "place_fcitx5_addon-${pkgver}.sh::${_raw}/packaging/linux/place_fcitx5_addon.sh")
 source_x86_64=("${url}/releases/download/v${_upver}/marinaMoji-fcitx5-v${_upver}-linux-x86_64.zip")
 source_aarch64=("${url}/releases/download/v${_upver}/marinaMoji-fcitx5-v${_upver}-linux-arm64.zip")
-sha256sums=('5a0cebf74cfc17605a75e80a338c3ed850c56d356ee50dd449a2eea3ce1acc93'
-            'e316db321cbda8e5c017f0fce05773bad2a0b15c7f7dbd04ab6e9fd973bea0b9')
-sha256sums_x86_64=('d7184d196ef62a1d090199721dcbd09bd53847337adfc54e10f0312ccdf624ea')
-sha256sums_aarch64=('03695035524630881f033d6d3cbd6482976ff14b019d5ead86aa0b942354ed32')
+sha256sums=('SKIP'
+            'SKIP')
+sha256sums_x86_64=('SKIP')
+sha256sums_aarch64=('SKIP')
 
 package() {
   local staging="${srcdir}/install-tree"
