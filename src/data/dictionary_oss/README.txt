@@ -34,6 +34,11 @@ used for Google Japanese Input. The differences are as follows:
   国立国会図書館), reusable with the source credited:
     https://id.ndl.go.jp/information/use_en/
   marinaMoji selected the people, added spellings with づ and assigned costs.
+- dictionary_jmnedict_historical.tsv also holds titles and readings of old books
+  and calendar systems, and dictionary_experimental.tsv era names, emperors and
+  court titles, from Japanese Wikipedia (https://ja.wikipedia.org/), written by
+  its contributors, CC BY-SA 4.0. marinaMoji selected the entries and assigned
+  parts of speech and costs.
 
 You can add zip code dictionary by follows:
 1. Download zip code data from http://www.post.japanpost.jp/zipcode/download.html

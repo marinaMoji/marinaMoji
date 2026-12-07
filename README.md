@@ -206,7 +206,7 @@ Mozc keep Mozc's licence. The file list is in
 ### JMdict and JMnedict
 
 The optional "experimental vocabulary", "additional words from JMdict" and
-"historical names from JMnedict" dictionaries
+"historical names and book titles" dictionaries
 ([dictionary_experimental.tsv](src/data/dictionary_oss/dictionary_experimental.tsv),
 [dictionary_jmdict_words.tsv](src/data/dictionary_oss/dictionary_jmdict_words.tsv),
 [dictionary_jmnedict_historical.tsv](src/data/dictionary_oss/dictionary_jmnedict_historical.tsv))
@@ -223,6 +223,14 @@ The "historical names" dictionary also includes names and readings from
 [Web NDL Authorities](https://id.ndl.go.jp/auth/ndla/) (National Diet Library,
 国立国会図書館), reused with attribution under their
 [terms](https://id.ndl.go.jp/information/use_en/).
+
+### Japanese Wikipedia
+
+The "historical names" dictionary also includes titles and readings of old books
+and calendar systems, and the experimental dictionary includes era names,
+emperors and court titles, from [Japanese Wikipedia](https://ja.wikipedia.org/),
+written by its contributors and licensed under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 ### [src/kage/](src/kage)
 

@@ -24,18 +24,21 @@ while focused (IBus does not say which program it is typing into).
 
 ### Optional dictionary: additional words from JMdict
 
-About 114,800 words from JMdict (7 December 2026) that the stock dictionary
+About 114,400 words from JMdict (7 December 2026) that the stock dictionary
 lacks: mostly nouns, with suru nouns, na-adjectives, adverbs, about 3,600 verbs
 and 500 i-adjectives. **Off by default**; turn it on in Preferences under
-Dictionaries. With it on, passing quality regression cases go from 524 to 534 of
-683 (12 fixed, 2 broken), and the engine data grows by about 1.8 MB.
+Dictionaries. Words JMdict marks mainly as vulgar, derogatory or X-rated are left
+out. How common most of its words are is judged from Japanese Wikipedia.
+With it on, passing quality regression cases go from 524 to 535 of 683 (12 fixed,
+1 broken), and the engine data grows by about 1.8 MB.
 
-### Optional dictionary: historical names (JMnedict and NDL)
+### Optional dictionary: historical names and book titles
 
-About 5,350 names the stock dictionary lacks: people from before 1868 (about 820
-from JMnedict and 4,370 from the National Diet Library's authority data, the
-latter limited to people with a Wikidata entry), 94 older works and 66 deities
-and legends. **Off by default**, with its own box under Dictionaries.
+About 7,000 entries the stock dictionary lacks: people from before 1868 (about
+820 from JMnedict and 4,370 from the National Diet Library's authority data, the
+latter limited to people with a Wikidata entry), about 1,700 titles of old books
+and calendar systems from Japanese Wikipedia, 94 older works from JMnedict and 66
+deities and legends. **Off by default**, with its own box under Dictionaries.
 
 ### Dictionary weight sliders
 

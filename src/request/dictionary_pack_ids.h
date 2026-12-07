@@ -48,7 +48,7 @@ inline constexpr DictionaryPackId kDictionaryPackIds[] = {
     },
     {
         .id = "jmnedict_historical",
-        .display_name = "Historical names (JMnedict and NDL)",
+        .display_name = "Historical names and book titles",
         .default_enabled = false,
     },
 };

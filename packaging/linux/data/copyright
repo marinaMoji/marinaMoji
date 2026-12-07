@@ -183,7 +183,9 @@ Comment:
  derived from JMdict and JMnedict, used under the EDRDG licence
  (https://www.edrdg.org/edrdg/licence.html), CC-BY-SA-4.0. They also include
  names from Web NDL Authorities (National Diet Library), reused with
- attribution (https://id.ndl.go.jp/information/use_en/).
+ attribution (https://id.ndl.go.jp/information/use_en/), and book titles, era
+ names, emperors and court titles from Japanese Wikipedia
+ (https://ja.wikipedia.org/), by its contributors, CC-BY-SA-4.0.
  .
  These binaries are statically linked and compiled from Bazel-fetched
  sources, so the licenses above are the union of what is built into them;
