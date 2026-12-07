@@ -794,6 +794,7 @@ mozc_cc_library(
         "//base/win32:wide_char",
         "//base/win32:win_util",
         "//client:client_interface",
+        "//composer_ids:composer_result",
         "//protocol:candidate_window_cc_proto",
         "//protocol:commands_cc_proto",
         "//win32/base:conversion_mode_util",

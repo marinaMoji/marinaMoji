@@ -73,6 +73,19 @@ std::optional<std::string> ReadComposerResult(std::string_view path);
 // Full SVG text from |path|, or nullopt if missing/empty/unreadable.
 std::optional<std::string> ReadComposerSvgResult(std::string_view path);
 
+// Direct input is not available inside the composer. The input method has to
+// know that it is typing there:
+//
+// Linux: IBus does not say which program has the focus, so the composer leaves
+// a marker file, holding its process id, while one of its windows is focused.
+std::string FocusMarkerPath();
+void SetComposerFocused(bool focused);
+// False if there is no marker, or the process that wrote it is gone.
+bool IsComposerFocused();
+
+// Windows: the text service runs inside the composer's own process. True there.
+bool IsComposerProcess();
+
 }  // namespace composer_ids
 }  // namespace mozc
 

@@ -174,6 +174,9 @@ class MozcEngine : public EngineInterface {
   // unfocused (character composer). LibreOffice often takes longer than the
   // toolbar's short retry window to hand focus back.
   void MaybeFlushPendingToolbarCommit(IbusEngineWrapper* engine);
+  // Turns the IME on while the character composer has the focus, and off again
+  // afterwards if it was off before.
+  void SyncComposerInputMode(IbusEngineWrapper* engine);
 
   // marinaMoji: g_timeout for IME-menu odoriji when focus never bounces.
   void ScheduleOdorijiDeferredShowTimeout();
@@ -250,6 +253,7 @@ class MozcEngine : public EngineInterface {
   // True between FocusIn and FocusOut. The character composer steals focus, so
   // CommitToolbarText must wait until this is true again before inserting.
   bool engine_focused_ = false;
+  bool composer_turned_ime_on_ = false;
   // Character (or other toolbar text) waiting for the next FocusIn. Cleared on
   // successful commit, Disable, or when older than the grace below.
   std::string pending_toolbar_commit_;

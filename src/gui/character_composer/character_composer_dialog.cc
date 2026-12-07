@@ -1984,6 +1984,7 @@ CharacterComposerDialog::CharacterComposerDialog(
   BuildUi(data_directory);
   ApplyTheme();
   OnLayoutChanged();
+  ids_edit_->setFocus();
 }
 
 void CharacterComposerDialog::changeEvent(QEvent *event) {
@@ -2347,6 +2348,8 @@ void CharacterComposerDialog::BuildUi(const QString &data_directory) {
   containing_edit_ = new QLineEdit(this);
   containing_edit_->setObjectName(QStringLiteral("containing_edit"));
   containing_edit_->setPlaceholderText(Tr("Enter components"));
+  break_apart_edit_->installEventFilter(this);
+  containing_edit_->installEventFilter(this);
   find_button_ = new QPushButton(Tr("Find"), this);
   find_button_->setObjectName(QStringLiteral("secondaryButton"));
   find_button_->setAutoDefault(false);
@@ -2521,6 +2524,8 @@ void CharacterComposerDialog::BuildUi(const QString &data_directory) {
   connect(clear_button_, &QPushButton::clicked, this, [this]() {
     ActivateComposition();
     editor_->Clear();
+    // The IDS box may still have the focus, which normally holds off the sync.
+    SyncIdsEditFromEditor(/*force=*/true);
   });
   connect(close_button_, &QPushButton::clicked, this, &QDialog::reject);
 
@@ -2764,6 +2769,22 @@ void CharacterComposerDialog::OnClearSearchSelection() {
 }
 
 bool CharacterComposerDialog::eventFilter(QObject *watched, QEvent *event) {
+  // Tab and Shift+Tab go round the three text fields, past the buttons.
+  if (event->type() == QEvent::KeyPress) {
+    QLineEdit *const fields[] = {ids_edit_, break_apart_edit_, containing_edit_};
+    const int key = static_cast<QKeyEvent *>(event)->key();
+    for (int i = 0; i < 3; ++i) {
+      if (watched != fields[i]) continue;
+      if (key == Qt::Key_Tab) {
+        fields[(i + 1) % 3]->setFocus(Qt::TabFocusReason);
+        return true;
+      }
+      if (key == Qt::Key_Backtab) {
+        fields[(i + 2) % 3]->setFocus(Qt::BacktabFocusReason);
+        return true;
+      }
+    }
+  }
   if (watched == ids_edit_ && event->type() == QEvent::FocusIn) {
     ActivateComposition();
   }
@@ -2835,8 +2856,18 @@ void CharacterComposerDialog::UpdatePaletteHighlight() {
 void CharacterComposerDialog::SyncIdsEditFromEditor(bool force) {
   if (ids_edit_ == nullptr || applying_ids_edit_) return;
   if (!force && ids_edit_->hasFocus()) return;
+  // Nothing chosen yet (the default layout, no components): leave the box
+  // blank, so it can be typed into straight away.
+  const auto &parts = editor_->parts();
+  const bool untouched =
+      editor_->op() == "⿰" &&
+      std::all_of(parts.begin(), parts.end(), [](const auto &part) {
+        return part.kind == composer_ids::ComposerSlot::Kind::kLeaf &&
+               part.input.empty();
+      });
   const QString draft =
-      FromUtf8(composer_ids::DraftIds(editor_->op(), editor_->parts()));
+      untouched ? QString()
+                : FromUtf8(composer_ids::DraftIds(editor_->op(), parts));
   if (ids_edit_->text() != draft) ids_edit_->setText(draft);
 }
 

@@ -69,6 +69,9 @@ class MozcState : public InputContextProperty {
   void SelectCandidate(int idx);
   void Reset();
   void FocusIn();
+  // Turns the IME on while the character composer has the focus, and off again
+  // afterwards if it was off before.
+  void SyncComposerInputMode();
   void FocusOut(const InputContextEvent& event);
   bool Paging(bool prev);
 

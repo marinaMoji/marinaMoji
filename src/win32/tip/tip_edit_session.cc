@@ -46,6 +46,7 @@
 #include "base/win32/wide_char.h"
 #include "base/win32/win_util.h"
 #include "client/client_interface.h"
+#include "composer_ids/composer_result.h"
 #include "protocol/candidate_window.pb.h"
 #include "protocol/commands.pb.h"
 #include "win32/base/conversion_mode_util.h"
@@ -172,6 +173,12 @@ class AsyncSetFocusEditSessionImpl final
 
 bool OnUpdateOnOffModeAsync(TipTextService* text_service, ITfContext* context,
                             bool open) {
+  // marinaMoji: no Direct input inside the character composer. Whatever closed
+  // the IME (Hankaku/Zenkaku, the language bar, ...), open it again.
+  if (!open && composer_ids::IsComposerProcess()) {
+    return TipStatus::SetIMEOpen(text_service->GetThreadManager(),
+                                 text_service->GetClientID(), true);
+  }
   // marinaMoji: ignore transient IME-off while the Symbols Palette (character
   // composer) is open. Palette UI can briefly report open/close=false without
   // the user choosing Direct; honouring it snaps the toolbar to Direct.
@@ -266,6 +273,9 @@ class AsyncSwitchInputModeEditSessionImpl final
 
 bool OnSwitchInputModeAsync(TipTextService* text_service, ITfContext* context,
                             bool open, uint32_t native_mode) {
+  if (!open && composer_ids::IsComposerProcess()) {
+    return true;
+  }
   auto edit_session = MakeComPtr<AsyncSwitchInputModeEditSessionImpl>(
       text_service, context, open, native_mode);
 
@@ -820,6 +830,10 @@ bool TipEditSession::OnRendererCallbackAsync(TipTextService* text_service,
       return OnSessionCommandAsync(text_service, context, command);
     }
     case SessionCommand::TURN_OFF_IME:
+      if (composer_ids::IsComposerProcess()) {
+        return true;
+      }
+      [[fallthrough]];
     case SessionCommand::TOGGLE_TRADITIONAL_KANJI:
     case SessionCommand::TOGGLE_LIVE_CONVERSION:
     case SessionCommand::LAUNCH_WORD_REGISTER_DIALOG: {

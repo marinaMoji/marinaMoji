@@ -155,6 +155,28 @@ TEST_F(CharacterComposerDialogTest, StartsWithTwoEmptyBoxesAndInsertDisabled) {
   EXPECT_FALSE(Button(dialog.get(), "Insert")->isEnabled());
 }
 
+TEST_F(CharacterComposerDialogTest, IdsBoxStartsBlankAndTabGoesRoundTheTextFields) {
+  auto dialog = MakeDialog();
+  auto *ids = dialog->findChild<QLineEdit *>(QStringLiteral("ids_edit"));
+  auto *decompose = dialog->findChild<QLineEdit *>(QStringLiteral("break_apart_edit"));
+  auto *find = dialog->findChild<QLineEdit *>(QStringLiteral("containing_edit"));
+  EXPECT_TRUE(ids->text().isEmpty());
+  EXPECT_EQ(dialog->focusWidget(), ids);
+
+  const auto press = [&dialog](Qt::Key key) {
+    QKeyEvent event(QEvent::KeyPress, key, Qt::NoModifier);
+    QApplication::sendEvent(dialog->focusWidget(), &event);
+  };
+  press(Qt::Key_Tab);
+  EXPECT_EQ(dialog->focusWidget(), decompose);
+  press(Qt::Key_Tab);
+  EXPECT_EQ(dialog->focusWidget(), find);
+  press(Qt::Key_Tab);
+  EXPECT_EQ(dialog->focusWidget(), ids);
+  press(Qt::Key_Backtab);
+  EXPECT_EQ(dialog->focusWidget(), find);
+}
+
 TEST_F(CharacterComposerDialogTest, FillingBothBoxesFindsTheEncodedCharacter) {
   auto dialog = MakeDialog();
   auto edits = Edits(dialog.get());

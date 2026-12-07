@@ -12,6 +12,7 @@
 #include "absl/status/status.h"
 #include "absl/status/statusor.h"
 #include "absl/strings/ascii.h"
+#include "absl/strings/numbers.h"
 #include "absl/strings/str_cat.h"
 #include "base/file_util.h"
 #include "base/strings/unicode.h"
@@ -23,6 +24,9 @@
 #include <shlobj.h>
 
 #include "base/win32/wide_char.h"
+#else  // _WIN32
+#include <signal.h>
+#include <unistd.h>
 #endif  // _WIN32
 
 namespace mozc {
@@ -263,6 +267,45 @@ std::optional<std::string> ReadComposerSvgResult(std::string_view path) {
     return std::nullopt;
   }
   return std::string(text);
+}
+
+std::string FocusMarkerPath() {
+  return FileUtil::JoinPath(SystemUtil::GetUserProfileDirectory(),
+                            "character_composer_focus");
+}
+
+void SetComposerFocused(bool focused) {
+#ifndef _WIN32
+  if (focused) {
+    FileUtil::SetContents(FocusMarkerPath(), absl::StrCat(::getpid()))
+        .IgnoreError();
+  } else {
+    FileUtil::Unlink(FocusMarkerPath()).IgnoreError();
+  }
+#endif  // !_WIN32
+}
+
+bool IsComposerFocused() {
+#ifdef _WIN32
+  return false;
+#else   // _WIN32
+  const absl::StatusOr<std::string> contents =
+      FileUtil::GetContents(FocusMarkerPath());
+  int pid = 0;
+  return contents.ok() && absl::SimpleAtoi(*contents, &pid) && pid > 1 &&
+         ::kill(pid, 0) == 0;
+#endif  // _WIN32
+}
+
+bool IsComposerProcess() {
+#ifdef _WIN32
+  static const bool is_composer =
+      std::wstring_view(::GetCommandLineW())
+          .find(L"--mode=character_composer") != std::wstring_view::npos;
+  return is_composer;
+#else   // _WIN32
+  return false;
+#endif  // _WIN32
 }
 
 }  // namespace composer_ids

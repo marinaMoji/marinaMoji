@@ -55,6 +55,7 @@
 
 #include "absl/log/log.h"
 #include "absl/strings/strip.h"
+#include "absl/strings/match.h"
 #include "absl/strings/string_view.h"
 #include "base/const.h"
 #include "base/file_util.h"
@@ -619,6 +620,9 @@ std::optional<CompositionMode> LoadLastCompositionMode() {
                 allowClearWithoutPreedit:(BOOL)allowClearWithoutPreedit;
 - (void)flushCompositionBeforeDeactivate:(id)sender;
 - (void)resetLayoutDeadKey;
+- (BOOL)isDirectInputBlocked;
+- (CompositionMode)allowedMode:(CompositionMode)mode;
+- (void)persistMode;
 - (NSAttributedString *)composedStringSnapshot;
 - (NSRange)markedTextSelectionRange;
 @end
@@ -1060,6 +1064,11 @@ std::optional<CompositionMode> LoadLastCompositionMode() {
       persisted.has_value()) {
     mode_ = *persisted;
   }
+  if ([self isDirectInputBlocked] && mode_ == mozc::commands::DIRECT) {
+    mode_ = mozc::commands::HIRAGANA;
+    lastDisplayModeId_.clear();
+    [self switchDisplayMode];
+  }
   [self refreshModeFromServer:sender];
   [self syncServerActivationIfNeeded:sender];
   if (mozc::mac::MozcToolbarNeedsReshowAfterPaletteClose()) {
@@ -1167,6 +1176,20 @@ std::optional<CompositionMode> LoadLastCompositionMode() {
     [super setValue:value forTag:tag client:sender];
     return;
   }
+  if ([self isDirectInputBlocked]) {
+    // Picked in the input menu or with 英数: put the indicator back.
+    [super setValue:value forTag:tag client:sender];
+    __weak MozcImkInputController *weakSelf = self;
+    dispatch_async(dispatch_get_main_queue(), ^{
+      MozcImkInputController *strongSelf = weakSelf;
+      if (strongSelf == nil) {
+        return;
+      }
+      strongSelf->lastDisplayModeId_.clear();
+      [strongSelf switchDisplayMode];
+    });
+    return;
+  }
   if (mozc::mac::MozcImkShouldSuppressSetValueDirect()) {
     [super setValue:value forTag:tag client:sender];
     return;
@@ -1177,7 +1200,7 @@ std::optional<CompositionMode> LoadLastCompositionMode() {
                 << " -> DIRECT";
     }
     mode_ = mozc::commands::DIRECT;
-    PersistLastCompositionMode(mode_);
+    [self persistMode];
     mozc::mac::MozcToolbarShow(mozcClient_.get(), mode_);
     [self syncServerDeactivationIfNeeded:sender];
   }
@@ -1187,6 +1210,37 @@ std::optional<CompositionMode> LoadLastCompositionMode() {
 }
 
 #pragma mark internal methods
+
+// The character composer is all text fields for Japanese and Chinese, so Direct
+// input is not available there.
+- (BOOL)isDirectInputBlocked {
+  return absl::EndsWith(clientBundle_, ".CharacterComposer");
+}
+
+// |mode| as this client may have it. When Direct is refused, the converter is
+// switched back on after the current event, in case |mode| came from it.
+- (CompositionMode)allowedMode:(CompositionMode)mode {
+  if (mode != mozc::commands::DIRECT || ![self isDirectInputBlocked]) {
+    return mode;
+  }
+  const CompositionMode kept =
+      mode_ == mozc::commands::DIRECT ? mozc::commands::HIRAGANA : mode_;
+  __weak MozcImkInputController *weakSelf = self;
+  dispatch_async(dispatch_get_main_queue(), ^{
+    SessionCommand command;
+    command.set_type(SessionCommand::TURN_ON_IME);
+    command.set_composition_mode(kept);
+    [weakSelf sendCommand:command];
+  });
+  return kept;
+}
+
+// What other applications are restored to; the composer's own mode stays in it.
+- (void)persistMode {
+  if (![self isDirectInputBlocked]) {
+    PersistLastCompositionMode(mode_);
+  }
+}
 
 - (void)refreshModeFromServer:(id)sender {
   SessionCommand command;
@@ -1212,7 +1266,7 @@ std::optional<CompositionMode> LoadLastCompositionMode() {
   if (ShouldPreserveClientCompositionMode(output, mode_, new_mode)) {
     new_mode = mode_;
   }
-  mode_ = new_mode;
+  mode_ = [self allowedMode:new_mode];
   mozc::mac::MozcToolbarShow(mozcClient_.get(), mode_);
   mozc::mac::MozcToolbarUpdate(output, mode_);
   [self updateImeMenuState:&output];
@@ -1419,11 +1473,14 @@ std::optional<CompositionMode> LoadLastCompositionMode() {
 }
 
 - (BOOL)dispatchLeftShiftAlone:(const KeyEvent &)keyEvent client:(id)sender {
+  if ([self isDirectInputBlocked]) {
+    return NO;  // its only job is the Direct toggle
+  }
   const BOOL serverActivated = [self isConverterSessionActivated];
   const BOOL inDirect =
       (mode_ == mozc::commands::DIRECT) || !serverActivated;
   if (!inDirect) {
-    PersistLastCompositionMode(mode_);
+    [self persistMode];
   }
 
   KeyEvent key = keyEvent;
@@ -1441,7 +1498,7 @@ std::optional<CompositionMode> LoadLastCompositionMode() {
   if (output.has_mode() && output.mode() == mozc::commands::DIRECT &&
       mode_ != mozc::commands::DIRECT) {
     mode_ = mozc::commands::DIRECT;
-    PersistLastCompositionMode(mode_);
+    [self persistMode];
     mozc::mac::MozcToolbarShow(mozcClient_.get(), mode_);
   } else if (output.consumed() && output.has_status() &&
              output.status().activated() &&
@@ -1449,7 +1506,7 @@ std::optional<CompositionMode> LoadLastCompositionMode() {
     CompositionMode new_mode = EffectiveCompositionMode(output, mode_);
     if (new_mode != mozc::commands::DIRECT) {
       mode_ = new_mode;
-      PersistLastCompositionMode(mode_);
+      [self persistMode];
       mozc::mac::MozcToolbarShow(mozcClient_.get(), mode_);
     }
   }
@@ -1572,9 +1629,12 @@ std::optional<CompositionMode> LoadLastCompositionMode() {
 
 // Mode changes to direct and clean up the status.
 - (void)switchModeToDirect:(id)sender {
+  if ([self isDirectInputBlocked]) {
+    return;
+  }
   mode_ = mozc::commands::DIRECT;
   [self resetLayoutDeadKey];
-  PersistLastCompositionMode(mode_);
+  [self persistMode];
   DLOG(INFO) << "Mode switch: HIRAGANA, KATAKANA, etc. -> DIRECT";
   KeyEvent keyEvent;
   Output output;
@@ -1595,6 +1655,9 @@ std::optional<CompositionMode> LoadLastCompositionMode() {
   }
 
   if (new_mode == mozc::commands::DIRECT) {
+    if ([self isDirectInputBlocked]) {
+      return;
+    }
     // Turn off the IME and commit the composing text.
     DLOG(INFO) << "Mode switch: HIRAGANA, KATAKANA, etc. -> DIRECT";
     KeyEvent keyEvent;
@@ -1610,7 +1673,7 @@ std::optional<CompositionMode> LoadLastCompositionMode() {
     }
     mode_ = mozc::commands::DIRECT;
     [self resetLayoutDeadKey];
-    PersistLastCompositionMode(mode_);
+    [self persistMode];
     return;
   }
 
@@ -1632,7 +1695,7 @@ std::optional<CompositionMode> LoadLastCompositionMode() {
   Output output;
   mozcClient_->SendCommand(command, &output);
   mode_ = new_mode;
-  PersistLastCompositionMode(mode_);
+  [self persistMode];
 }
 
 - (void)switchDisplayMode {
@@ -1928,6 +1991,7 @@ bool IsConfigOnlySessionOutput(const Output &output) {
       if (ShouldPreserveClientCompositionMode(*output, mode_, new_mode)) {
         new_mode = mode_;
       }
+      new_mode = [self allowedMode:new_mode];
       const bool mode_changed = new_mode != mode_;
       mode_ = new_mode;
       mozc::mac::MozcToolbarShow(mozcClient_.get(), mode_);
@@ -1998,13 +2062,14 @@ bool IsConfigOnlySessionOutput(const Output &output) {
     }
     // Do not allow HALF_ASCII with empty composition.  This should be
     // handled in the converter, but just in case.
+    new_mode = [self allowedMode:new_mode];
     if (new_mode != mode_) {
       if (MarinaImkTraceEnabled()) {
         LOG(INFO) << "[marinaImk] processOutput mode " << CompositionModeName(mode_)
                   << " -> " << CompositionModeName(new_mode);
       }
       mode_ = new_mode;
-      PersistLastCompositionMode(mode_);
+      [self persistMode];
       if (handlingKeyboardEvent_) {
         suppressSetValueUntil_ = [[NSDate date] timeIntervalSinceReferenceDate] + 0.2;
         // Keyboard-driven toggles skip |selectInputMode:|: it used to re-enter
@@ -2644,6 +2709,10 @@ bool IsConfigOnlySessionOutput(const Output &output) {
 
 #pragma mark ControllerCallback
 - (void)sendCommand:(const SessionCommand &)command {
+  // Toolbar, input menu and shortcuts all turn the IME off through here.
+  if (command.type() == SessionCommand::TURN_OFF_IME && [self isDirectInputBlocked]) {
+    return;
+  }
   Output output;
   if (!mozcClient_->SendCommand(command, &output)) {
     return;
