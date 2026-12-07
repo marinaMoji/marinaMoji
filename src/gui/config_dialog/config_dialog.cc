@@ -279,13 +279,13 @@ QString RunSilentUpdate(const QString &mode, QString *error) {
   QProcess process;
   process.start(exe, {QStringLiteral("--silent_update"), mode});
   if (!process.waitForStarted(5000) || !process.waitForFinished(30000)) {
-    *error = QStringLiteral("could not run %1").arg(exe);
+    *error = QObject::tr("could not run %1").arg(exe);
     return QString();
   }
   if (process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0) {
     *error = QString::fromUtf8(process.readAllStandardError()).trimmed();
     if (error->isEmpty()) {
-      *error = QStringLiteral("exit status %1").arg(process.exitCode());
+      *error = QObject::tr("exit status %1").arg(process.exitCode());
     }
     return QString();
   }
@@ -2705,6 +2705,27 @@ void ConfigDialog::RefinePreferencesControls() {
     grid->addWidget(buttons, 0, 1, 2, 1, Qt::AlignRight | Qt::AlignTop);
     grid->setColumnStretch(0, 1);
     grid->setColumnStretch(1, 0);
+  }
+
+  // The Learning label shares its row with a combo as wide as its longest
+  // choice, so a long translation has to wrap rather than be cut off.
+  constexpr int kLearningLabelMaxWidth = 300;
+  const int one_line = label_7->sizeHint().width();
+  if (one_line > kLearningLabelMaxWidth) {
+    label_7->setWordWrap(true);
+    label_7->setFixedWidth(kLearningLabelMaxWidth);
+    label_7->setMinimumHeight(label_7->heightForWidth(kLearningLabelMaxWidth));
+  }
+
+  // Pages have a fixed height, so opening or closing a disclosure has to
+  // remeasure, or the new text pushes the rows below into one another.
+  for (QPushButton* button : findChildren<QPushButton*>()) {
+    if (button->property("role").toString() == QLatin1String("disclosure")) {
+      connect(button, &QPushButton::toggled, this, [this]() {
+        QTimer::singleShot(0, this,
+                           &ConfigDialog::UpdatePreferencesScrollPolicy);
+      });
+    }
   }
 
   // Keymap Customize… buttons should hug their label, not float wide.

@@ -166,7 +166,7 @@
     <message>
         <location filename="config_dialog.ui" line="1407" />
         <source>Temporarily disable conversion personalization, history-based suggestions and user dictionary</source>
-        <translation>Temporairement désactiver la personnalisation de la conversion, les suggestions basées sur l'historique et le dictionnaire utilisateur</translation>
+        <translation>Suspendre la personnalisation, les suggestions d’historique et le dictionnaire personnel</translation>
     </message>
     <message>
         <location filename="config_dialog.ui" line="1641" />
@@ -319,7 +319,7 @@
     <message>
         <location filename="config_dialog.ui" line="189" />
         <source>Input from numpad keys</source>
-        <translation>Saisie depuis les touches numpad</translation>
+        <translation>Saisie au pavé numérique</translation>
     </message>
     <message>
         <location filename="config_dialog.ui" line="199" />
@@ -509,11 +509,11 @@
     <!-- marinaMoji Preferences localisation top-up -->
     <message>
         <source>Show explanations</source>
-        <translation>Afficher les explications</translation>
+        <translation>Afficher l’aide</translation>
     </message>
     <message>
         <source>Hide explanations</source>
-        <translation>Masquer les explications</translation>
+        <translation>Masquer l’aide</translation>
     </message>
     <message>
         <source>Suggestion sources</source>
@@ -633,13 +633,13 @@
         <location filename="character_form_editor.cc" line="49" />
         <location filename="character_form_editor.cc" line="64" />
         <source>Fullwidth</source>
-        <translation>Fullwidth</translation>
+        <translation>Pleine chasse</translation>
     </message>
     <message>
         <location filename="character_form_editor.cc" line="52" />
         <location filename="character_form_editor.cc" line="66" />
         <source>Halfwidth</source>
-        <translation>Halfwidth</translation>
+        <translation>Demi-chasse</translation>
     </message>
     <message>
         <location filename="character_form_editor.cc" line="55" />
@@ -669,7 +669,7 @@
         <location filename="character_form_editor.cc" line="81" />
         <location filename="character_form_editor.cc" line="92" />
         <source>Alphabets</source>
-        <translation>Alphabets</translation>
+        <translation>Lettres latines</translation>
     </message>
     <message>
         <location filename="config_dialog_shortcuts_tab.cc" line="98" />
@@ -856,12 +856,12 @@
     <message>
         <location filename="config_dialog_sync_tab.cc" line="83" />
         <source> min</source>
-        <translation>  min</translation>
+        <translation> min</translation>
     </message>
     <message>
         <location filename="config_dialog_sync_tab.cc" line="88" />
         <source> sec</source>
-        <translation>  sec</translation>
+        <translation> s</translation>
     </message>
     <message>
         <location filename="config_dialog_sync_tab.cc" line="91" />
@@ -1241,6 +1241,70 @@ Kyū   國 學</translation>
         <source>About this setting</source>
         <translation>À propos de ce paramètre</translation>
     </message>
+    <message>
+        <source>Live conversion</source>
+        <translation>Conversion en direct</translation>
+    </message>
+    <message>
+        <source>Each row maps one action to a modifier and a physical key. Conflicts are checked automatically when you change a binding. Empty or duplicate chords are rejected.</source>
+        <translation>Chaque ligne associe une action à un modificateur et à une touche physique. Les conflits sont vérifiés automatiquement quand vous modifiez une association. Les combinaisons vides ou en double sont refusées.</translation>
+    </message>
+    <message>
+        <source>Open‑source software</source>
+        <translation>Logiciels libres</translation>
+    </message>
+    <message>
+        <source>© Google LLC</source>
+        <translation>© Google LLC</translation>
+    </message>
+    <message>
+        <source>Based on %1</source>
+        <translation>Basé sur %1</translation>
+    </message>
+    <message>
+        <source>Mozc</source>
+        <translation>Mozc</translation>
+    </message>
+    <message>
+        <source>Make room for character</source>
+        <translation>Faites place au caractère</translation>
+    </message>
+    <message>
+        <source>M. Pandolfino · D.P. Morgan</source>
+        <translation>M. Pandolfino · D.P. Morgan</translation>
+    </message>
+    <message>
+        <source>Website</source>
+        <translation>Site web</translation>
+    </message>
+    <message>
+        <source>Source code</source>
+        <translation>Code source</translation>
+    </message>
+    <message>
+        <source>Report an issue</source>
+        <translation>Signaler un problème</translation>
+    </message>
+    <message>
+        <source>The downloaded installer does not match the checksum GitHub published for it, so it was deleted and not opened.</source>
+        <translation>L’installateur téléchargé ne correspond pas à la somme de contrôle publiée par GitHub ; il a donc été supprimé sans être ouvert.</translation>
+    </message>
+    <message>
+        <source>could not run %1</source>
+        <translation>impossible d’exécuter %1</translation>
+    </message>
+    <message>
+        <source>exit status %1</source>
+        <translation>code de sortie %1</translation>
+    </message>
+    <message>
+        <source>idle</source>
+        <translation>au repos</translation>
+    </message>
+    <message>
+        <source>running</source>
+        <translation>en cours</translation>
+    </message>
 </context>
 <context>
     <name>mozc::gui::CharacterFormEditor</name>
@@ -1267,7 +1331,7 @@ Kyū   國 學</translation>
     <message>
         <location filename="character_form_editor.cc" line="123" />
         <source>Group</source>
-        <translation>Group</translation>
+        <translation>Groupe</translation>
     </message>
     <message>
         <location filename="character_form_editor.cc" line="123" />
@@ -1307,7 +1371,7 @@ Kyū   國 學</translation>
     <message><source>Dictionaries</source><translation>Dictionnaires</translation></message>
     <message><source>Keyboard</source><translation>Clavier</translation></message>
     <message><source>Suggestions</source><translation>Suggestions</translation></message>
-    <message><source>Privacy &amp; Sync</source><translation>Confidentialité et sync</translation></message>
+    <message><source>Privacy &amp; Sync</source><translation>Confidentialité</translation></message>
     <message><source>Encrypted dictionary and history sync</source><translation>Synchronisation chiffrée du dictionnaire et de l’historique</translation></message>
     <message><source>Per-group fullwidth and halfwidth defaults</source><translation>Largeur pleine ou demie par défaut, par groupe</translation></message>
     <message><source>Not saved yet: %1</source><translation>Non enregistré : %1</translation></message>
@@ -1825,15 +1889,51 @@ Ouvrir la page de téléchargement ?</translation>
     <!-- marinaMoji Preferences localisation top-up -->
     <message>
         <source>Show explanations</source>
-        <translation>Afficher les explications</translation>
+        <translation>Afficher l’aide</translation>
     </message>
     <message>
         <source>Hide explanations</source>
-        <translation>Masquer les explications</translation>
+        <translation>Masquer l’aide</translation>
     </message>
     <message>
         <source>Suggestion sources</source>
         <translation>Sources des suggestions</translation>
+    </message>
+    <message>
+        <source>Reset to defaults</source>
+        <translation>Valeurs par défaut</translation>
+    </message>
+    <message>
+        <source>Kaeriten shortcuts</source>
+        <translation>Raccourcis kaeriten</translation>
+    </message>
+    <message>
+        <source>Other settings</source>
+        <translation>Autres paramètres</translation>
+    </message>
+    <message>
+        <source>Secret mode</source>
+        <translation>Mode secret</translation>
+    </message>
+    <message>
+        <source>Presentation mode</source>
+        <translation>Mode présentation</translation>
+    </message>
+    <message>
+        <source>Usage statistics and crash reports</source>
+        <translation>Statistiques d’utilisation et rapports de plantage</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation>À propos</translation>
+    </message>
+    <message>
+        <source>Automatic (live)</source>
+        <translation>Automatique (en direct)</translation>
+    </message>
+    <message>
+        <source>Manual (Space to convert)</source>
+        <translation>Manuel (Espace pour convertir)</translation>
     </message>
 </context>
 <context>
@@ -2038,7 +2138,7 @@ Ouvrir la page de téléchargement ?</translation>
     <message>
         <location filename="keymap_editor.cc" line="319" />
         <source>Command</source>
-        <translation>Command</translation>
+        <translation>Commande</translation>
     </message>
     <message>
         <location filename="keymap_editor.cc" line="400" />
@@ -2178,6 +2278,37 @@ Ouvrir la page de téléchargement ?</translation>
     <message>
         <source>Report an issue</source>
         <translation>Signaler un problème</translation>
+    </message>
+</context>
+<context>
+    <name>mozc::gui::GitHubUpdateChecker</name>
+    <message>
+        <source>Could not start curl to check for updates.</source>
+        <translation>Impossible de lancer curl pour rechercher les mises à jour.</translation>
+    </message>
+    <message>
+        <source>No installer package URL was found for this release.</source>
+        <translation>Aucune adresse d’installateur n’a été trouvée pour cette version.</translation>
+    </message>
+    <message>
+        <source>Could not download the installer.</source>
+        <translation>Impossible de télécharger l’installateur.</translation>
+    </message>
+    <message>
+        <source>Downloaded the installer but could not open it.</source>
+        <translation>L’installateur a été téléchargé mais n’a pas pu être ouvert.</translation>
+    </message>
+    <message>
+        <source>Installer download is only available on macOS and Windows.</source>
+        <translation>Le téléchargement de l’installateur n’est disponible que sous macOS et Windows.</translation>
+    </message>
+    <message>
+        <source>Could not reach GitHub (is curl installed?)</source>
+        <translation>Impossible de joindre GitHub (curl est-il installé ?)</translation>
+    </message>
+    <message>
+        <source>No releases found on GitHub.</source>
+        <translation>Aucune version trouvée sur GitHub.</translation>
     </message>
 </context>
 </TS>

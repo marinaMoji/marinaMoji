@@ -375,7 +375,9 @@ void ConfigDialogSyncTab::OnSyncNow() {
       tab_, QObject::tr("Sync"),
       QObject::tr("Sync timed out (last state: %1).\n%2\n\nTry running "
                   "%3 in Terminal and check %4.")
-          .arg(last_state.isEmpty() ? QStringLiteral("idle") : last_state)
+          // "done" and "error" returned above.
+          .arg(last_state == QLatin1String("running") ? QObject::tr("running")
+                                                      : QObject::tr("idle"))
           .arg(last_message)
           .arg(QString::fromStdString(sync::GetSyncManualCliHint()))
           .arg(QString::fromStdString(sync::GetSyncStatusPath())));

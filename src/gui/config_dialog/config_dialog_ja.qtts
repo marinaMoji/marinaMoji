@@ -857,12 +857,12 @@
     <message>
         <location filename="config_dialog_sync_tab.cc" line="83" />
         <source> min</source>
-        <translation>  min</translation>
+        <translation> 分</translation>
     </message>
     <message>
         <location filename="config_dialog_sync_tab.cc" line="88" />
         <source> sec</source>
-        <translation>  sec</translation>
+        <translation> 秒</translation>
     </message>
     <message>
         <location filename="config_dialog_sync_tab.cc" line="91" />
@@ -1242,6 +1242,70 @@ Kyū   國 學</source>
         <source>About this setting</source>
         <translation>この設定について</translation>
     </message>
+    <message>
+        <source>Live conversion</source>
+        <translation>ライブ変換</translation>
+    </message>
+    <message>
+        <source>Each row maps one action to a modifier and a physical key. Conflicts are checked automatically when you change a binding. Empty or duplicate chords are rejected.</source>
+        <translation>各行で、1つの操作に修飾キーと物理キーを割り当てます。割り当てを変更すると競合が自動的に確認されます。空欄や重複する組み合わせは使えません。</translation>
+    </message>
+    <message>
+        <source>Open‑source software</source>
+        <translation>オープンソースソフトウェア</translation>
+    </message>
+    <message>
+        <source>© Google LLC</source>
+        <translation>© Google LLC</translation>
+    </message>
+    <message>
+        <source>Based on %1</source>
+        <translation>%1 を基に開発</translation>
+    </message>
+    <message>
+        <source>Mozc</source>
+        <translation>Mozc</translation>
+    </message>
+    <message>
+        <source>Make room for character</source>
+        <translation>文字に居場所を</translation>
+    </message>
+    <message>
+        <source>M. Pandolfino · D.P. Morgan</source>
+        <translation>M. Pandolfino · D.P. Morgan</translation>
+    </message>
+    <message>
+        <source>Website</source>
+        <translation>ウェブサイト</translation>
+    </message>
+    <message>
+        <source>Source code</source>
+        <translation>ソースコード</translation>
+    </message>
+    <message>
+        <source>Report an issue</source>
+        <translation>問題を報告</translation>
+    </message>
+    <message>
+        <source>The downloaded installer does not match the checksum GitHub published for it, so it was deleted and not opened.</source>
+        <translation>ダウンロードしたインストーラが GitHub の公開するチェックサムと一致しないため、開かずに削除しました。</translation>
+    </message>
+    <message>
+        <source>could not run %1</source>
+        <translation>%1 を実行できませんでした</translation>
+    </message>
+    <message>
+        <source>exit status %1</source>
+        <translation>終了コード %1</translation>
+    </message>
+    <message>
+        <source>idle</source>
+        <translation>待機中</translation>
+    </message>
+    <message>
+        <source>running</source>
+        <translation>実行中</translation>
+    </message>
 </context>
 <context>
     <name>mozc::gui::CharacterFormEditor</name>
@@ -1308,7 +1372,7 @@ Kyū   國 學</source>
     <message><source>Dictionaries</source><translation>辞書</translation></message>
     <message><source>Keyboard</source><translation>キーボード</translation></message>
     <message><source>Suggestions</source><translation>サジェスト</translation></message>
-    <message><source>Privacy &amp; Sync</source><translation>プライバシーと同期</translation></message>
+    <message><source>Privacy &amp; Sync</source><translation>プライバシー</translation></message>
     <message><source>Encrypted dictionary and history sync</source><translation>辞書と履歴の暗号化同期</translation></message>
     <message><source>Per-group fullwidth and halfwidth defaults</source><translation>文字グループごとの全角・半角の既定値</translation></message>
     <message><source>Not saved yet: %1</source><translation>未保存: %1</translation></message>
@@ -1840,6 +1904,42 @@ Open the download page?</source>
         <source>Suggestion sources</source>
         <translation>サジェストの元</translation>
     </message>
+    <message>
+        <source>Reset to defaults</source>
+        <translation>既定値に戻す</translation>
+    </message>
+    <message>
+        <source>Kaeriten shortcuts</source>
+        <translation>返り点ショートカット</translation>
+    </message>
+    <message>
+        <source>Other settings</source>
+        <translation>その他の設定</translation>
+    </message>
+    <message>
+        <source>Secret mode</source>
+        <translation>シークレットモード</translation>
+    </message>
+    <message>
+        <source>Presentation mode</source>
+        <translation>プレゼンテーションモード</translation>
+    </message>
+    <message>
+        <source>Usage statistics and crash reports</source>
+        <translation>使用統計情報と障害レポート</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation>このアプリについて</translation>
+    </message>
+    <message>
+        <source>Automatic (live)</source>
+        <translation>自動（ライブ変換）</translation>
+    </message>
+    <message>
+        <source>Manual (Space to convert)</source>
+        <translation>手動（スペースで変換）</translation>
+    </message>
 </context>
 <context>
     <name>mozc::gui::GenericTableEditorDialog</name>
@@ -2179,6 +2279,37 @@ Open the download page?</source>
     <message>
         <source>Report an issue</source>
         <translation>問題を報告</translation>
+    </message>
+</context>
+<context>
+    <name>mozc::gui::GitHubUpdateChecker</name>
+    <message>
+        <source>Could not start curl to check for updates.</source>
+        <translation>更新を確認するための curl を起動できませんでした。</translation>
+    </message>
+    <message>
+        <source>No installer package URL was found for this release.</source>
+        <translation>このリリースのインストーラの URL が見つかりませんでした。</translation>
+    </message>
+    <message>
+        <source>Could not download the installer.</source>
+        <translation>インストーラをダウンロードできませんでした。</translation>
+    </message>
+    <message>
+        <source>Downloaded the installer but could not open it.</source>
+        <translation>インストーラをダウンロードしましたが、開けませんでした。</translation>
+    </message>
+    <message>
+        <source>Installer download is only available on macOS and Windows.</source>
+        <translation>インストーラのダウンロードは macOS と Windows でのみ利用できます。</translation>
+    </message>
+    <message>
+        <source>Could not reach GitHub (is curl installed?)</source>
+        <translation>GitHub に接続できませんでした（curl はインストールされていますか？）</translation>
+    </message>
+    <message>
+        <source>No releases found on GitHub.</source>
+        <translation>GitHub にリリースが見つかりませんでした。</translation>
     </message>
 </context>
 </TS>

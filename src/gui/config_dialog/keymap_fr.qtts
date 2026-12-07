@@ -12,15 +12,15 @@
     </message>
     <message>
         <source>DirectInput</source>
-        <translation>DirectSaisie</translation>
+        <translation>Saisie directe</translation>
     </message>
     <message>
         <source>Precomposition</source>
-        <translation>Precomposition</translation>
+        <translation>Avant composition</translation>
     </message>
     <message>
         <source>Prediction</source>
-        <translation>Prediction</translation>
+        <translation>Prédiction</translation>
     </message>
     <message>
         <source>Suggestion</source>
@@ -28,7 +28,7 @@
     </message>
     <message>
         <source>Backspace</source>
-        <translation>Backspace</translation>
+        <translation>Supprimer à gauche</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -36,223 +36,223 @@
     </message>
     <message>
         <source>CancelAndIMEOff</source>
-        <translation>CancelAndIMEOff</translation>
+        <translation>Annuler et désactiver l’IME</translation>
     </message>
     <message>
         <source>Revert</source>
-        <translation>Revert</translation>
+        <translation>Annuler le dernier apprentissage</translation>
     </message>
     <message>
         <source>Commit</source>
-        <translation>Commit</translation>
+        <translation>Valider</translation>
     </message>
     <message>
         <source>CommitFirstSuggestion</source>
-        <translation>CommitFirstSuggestion</translation>
+        <translation>Valider la première suggestion</translation>
     </message>
     <message>
         <source>CommitOnlyFirstSegment</source>
-        <translation>CommitOnlyFirstSegment</translation>
+        <translation>Valider seulement le premier segment</translation>
     </message>
     <message>
         <source>Convert</source>
-        <translation>Convert</translation>
+        <translation>Convertir</translation>
     </message>
     <message>
         <source>ConvertNext</source>
-        <translation>ConvertNext</translation>
+        <translation>Candidat suivant</translation>
     </message>
     <message>
         <source>ConvertNextPage</source>
-        <translation>ConvertNextPage</translation>
+        <translation>Page de candidats suivante</translation>
     </message>
     <message>
         <source>ConvertPrev</source>
-        <translation>ConvertPrev</translation>
+        <translation>Candidat précédent</translation>
     </message>
     <message>
         <source>ConvertPrevPage</source>
-        <translation>ConvertPrevPage</translation>
+        <translation>Page de candidats précédente</translation>
     </message>
     <message>
         <source>ConvertToFullAlphanumeric</source>
-        <translation>ConvertToFullAlphanumérique</translation>
+        <translation>Convertir en alphanumérique pleine chasse</translation>
     </message>
     <message>
         <source>ConvertToFullKatakana</source>
-        <translation>ConvertToFullKatakana</translation>
+        <translation>Convertir en katakana pleine chasse</translation>
     </message>
     <message>
         <source>ConvertToHalfKatakana</source>
-        <translation>ConvertToHalfKatakana</translation>
+        <translation>Convertir en katakana demi-chasse</translation>
     </message>
     <message>
         <source>ConvertToHalfAlphanumeric</source>
-        <translation>ConvertToHalfAlphanumérique</translation>
+        <translation>Convertir en alphanumérique demi-chasse</translation>
     </message>
     <message>
         <source>ConvertToHalfWidth</source>
-        <translation>ConvertToHalfWidth</translation>
+        <translation>Convertir en demi-chasse</translation>
     </message>
     <message>
         <source>ConvertToHiragana</source>
-        <translation>ConvertToHiragana</translation>
+        <translation>Convertir en hiragana</translation>
     </message>
     <message>
         <source>ConvertWithoutHistory</source>
-        <translation>ConvertWithoutHistory</translation>
+        <translation>Convertir sans l’historique</translation>
     </message>
     <message>
         <source>Delete</source>
-        <translation>Supprimer</translation>
+        <translation>Supprimer à droite</translation>
     </message>
     <message>
         <source>DisplayAsFullAlphanumeric</source>
-        <translation>DisplayAsFullAlphanumérique</translation>
+        <translation>Afficher en alphanumérique pleine chasse</translation>
     </message>
     <message>
         <source>DisplayAsFullKatakana</source>
-        <translation>DisplayAsFullKatakana</translation>
+        <translation>Afficher en katakana pleine chasse</translation>
     </message>
     <message>
         <source>DisplayAsHalfKatakana</source>
-        <translation>DisplayAsHalfKatakana</translation>
+        <translation>Afficher en katakana demi-chasse</translation>
     </message>
     <message>
         <source>DisplayAsHalfAlphanumeric</source>
-        <translation>DisplayAsHalfAlphanumérique</translation>
+        <translation>Afficher en alphanumérique demi-chasse</translation>
     </message>
     <message>
         <source>DisplayAsHalfWidth</source>
-        <translation>DisplayAsHalfWidth</translation>
+        <translation>Afficher en demi-chasse</translation>
     </message>
     <message>
         <source>DisplayAsHiragana</source>
-        <translation>DisplayAsHiragana</translation>
+        <translation>Afficher en hiragana</translation>
     </message>
     <message>
         <source>IMEOff</source>
-        <translation>IMEOff</translation>
+        <translation>Désactiver l’IME</translation>
     </message>
     <message>
         <source>IMEOn</source>
-        <translation>IMEOn</translation>
+        <translation>Activer l’IME</translation>
     </message>
     <message>
         <source>CompositionModeSwitchKanaType</source>
-        <translation>CompositionModeSwitchKanaType</translation>
+        <translation>Saisie : type de kana suivant</translation>
     </message>
     <message>
         <source>CompositionModeFullAlphanumeric</source>
-        <translation>CompositionModeFullAlphanumérique</translation>
+        <translation>Saisie en alphanumérique pleine chasse</translation>
     </message>
     <message>
         <source>CompositionModeFullKatakana</source>
-        <translation>CompositionModeFullKatakana</translation>
+        <translation>Saisie en katakana pleine chasse</translation>
     </message>
     <message>
         <source>CompositionModeHalfAlphanumeric</source>
-        <translation>CompositionModeHalfAlphanumérique</translation>
+        <translation>Saisie en alphanumérique demi-chasse</translation>
     </message>
     <message>
         <source>CompositionModeHalfKatakana</source>
-        <translation>CompositionModeHalfKatakana</translation>
+        <translation>Saisie en katakana demi-chasse</translation>
     </message>
     <message>
         <source>CompositionModeHiragana</source>
-        <translation>CompositionModeHiragana</translation>
+        <translation>Saisie en hiragana</translation>
     </message>
     <message>
         <source>InsertAlternateSpace</source>
-        <translation>InsertAlternateSpace</translation>
+        <translation>Insérer l’espace alternative</translation>
     </message>
     <message>
         <source>InsertFullSpace</source>
-        <translation>InsertFullSpace</translation>
+        <translation>Insérer une espace pleine chasse</translation>
     </message>
     <message>
         <source>InsertHalfSpace</source>
-        <translation>InsertHalfSpace</translation>
+        <translation>Insérer une espace demi-chasse</translation>
     </message>
     <message>
         <source>InsertSpace</source>
-        <translation>InsertSpace</translation>
+        <translation>Insérer une espace</translation>
     </message>
     <message>
         <source>MoveCursorLeft</source>
-        <translation>MoveCursorLeft</translation>
+        <translation>Curseur à gauche</translation>
     </message>
     <message>
         <source>MoveCursorRight</source>
-        <translation>MoveCursorRight</translation>
+        <translation>Curseur à droite</translation>
     </message>
     <message>
         <source>MoveCursorToBeginning</source>
-        <translation>MoveCursorToBeginning</translation>
+        <translation>Curseur au début</translation>
     </message>
     <message>
         <source>MoveCursorToEnd</source>
-        <translation>MoveCursorToEnd</translation>
+        <translation>Curseur à la fin</translation>
     </message>
     <message>
         <source>PredictAndConvert</source>
-        <translation>PredictAndConvert</translation>
+        <translation>Prédire et convertir</translation>
     </message>
     <message>
         <source>SegmentFocusFirst</source>
-        <translation>SegmentFocusFirst</translation>
+        <translation>Aller au premier segment</translation>
     </message>
     <message>
         <source>SegmentFocusLast</source>
-        <translation>SegmentFocusLast</translation>
+        <translation>Aller au dernier segment</translation>
     </message>
     <message>
         <source>SegmentFocusLeft</source>
-        <translation>SegmentFocusLeft</translation>
+        <translation>Segment précédent</translation>
     </message>
     <message>
         <source>SegmentFocusRight</source>
-        <translation>SegmentFocusRight</translation>
+        <translation>Segment suivant</translation>
     </message>
     <message>
         <source>SegmentWidthExpand</source>
-        <translation>SegmentWidthExpand</translation>
+        <translation>Allonger le segment</translation>
     </message>
     <message>
         <source>SegmentWidthShrink</source>
-        <translation>SegmentWidthShrink</translation>
+        <translation>Raccourcir le segment</translation>
     </message>
     <message>
         <source>SwitchKanaType</source>
-        <translation>SwitchKanaType</translation>
+        <translation>Basculer hiragana / katakana</translation>
     </message>
     <message>
         <source>ToggleAlphanumericMode</source>
-        <translation>ToggleAlphanumériqueMode</translation>
+        <translation>Basculer la saisie alphanumérique</translation>
     </message>
     <message>
         <source>LaunchConfigDialog</source>
-        <translation>LaunchConfigDialog</translation>
+        <translation>Ouvrir les préférences</translation>
     </message>
     <message>
         <source>LaunchDictionaryTool</source>
-        <translation>LaunchDictionnaireTool</translation>
+        <translation>Ouvrir l’outil de dictionnaire</translation>
     </message>
     <message>
         <source>LaunchWordRegisterDialog</source>
-        <translation>LaunchMotRegisterDialog</translation>
+        <translation>Ouvrir l’ajout de mot</translation>
     </message>
     <message>
         <source>Undo</source>
-        <translation>Undo</translation>
+        <translation>Annuler la validation</translation>
     </message>
     <message>
         <source>Reconvert</source>
-        <translation>Reconvert</translation>
+        <translation>Reconvertir</translation>
     </message>
     <message>
         <source>DeleteSelectedCandidate</source>
-        <translation>SupprimerSelectedCandidate</translation>
+        <translation>Retirer le candidat de l’historique</translation>
     </message>
 </context>
 </TS>

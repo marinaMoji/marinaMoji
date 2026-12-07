@@ -322,6 +322,13 @@ ConfigDialogShortcutsTab::ConfigDialogShortcutsTab(QWidget* parent)
                             MarinaShortcutModifier::MARINA_MOD_CTRL);
     modifier_combo->addItem(QObject::tr("Ctrl+Shift"),
                             MarinaShortcutModifier::MARINA_MOD_CTRL_SHIFT);
+    // The column sizes to this hint, which ignores the stylesheet's padding
+    // and arrow and would cut "Ctrl+Shift" short.
+    constexpr int kQssChrome = 11 + 28 + 2 + 22;  // pads + borders + arrow
+    modifier_combo->setMinimumWidth(
+        modifier_combo->fontMetrics().horizontalAdvance(
+            modifier_combo->itemText(1)) +
+        kQssChrome);
     number_row_table_->setCellWidget(row, kColumnModifier, modifier_combo);
 
     auto* slot_combo = new QComboBox(number_row_table_);
