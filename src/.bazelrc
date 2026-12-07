@@ -121,6 +121,13 @@ build:macos_env --action_env=DEVELOPER_DIR=/Applications/Xcode.app/Contents/Deve
 # Regenerate after Xcode upgrades: bash mac/fix_bazel_xcode_config.sh --write-local
 build:macos_env --xcode_version_config=//tools/local_xcode:host_xcodes
 build:macos_env --spawn_strategy=local
+# Keep header changes triggering recompiles. apple_support lists
+# /Users/$USER/Library/ as a system include directory, and Bazel's default
+# output base (~/Library/Caches/bazel) is inside it, so Bazel took every project
+# header for a system header and tracked none of them. The stale objects then
+# linked against new class layouts and crashed. Hiding USER from repository
+# rules leaves that directory off the list.
+common:macos_env --repo_env=USER=
 test:macos_env   --test_tag_filters=-nomac
 test:macos_env   --xcode_version_config=//tools/local_xcode:host_xcodes
 
