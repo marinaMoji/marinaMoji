@@ -94,6 +94,17 @@ Copyright: 2000-2003, Nara Institute of Science and Technology
 License: BSD-3-Clause and IPAdic-NAIST and ICOT-Free-Software and Public-Domain
 Comment: See src/data/dictionary_oss/README.txt and the top-level LICENSE.
 
+Files: src/data/dictionary_oss/dictionary_experimental.tsv
+Copyright: James William Breen and the Electronic Dictionary Research and
+           Development Group (EDRDG)
+           2024-2026, Marina Pandolfino and Daniel Patrick Morgan
+License: CC-BY-SA-4.0
+Comment:
+ Optional dictionary. Its archaic vocabulary and part of its court titles are
+ derived from JMdict, used under the EDRDG licence
+ (https://www.edrdg.org/edrdg/licence.html). See
+ src/data/dictionary_oss/README.txt; credited in credits_en.html.
+
 Files: src/data/emoji/*
 Copyright: Unicode, Inc.
            2010-2021, Google Inc.
@@ -482,11 +493,11 @@ License: GlyphWiki-Free-Data
  Copyright 2009 GlyphWiki Project.
 
 License: CC-BY-SA-4.0
- Creative Commons Attribution-ShareAlike 4.0 International. Attribute IPA
- (Information-technology Promotion Agency, Japan); derived works must be
- distributed under the same licence. The source data is published under
- CC BY-SA 2.1 Japan, whose article 5(2) permits this newer version for
- derivative works.
+ Creative Commons Attribution-ShareAlike 4.0 International. Attribute the
+ copyright holders named for the files concerned; derived works must be
+ distributed under the same licence. IPA's source data is
+ published under CC BY-SA 2.1 Japan, whose article 5(2) permits this newer
+ version for derivative works.
  .
  On Debian systems the full text of the licence can be found in
  /usr/share/common-licenses/CC-BY-SA-4.0.

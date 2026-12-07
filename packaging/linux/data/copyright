@@ -174,9 +174,15 @@ Copyright: 2000-2003, Nara Institute of Science and Technology
            2010-2024, Carbo Kuo and OpenCC contributors
            Unicode, Inc. (CLDR emoji names and annotations)
            Japan Post Co., Ltd. (postal code data; no copyright asserted)
+           James William Breen and the Electronic Dictionary Research and
+           Development Group (EDRDG) (JMdict)
            2024-2026, Marina Pandolfino and Daniel Patrick Morgan
-License: BSD-3-Clause and BSD-2-Clause and Apache-2.0 and MIT and ISC and Zlib and Unicode-3.0 and Japan-Post-Postal-Code-Data and IPAdic-NAIST and ICOT-Free-Software and Public-Domain
+License: BSD-3-Clause and BSD-2-Clause and Apache-2.0 and MIT and ISC and Zlib and Unicode-3.0 and Japan-Post-Postal-Code-Data and IPAdic-NAIST and ICOT-Free-Software and Public-Domain and CC-BY-SA-4.0
 Comment:
+ The optional dictionary built into mozc_server includes words and readings
+ derived from JMdict, used under the EDRDG licence
+ (https://www.edrdg.org/edrdg/licence.html), CC-BY-SA-4.0.
+ .
  These binaries are statically linked and compiled from Bazel-fetched
  sources, so the licenses above are the union of what is built into them;
  not every license applies to every binary.
@@ -546,9 +552,9 @@ License: CC0-1.0
 License: CC-BY-SA-4.0
  Creative Commons Attribution-ShareAlike 4.0 International. The full licence
  text is at https://creativecommons.org/licenses/by-sa/4.0/legalcode .
- Attribute IPA (Information-technology Promotion Agency, Japan); derived works
- must be distributed under the same licence. The source data is published under
- CC BY-SA 2.1 Japan, whose article 5(2) permits this newer version for
+ Attribute the copyright holders named for the files concerned; derived works
+ must be distributed under the same licence. IPA's source data is published
+ under CC BY-SA 2.1 Japan, whose article 5(2) permits this newer version for
  derivative works.
 
 License: LGPL-2+

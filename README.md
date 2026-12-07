@@ -203,6 +203,16 @@ Pandolfino and Daniel Patrick Morgan, licensed under
 Mozc keep Mozc's licence. The file list is in
 [packaging/debian/copyright](packaging/debian/copyright).
 
+### JMdict
+
+The optional "experimental vocabulary" dictionary
+([dictionary_experimental.tsv](src/data/dictionary_oss/dictionary_experimental.tsv))
+includes words and readings derived from
+[JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project),
+the property of James William Breen and the Electronic Dictionary Research and
+Development Group, used in conformance with the Group's
+[licence](https://www.edrdg.org/edrdg/licence.html) (CC BY-SA 4.0).
+
 ### [src/kage/](src/kage)
 
 GPL-3.0-or-later. A C++ port of the KAGE glyph engine; the character composer

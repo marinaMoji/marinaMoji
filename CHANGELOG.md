@@ -10,6 +10,12 @@ changed and, where it isn't obvious, why.
 
 ## Unreleased (2026-12-05)
 
+### Credit for JMdict words in the experimental vocabulary
+
+The optional experimental dictionary has included words and readings from JMdict
+(EDRDG, CC BY-SA 4.0) since v0.0.10, but the credits only acknowledged JMdict for
+the kanji conversion tables. The credits page and licence files now say so.
+
 ### Character composer: regional list letters on variants
 
 Small letters under each variant show the regional character lists it is on:
