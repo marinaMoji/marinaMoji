@@ -74,6 +74,23 @@ genrule(
     tools = ["//dictionary:gen_system_dictionary_data_main"],
 )
 
+# marinaMoji: the optional JMdict word pack, built the same way.
+genrule(
+    name = "dictionary_jmdict_words_data",
+    srcs = [
+        "//data/dictionary_oss:dictionary_jmdict_words.tsv",
+        ":mozc_dataset_for_oss@user_pos_manager_data",
+    ],
+    outs = ["dictionary_jmdict_words.data"],
+    cmd = (
+        "$(location //dictionary:gen_system_dictionary_data_main) " +
+        "--input=$(location //data/dictionary_oss:dictionary_jmdict_words.tsv) " +
+        "--user_pos_manager_data=$(location :mozc_dataset_for_oss@user_pos_manager_data) " +
+        "--output=$@"
+    ),
+    tools = ["//dictionary:gen_system_dictionary_data_main"],
+)
+
 mozc_dataset(
     name = "mozc_dataset_for_oss",
     outs = [
@@ -104,6 +121,7 @@ mozc_dataset(
     emoticon_src = "//data/emoticon:emoticon.tsv",
     extra_data = [
         "dict_experimental:32::dictionary_experimental_data",
+        "dict_jmdict_words:32::dictionary_jmdict_words_data",
     ],
     id_def = "//data/dictionary_oss:id.def",
     magic = MOZC_DATASET_MAGIC_NUMBER,

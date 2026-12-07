@@ -16,9 +16,10 @@ used for Google Japanese Input. The differences are as follows:
   (like 社員証, 再起動) are added. We basically collected these compounds from the Web
   by using MeCab and IPAdic.
 - Open source version doesn't include Japanese postal code dictionary.
-- marinaMoji adds an optional dictionary, dictionary_experimental.tsv, which
-  includes words and readings derived from JMdict (archaic, obsolete and dated
-  words, and court titles). JMdict is the property of James William Breen and
+- marinaMoji adds two optional dictionaries with words and readings derived
+  from JMdict: dictionary_experimental.tsv (archaic, obsolete and dated words,
+  and court titles) and dictionary_jmdict_words.tsv (nouns, na-adjectives and
+  adverbs). JMdict is the property of James William Breen and
   the Electronic Dictionary Research and Development Group (EDRDG) and is used
   in conformance with the Group's licence, CC BY-SA 4.0:
     https://www.edrdg.org/edrdg/licence.html

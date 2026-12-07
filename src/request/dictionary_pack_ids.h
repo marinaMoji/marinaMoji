@@ -33,13 +33,18 @@ struct DictionaryPackId {
 
 // Fixed, build-time-known list. Index into this array is also the bit
 // position ConversionOptions::enabled_dictionary_packs_mask uses for this
-// pack -- keep it small (currently 1 entry; expected to stay well under 32).
+// pack -- keep it small (currently 2 entries; expected to stay well under 32).
 inline constexpr DictionaryPackId kDictionaryPackIds[] = {
     {
         .id = "experimental",
         .display_name = "Experimental vocabulary (archaic words, era "
                          "names, court titles)",
         .default_enabled = true,
+    },
+    {
+        .id = "jmdict_words",
+        .display_name = "Additional words from JMdict",
+        .default_enabled = false,
     },
 };
 

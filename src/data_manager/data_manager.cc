@@ -223,6 +223,7 @@ absl::Status DataManager::InitFromReader(const DataSetReader& reader) {
   // Missing section leaves dictionary_experimental_data_ empty rather than
   // failing init.
   reader.Get("dict_experimental", &dictionary_experimental_data_);
+  reader.Get("dict_jmdict_words", &dictionary_jmdict_words_data_);
   if (!reader.Get("sugg", &suggestion_filter_data_)) {
     return absl::NotFoundError("Cannot find a suggestion filter data");
   }
@@ -466,6 +467,10 @@ absl::string_view DataManager::GetSystemDictionaryData() const {
 
 absl::string_view DataManager::GetExperimentalDictionaryData() const {
   return dictionary_experimental_data_;
+}
+
+absl::string_view DataManager::GetJmdictWordsDictionaryData() const {
+  return dictionary_jmdict_words_data_;
 }
 
 std::array<absl::string_view, 2> DataManager::GetCollocationData() const {

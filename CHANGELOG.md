@@ -10,6 +10,14 @@ changed and, where it isn't obvious, why.
 
 ## Unreleased (2026-12-05)
 
+### Optional dictionary: additional words from JMdict
+
+About 108,500 words from JMdict that the stock dictionary lacks: mostly nouns,
+with some suru nouns, na-adjectives and adverbs. No verbs or i-adjectives.
+**Off by default**; turn it on in Preferences under Dictionaries. With it on,
+passing quality regression cases go from 524 to 530 of 683 (8 fixed, 2 broken),
+and the engine data grows by about 1.4 MB.
+
 ### Credit for JMdict words in the experimental vocabulary
 
 The optional experimental dictionary has included words and readings from JMdict

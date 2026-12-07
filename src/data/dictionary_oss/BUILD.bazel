@@ -63,6 +63,15 @@ exports_files(
     visibility = ["//data_manager:__subpackages__"],
 )
 
+# marinaMoji: the optional JMdict word pack, same format. Generated in
+# marinaMoji/dictionary by dict_tools_csv/build_jmdict_words.py and copied here
+# by scripts/sync_jmdict_words_to_marinamozc.py. Do not edit by hand. Derived
+# from JMdict (CC BY-SA 4.0); see README.txt.
+exports_files(
+    srcs = ["dictionary_jmdict_words.tsv"],
+    visibility = ["//data_manager:__subpackages__"],
+)
+
 exports_files(
     # dictionary00.txt is used in system_dictionary_test.cc.
     srcs = ["dictionary00.txt"],

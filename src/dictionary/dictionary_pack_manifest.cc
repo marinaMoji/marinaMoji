@@ -14,5 +14,10 @@ absl::string_view GetExperimentalDictionaryData(
   return data_manager.GetExperimentalDictionaryData();
 }
 
+absl::string_view GetJmdictWordsDictionaryData(
+    const DataManager& data_manager) {
+  return data_manager.GetJmdictWordsDictionaryData();
+}
+
 }  // namespace dictionary
 }  // namespace mozc

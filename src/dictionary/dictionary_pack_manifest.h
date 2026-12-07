@@ -40,6 +40,8 @@ struct DictionaryPackInfo {
 
 absl::string_view GetExperimentalDictionaryData(
     const DataManager& data_manager);
+absl::string_view GetJmdictWordsDictionaryData(
+    const DataManager& data_manager);
 
 // Same order/indices as request::kDictionaryPackIds -- the bit position in
 // ConversionOptions::enabled_dictionary_packs_mask matches the index here.
@@ -47,6 +49,10 @@ inline constexpr DictionaryPackInfo kDictionaryPacks[] = {
     {
         .id_info = &kDictionaryPackIds[0],  // "experimental"
         .get_data = &GetExperimentalDictionaryData,
+    },
+    {
+        .id_info = &kDictionaryPackIds[1],  // "jmdict_words"
+        .get_data = &GetJmdictWordsDictionaryData,
     },
 };
 

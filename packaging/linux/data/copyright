@@ -179,7 +179,7 @@ Copyright: 2000-2003, Nara Institute of Science and Technology
            2024-2026, Marina Pandolfino and Daniel Patrick Morgan
 License: BSD-3-Clause and BSD-2-Clause and Apache-2.0 and MIT and ISC and Zlib and Unicode-3.0 and Japan-Post-Postal-Code-Data and IPAdic-NAIST and ICOT-Free-Software and Public-Domain and CC-BY-SA-4.0
 Comment:
- The optional dictionary built into mozc_server includes words and readings
+ The optional dictionaries built into mozc_server include words and readings
  derived from JMdict, used under the EDRDG licence
  (https://www.edrdg.org/edrdg/licence.html), CC-BY-SA-4.0.
  .

@@ -1616,6 +1616,11 @@ Kyū   國 學</source>
     </message>
     <message>
         <location filename="config_dialog.cc" line="585" />
+        <source>Additional words from JMdict</source>
+        <translation>JMdictの追加語彙</translation>
+    </message>
+    <message>
+        <location filename="config_dialog.cc" line="585" />
         <source>Experimental vocabulary (archaic words, era names, court titles)</source>
         <translation>実験的語彙（古語・元号・官職名）</translation>
     </message>

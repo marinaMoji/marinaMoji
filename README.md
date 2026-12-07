@@ -205,9 +205,11 @@ Mozc keep Mozc's licence. The file list is in
 
 ### JMdict
 
-The optional "experimental vocabulary" dictionary
-([dictionary_experimental.tsv](src/data/dictionary_oss/dictionary_experimental.tsv))
-includes words and readings derived from
+The optional "experimental vocabulary" and "additional words from JMdict"
+dictionaries
+([dictionary_experimental.tsv](src/data/dictionary_oss/dictionary_experimental.tsv),
+[dictionary_jmdict_words.tsv](src/data/dictionary_oss/dictionary_jmdict_words.tsv))
+include words and readings derived from
 [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project),
 the property of James William Breen and the Electronic Dictionary Research and
 Development Group, used in conformance with the Group's

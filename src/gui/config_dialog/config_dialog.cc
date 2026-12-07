@@ -724,6 +724,8 @@ ConfigDialog::ConfigDialog()
       if (pack.id == "experimental") {
         label = tr("Experimental vocabulary (archaic words, era names, court "
                    "titles)");
+      } else if (pack.id == "jmdict_words") {
+        label = tr("Additional words from JMdict");
       } else {
         label = QString::fromUtf8(pack.display_name.data(),
                                   pack.display_name.size());
