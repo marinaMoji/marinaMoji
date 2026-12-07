@@ -1621,6 +1621,11 @@ Kyū   國 學</translation>
     </message>
     <message>
         <location filename="config_dialog.cc" line="585" />
+        <source>Historical names from JMnedict</source>
+        <translation>Noms historiques tirés de JMnedict</translation>
+    </message>
+    <message>
+        <location filename="config_dialog.cc" line="585" />
         <source>Experimental vocabulary (archaic words, era names, court titles)</source>
         <translation>Vocabulaire expérimental (mots archaïques, ères, titres de cour)</translation>
     </message>

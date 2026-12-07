@@ -12,11 +12,17 @@ changed and, where it isn't obvious, why.
 
 ### Optional dictionary: additional words from JMdict
 
-About 112,700 words from JMdict that the stock dictionary lacks: mostly nouns,
-with suru nouns, na-adjectives, adverbs, about 3,700 verbs and 500
-i-adjectives. **Off by default**; turn it on in Preferences under Dictionaries.
-With it on, passing quality regression cases go from 524 to 531 of 683 (9 fixed,
-2 broken), and the engine data grows by about 1.8 MB.
+About 114,800 words from JMdict (7 December 2026) that the stock dictionary
+lacks: mostly nouns, with suru nouns, na-adjectives, adverbs, about 3,600 verbs
+and 500 i-adjectives. **Off by default**; turn it on in Preferences under
+Dictionaries. With it on, passing quality regression cases go from 524 to 534 of
+683 (12 fixed, 2 broken), and the engine data grows by about 1.8 MB.
+
+### Optional dictionary: historical names from JMnedict
+
+984 names the stock dictionary lacks: 824 people dated before 1868 (or BC), 94
+older works and 66 deities and legends. **Off by default**, with its own box
+under Dictionaries. People whose JMnedict entry gives no date are not included.
 
 ### Credit for JMdict words in the experimental vocabulary
 

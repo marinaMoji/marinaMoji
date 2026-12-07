@@ -726,6 +726,8 @@ ConfigDialog::ConfigDialog()
                    "titles)");
       } else if (pack.id == "jmdict_words") {
         label = tr("Additional words from JMdict");
+      } else if (pack.id == "jmnedict_historical") {
+        label = tr("Historical names from JMnedict");
       } else {
         label = QString::fromUtf8(pack.display_name.data(),
                                   pack.display_name.size());

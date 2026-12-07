@@ -245,7 +245,8 @@ TEST(ConversionRequestTest, GetSurroundingContextTest) {
   }
 }
 
-// marinaMoji: bit 0 is the experimental pack, bit 1 the JMdict word pack.
+// marinaMoji: bit 0 is the experimental pack, bit 1 the JMdict word pack,
+// bit 2 the historical names pack.
 TEST(ConversionRequestTest, DictionaryPackDefaultsAndChoices) {
   config::Config config;
   EXPECT_EQ(ComputeEnabledDictionaryPacksMask(config), 0b01u);
@@ -255,6 +256,9 @@ TEST(ConversionRequestTest, DictionaryPackDefaultsAndChoices) {
 
   config.add_enabled_dictionary_packs("jmdict_words");
   EXPECT_EQ(ComputeEnabledDictionaryPacksMask(config), 0b10u);
+
+  config.add_enabled_dictionary_packs("jmnedict_historical");
+  EXPECT_EQ(ComputeEnabledDictionaryPacksMask(config), 0b110u);
 }
 
 }  // namespace mozc

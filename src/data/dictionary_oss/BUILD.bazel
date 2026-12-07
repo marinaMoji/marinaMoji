@@ -72,6 +72,15 @@ exports_files(
     visibility = ["//data_manager:__subpackages__"],
 )
 
+# marinaMoji: the optional historical names pack, same format. Generated in
+# marinaMoji/dictionary by dict_tools_csv/build_jmnedict_historical.py and
+# copied here by scripts/sync_jmnedict_historical_to_marinamozc.py. Do not edit
+# by hand. Derived from JMnedict (CC BY-SA 4.0); see README.txt.
+exports_files(
+    srcs = ["dictionary_jmnedict_historical.tsv"],
+    visibility = ["//data_manager:__subpackages__"],
+)
+
 exports_files(
     # dictionary00.txt is used in system_dictionary_test.cc.
     srcs = ["dictionary00.txt"],

@@ -96,14 +96,15 @@ Comment: See src/data/dictionary_oss/README.txt and the top-level LICENSE.
 
 Files: src/data/dictionary_oss/dictionary_experimental.tsv
        src/data/dictionary_oss/dictionary_jmdict_words.tsv
+       src/data/dictionary_oss/dictionary_jmnedict_historical.tsv
 Copyright: James William Breen and the Electronic Dictionary Research and
            Development Group (EDRDG)
            2024-2026, Marina Pandolfino and Daniel Patrick Morgan
 License: CC-BY-SA-4.0
 Comment:
  Optional dictionaries. The word dictionary, and the archaic vocabulary and
- part of the court titles in the experimental one, are derived from JMdict,
- used under the EDRDG licence
+ part of the court titles in the experimental one, are derived from JMdict, and
+ the historical names dictionary from JMnedict, used under the EDRDG licence
  (https://www.edrdg.org/edrdg/licence.html). See
  src/data/dictionary_oss/README.txt; credited in credits_en.html.
 

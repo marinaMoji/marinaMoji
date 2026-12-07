@@ -203,16 +203,18 @@ Pandolfino and Daniel Patrick Morgan, licensed under
 Mozc keep Mozc's licence. The file list is in
 [packaging/debian/copyright](packaging/debian/copyright).
 
-### JMdict
+### JMdict and JMnedict
 
-The optional "experimental vocabulary" and "additional words from JMdict"
-dictionaries
+The optional "experimental vocabulary", "additional words from JMdict" and
+"historical names from JMnedict" dictionaries
 ([dictionary_experimental.tsv](src/data/dictionary_oss/dictionary_experimental.tsv),
-[dictionary_jmdict_words.tsv](src/data/dictionary_oss/dictionary_jmdict_words.tsv))
+[dictionary_jmdict_words.tsv](src/data/dictionary_oss/dictionary_jmdict_words.tsv),
+[dictionary_jmnedict_historical.tsv](src/data/dictionary_oss/dictionary_jmnedict_historical.tsv))
 include words and readings derived from
-[JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project),
-the property of James William Breen and the Electronic Dictionary Research and
-Development Group, used in conformance with the Group's
+[JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project)
+and [JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html), the property
+of James William Breen and the Electronic Dictionary Research and Development
+Group, used in conformance with the Group's
 [licence](https://www.edrdg.org/edrdg/licence.html) (CC BY-SA 4.0).
 
 ### [src/kage/](src/kage)

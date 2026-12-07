@@ -104,6 +104,9 @@ class DataManager {
   // Same, for the optional JMdict word pack.
   virtual absl::string_view GetJmdictWordsDictionaryData() const;
 
+  // Same, for the optional historical names pack.
+  virtual absl::string_view GetJmnedictHistoricalDictionaryData() const;
+
   virtual absl::Span<const uint32_t> GetSuggestionFilterData() const;
 
   // [collocation_data, collocation_suppression_data]
@@ -197,6 +200,7 @@ class DataManager {
   absl::string_view dictionary_data_;
   absl::string_view dictionary_experimental_data_;
   absl::string_view dictionary_jmdict_words_data_;
+  absl::string_view dictionary_jmnedict_historical_data_;
   absl::string_view suggestion_filter_data_;
   absl::string_view collocation_data_;
   absl::string_view collocation_suppression_data_;

@@ -175,12 +175,12 @@ Copyright: 2000-2003, Nara Institute of Science and Technology
            Unicode, Inc. (CLDR emoji names and annotations)
            Japan Post Co., Ltd. (postal code data; no copyright asserted)
            James William Breen and the Electronic Dictionary Research and
-           Development Group (EDRDG) (JMdict)
+           Development Group (EDRDG) (JMdict, JMnedict)
            2024-2026, Marina Pandolfino and Daniel Patrick Morgan
 License: BSD-3-Clause and BSD-2-Clause and Apache-2.0 and MIT and ISC and Zlib and Unicode-3.0 and Japan-Post-Postal-Code-Data and IPAdic-NAIST and ICOT-Free-Software and Public-Domain and CC-BY-SA-4.0
 Comment:
  The optional dictionaries built into mozc_server include words and readings
- derived from JMdict, used under the EDRDG licence
+ derived from JMdict and JMnedict, used under the EDRDG licence
  (https://www.edrdg.org/edrdg/licence.html), CC-BY-SA-4.0.
  .
  These binaries are statically linked and compiled from Bazel-fetched

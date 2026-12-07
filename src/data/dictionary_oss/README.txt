@@ -16,17 +16,19 @@ used for Google Japanese Input. The differences are as follows:
   (like 社員証, 再起動) are added. We basically collected these compounds from the Web
   by using MeCab and IPAdic.
 - Open source version doesn't include Japanese postal code dictionary.
-- marinaMoji adds two optional dictionaries with words and readings derived
-  from JMdict: dictionary_experimental.tsv (archaic, obsolete and dated words,
-  and court titles) and dictionary_jmdict_words.tsv (nouns, verbs, adjectives
-  and adverbs). JMdict is the property of James William Breen and
-  the Electronic Dictionary Research and Development Group (EDRDG) and is used
-  in conformance with the Group's licence, CC BY-SA 4.0:
+- marinaMoji adds three optional dictionaries with words and readings derived
+  from JMdict and JMnedict: dictionary_experimental.tsv (archaic, obsolete and
+  dated words, and court titles), dictionary_jmdict_words.tsv (nouns, verbs,
+  adjectives and adverbs) and dictionary_jmnedict_historical.tsv (people dated
+  before 1868, older works, deities and legends). JMdict and JMnedict are the
+  property of James William Breen and the Electronic Dictionary Research and
+  Development Group (EDRDG) and are used in conformance with the Group's
+  licence, CC BY-SA 4.0:
     https://www.edrdg.org/edrdg/licence.html
     https://creativecommons.org/licenses/by-sa/4.0/
   marinaMoji selected the entries, removed words already in the Mozc
-  dictionary, mapped parts of speech, generated inflected forms and assigned costs. The adapted entries
-  are offered under the same licence.
+  dictionary, mapped parts of speech, generated inflected forms and assigned
+  costs. The adapted entries are offered under the same licence.
 
 You can add zip code dictionary by follows:
 1. Download zip code data from http://www.post.japanpost.jp/zipcode/download.html
