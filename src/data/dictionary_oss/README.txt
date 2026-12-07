@@ -18,14 +18,14 @@ used for Google Japanese Input. The differences are as follows:
 - Open source version doesn't include Japanese postal code dictionary.
 - marinaMoji adds two optional dictionaries with words and readings derived
   from JMdict: dictionary_experimental.tsv (archaic, obsolete and dated words,
-  and court titles) and dictionary_jmdict_words.tsv (nouns, na-adjectives and
-  adverbs). JMdict is the property of James William Breen and
+  and court titles) and dictionary_jmdict_words.tsv (nouns, verbs, adjectives
+  and adverbs). JMdict is the property of James William Breen and
   the Electronic Dictionary Research and Development Group (EDRDG) and is used
   in conformance with the Group's licence, CC BY-SA 4.0:
     https://www.edrdg.org/edrdg/licence.html
     https://creativecommons.org/licenses/by-sa/4.0/
   marinaMoji selected the entries, removed words already in the Mozc
-  dictionary, mapped parts of speech and assigned costs. The adapted entries
+  dictionary, mapped parts of speech, generated inflected forms and assigned costs. The adapted entries
   are offered under the same licence.
 
 You can add zip code dictionary by follows:

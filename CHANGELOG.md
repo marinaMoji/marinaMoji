@@ -12,11 +12,11 @@ changed and, where it isn't obvious, why.
 
 ### Optional dictionary: additional words from JMdict
 
-About 108,500 words from JMdict that the stock dictionary lacks: mostly nouns,
-with some suru nouns, na-adjectives and adverbs. No verbs or i-adjectives.
-**Off by default**; turn it on in Preferences under Dictionaries. With it on,
-passing quality regression cases go from 524 to 530 of 683 (8 fixed, 2 broken),
-and the engine data grows by about 1.4 MB.
+About 112,700 words from JMdict that the stock dictionary lacks: mostly nouns,
+with suru nouns, na-adjectives, adverbs, about 3,700 verbs and 500
+i-adjectives. **Off by default**; turn it on in Preferences under Dictionaries.
+With it on, passing quality regression cases go from 524 to 531 of 683 (9 fixed,
+2 broken), and the engine data grows by about 1.8 MB.
 
 ### Credit for JMdict words in the experimental vocabulary
 
