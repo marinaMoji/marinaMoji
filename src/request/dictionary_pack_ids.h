@@ -53,6 +53,11 @@ inline constexpr DictionaryPackId kDictionaryPackIds[] = {
     },
 };
 
+// Range of Config::DictionaryPackWeight::level, and what one step is worth in
+// word cost (costs are roughly -500 * ln(frequency)).
+inline constexpr int kMaxDictionaryPackWeightLevel = 2;
+inline constexpr int kDictionaryPackWeightStepCost = 500;
+
 }  // namespace mozc
 
 #endif  // MOZC_REQUEST_DICTIONARY_PACK_IDS_H_

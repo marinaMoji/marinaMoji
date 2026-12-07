@@ -37,6 +37,7 @@
 #include "gui/config_dialog/preferences_explanations.h"
 
 #include <QCheckBox>
+#include <QSlider>
 #include <QClipboard>
 #include <QComboBox>
 #include <QProcess>
@@ -715,9 +716,12 @@ ConfigDialog::ConfigDialog()
     auto *packs_widget = new QWidget(miscTab);
     packs_widget->setObjectName(QStringLiteral("dictionaryPacksWidget"));
     packs_widget->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
-    auto *packs_layout = new QVBoxLayout(packs_widget);
+    auto *packs_layout = new QGridLayout(packs_widget);
     packs_layout->setContentsMargins(0, 0, 5, 10);
-    packs_layout->setSpacing(8);
+    packs_layout->setVerticalSpacing(8);
+    packs_layout->setHorizontalSpacing(6);
+    packs_layout->setColumnStretch(0, 1);
+    int row = 0;
 
     for (const DictionaryPackId &pack : kDictionaryPackIds) {
       QString label;
@@ -733,10 +737,38 @@ ConfigDialog::ConfigDialog()
                                   pack.display_name.size());
       }
       auto *checkbox = new QCheckBox(label, packs_widget);
-      packs_layout->addWidget(checkbox);
       connect(checkbox, &QCheckBox::toggled, this,
               &ConfigDialog::EnableApplyButton);
       dictionary_pack_checkboxes_[std::string(pack.id)] = checkbox;
+
+      auto *slider = new QSlider(Qt::Horizontal, packs_widget);
+      slider->setRange(-kMaxDictionaryPackWeightLevel,
+                       kMaxDictionaryPackWeightLevel);
+      slider->setPageStep(1);
+      slider->setFixedWidth(90);
+      slider->setAccessibleName(label);
+      slider->setToolTip(
+          tr("How often words from this dictionary are preferred. The middle "
+             "position is the default."));
+      connect(slider, &QSlider::valueChanged, this,
+              &ConfigDialog::EnableApplyButton);
+      dictionary_pack_sliders_[std::string(pack.id)] = slider;
+      auto *rarer = new QLabel(tr("Rarer"), packs_widget);
+      auto *more_common = new QLabel(tr("More common"), packs_widget);
+      // A pack that is off has nothing to weigh.
+      for (QWidget *control :
+           std::initializer_list<QWidget *>{rarer, slider, more_common}) {
+        control->setEnabled(false);
+        connect(checkbox, &QCheckBox::toggled, control, &QWidget::setEnabled);
+      }
+
+      packs_layout->addWidget(checkbox, row, 0);
+      packs_layout->addWidget(rarer, row, 1,
+                              Qt::AlignRight | Qt::AlignVCenter);
+      packs_layout->addWidget(slider, row, 2);
+      packs_layout->addWidget(more_common, row, 3,
+                              Qt::AlignLeft | Qt::AlignVCenter);
+      ++row;
     }
 
     miscTabLayout->insertWidget(0, packs_widget);
@@ -3297,6 +3329,15 @@ void ConfigDialog::ConvertFromProto(const config::Config& config) {
       }
       it->second->setChecked(enabled);
     }
+    for (const auto &[id, slider] : dictionary_pack_sliders_) {
+      int level = 0;
+      for (const auto &weight : config.dictionary_pack_weights()) {
+        if (weight.id() == id) {
+          level = weight.level();
+        }
+      }
+      slider->setValue(level);  // QSlider clamps to its range.
+    }
   }
 
   characterFormEditor->Load(config);
@@ -3414,6 +3455,14 @@ void ConfigDialog::ConvertToProto(config::Config* config) const {
       auto it = dictionary_pack_checkboxes_.find(std::string(pack.id));
       if (it != dictionary_pack_checkboxes_.end() && it->second->isChecked()) {
         config->add_enabled_dictionary_packs(std::string(pack.id));
+      }
+    }
+    config->clear_dictionary_pack_weights();
+    for (const auto &[id, slider] : dictionary_pack_sliders_) {
+      if (slider->value() != 0) {
+        auto *weight = config->add_dictionary_pack_weights();
+        weight->set_id(id);
+        weight->set_level(slider->value());
       }
     }
   }

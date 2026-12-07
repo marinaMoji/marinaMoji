@@ -30,6 +30,7 @@
 #ifndef MOZC_REQUEST_CONVERSION_REQUEST_H_
 #define MOZC_REQUEST_CONVERSION_REQUEST_H_
 
+#include <array>
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
@@ -152,6 +153,26 @@ inline uint32_t ComputeEnabledDictionaryPacksMask(
     }
   }
   return mask;
+}
+
+static_assert(std::size(kDictionaryPackIds) <= kMaxDictionaryPacks);
+
+// Turns each pack's weight level into the word cost offset for that pack.
+inline std::array<int16_t, kMaxDictionaryPacks> ComputeDictionaryPackCostOffsets(
+    const config::Config& config) {
+  std::array<int16_t, kMaxDictionaryPacks> offsets = {};
+  for (const config::Config::DictionaryPackWeight& weight :
+       config.dictionary_pack_weights()) {
+    for (size_t i = 0; i < std::size(kDictionaryPackIds); ++i) {
+      if (weight.id() == kDictionaryPackIds[i].id) {
+        const int level =
+            std::clamp<int>(weight.level(), -kMaxDictionaryPackWeightLevel,
+                            kMaxDictionaryPackWeightLevel);
+        offsets[i] = -level * kDictionaryPackWeightStepCost;
+      }
+    }
+  }
+  return offsets;
 }
 
 // Contains utilizable information for conversion, suggestion and prediction,
@@ -323,6 +344,8 @@ class ConversionRequestBuilder {
         request_.config().use_t13n_conversion();
     request_.options_.enabled_dictionary_packs_mask =
         ComputeEnabledDictionaryPacksMask(request_.config());
+    request_.options_.dictionary_pack_cost_offsets =
+        ComputeDictionaryPackCostOffsets(request_.config());
     if (request_.config().preedit_method() == config::Config::ROMAN) {
       request_.options_.input_mode = ConversionOptions::InputMode::ROMAN;
     } else {

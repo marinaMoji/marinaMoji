@@ -261,4 +261,23 @@ TEST(ConversionRequestTest, DictionaryPackDefaultsAndChoices) {
   EXPECT_EQ(ComputeEnabledDictionaryPacksMask(config), 0b110u);
 }
 
+TEST(ConversionRequestTest, DictionaryPackWeights) {
+  config::Config config;
+  EXPECT_EQ(ComputeDictionaryPackCostOffsets(config)[0], 0);
+
+  auto add = [&config](const char* id, int level) {
+    auto* weight = config.add_dictionary_pack_weights();
+    weight->set_id(id);
+    weight->set_level(level);
+  };
+  add("jmdict_words", 1);
+  add("jmnedict_historical", -9);  // Out of range: clamped to -2.
+  add("no_such_pack", 2);
+
+  const auto offsets = ComputeDictionaryPackCostOffsets(config);
+  EXPECT_EQ(offsets[0], 0);
+  EXPECT_EQ(offsets[1], -500);
+  EXPECT_EQ(offsets[2], 1000);
+}
+
 }  // namespace mozc

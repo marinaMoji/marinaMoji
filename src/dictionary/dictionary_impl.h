@@ -32,6 +32,7 @@
 
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "absl/strings/string_view.h"
@@ -122,7 +123,8 @@ class DictionaryImpl : public DictionaryInterface {
   // view into dics_ -- packs vary per request, so a static span no longer
   // covers every case. The vector is tiny (a handful of dictionaries), and
   // this runs once per Lookup* call, not per candidate.
-  std::vector<const DictionaryInterface*> GetDictionaries(
+  // Each comes with the word cost offset to apply to its entries.
+  std::vector<std::pair<const DictionaryInterface*, int>> GetDictionaries(
       const ConversionOptions& options) const;
 
   enum LookupType {

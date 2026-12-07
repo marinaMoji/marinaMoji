@@ -51,6 +51,7 @@
 #include "protocol/commands.pb.h"
 
 class QCheckBox;
+class QSlider;
 class QPushButton;
 
 namespace mozc {
@@ -181,6 +182,8 @@ class ConfigDialog : public QDialog, private Ui::ConfigDialog {
   // (e.g. a future Kyōgen pack) need no GUI code change. Keyed by pack id.
   // See ConvertFromProto/ConvertToProto and request/dictionary_pack_ids.h.
   std::map<std::string, QCheckBox *> dictionary_pack_checkboxes_;
+  // The weight slider beside each of those checkboxes, same keys.
+  std::map<std::string, QSlider *> dictionary_pack_sliders_;
 };
 
 }  // namespace gui

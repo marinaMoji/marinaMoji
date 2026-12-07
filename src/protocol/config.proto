@@ -445,6 +445,15 @@ message Config {
   repeated string enabled_dictionary_packs = 91;
   optional bool dictionary_packs_configured = 92 [default = false];
 
+  // How strongly one pack's words compete with the rest of the dictionary:
+  // -2 (rarer) to 2 (more common), 0 as built. Only non-zero levels are
+  // stored. Kept for disabled packs too.
+  message DictionaryPackWeight {
+    optional string id = 1;
+    optional int32 level = 2;
+  }
+  repeated DictionaryPackWeight dictionary_pack_weights = 93;
+
   message InformationListConfig {
     optional bool use_local_usage_dictionary = 1 [default = true];
     reserved 2;

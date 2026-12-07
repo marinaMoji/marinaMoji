@@ -523,6 +523,14 @@ inline QString Stylesheet(bool dark) {
       "  background: @@DISABLED@@; border-color: @@DISABLED@@;"
       "  image: url(:/checkbox_check.png); }"
 
+      "QSlider::groove:horizontal {"
+      "  height: 4px; border-radius: 2px; background: @@BORDER_CONTROL@@; }"
+      "QSlider::handle:horizontal {"
+      "  width: 14px; margin: -5px 0; border-radius: 7px;"
+      "  background: @@ACCENT@@; }"
+      "QSlider::groove:horizontal:disabled { background: @@RULE@@; }"
+      "QSlider::handle:horizontal:disabled { background: @@DISABLED@@; }"
+
       "QPushButton {"
       "  color: @@TEXT@@; background: @@RAISED@@;"
       "  border: 1px solid @@BORDER_CONTROL@@; border-radius: 3px;"

@@ -425,6 +425,30 @@ class CountingFakeDictionary : public DictionaryInterface {
   mutable int lookup_exact_calls_ = 0;
 };
 
+// Returns one entry with a fixed cost, for the pack weight tests.
+class OneTokenFakeDictionary : public DictionaryInterface {
+ public:
+  void LookupExact(absl::string_view key, Callback* callback) const override {
+    Token token;
+    token.key = std::string(key);
+    token.value = "pack word";
+    token.cost = 800;
+    callback->OnToken(key, key, std::move(token));
+  }
+};
+
+class CostRecorder : public DictionaryInterface::Callback {
+ public:
+  ResultType OnToken(absl::string_view key, absl::string_view actual_key,
+                     Token token) override {
+    if (token.value == "pack word") {
+      cost = token.cost;
+    }
+    return TRAVERSE_CONTINUE;
+  }
+  int cost = -1;
+};
+
 class DictionaryPackToggleTest : public ::testing::Test {
  protected:
   std::unique_ptr<DictionaryData> CreateDictionaryDataWithPack(
@@ -493,6 +517,25 @@ TEST_F(DictionaryPackToggleTest, DisabledPackIsNotConsulted) {
   d->LookupExact("key", options, &callback);
 
   EXPECT_EQ(fake_ptr->lookup_exact_calls(), 0);
+}
+
+TEST_F(DictionaryPackToggleTest, PackCostOffsetIsApplied) {
+  std::unique_ptr<DictionaryData> data = CreateDictionaryDataWithPack(
+      std::make_unique<OneTokenFakeDictionary>());
+  const ConversionRequest convreq =
+      ConversionRequestBuilder().SetConfig(config_).Build();
+  ConversionOptions options = convreq.options();
+  options.enabled_dictionary_packs_mask = 1u << 0;
+
+  // 800 as built, then dearer, cheaper, and never below zero.
+  for (const auto& [offset, expected] :
+       {std::pair{0, 800}, std::pair{500, 1300}, std::pair{-500, 300},
+        std::pair{-1000, 0}}) {
+    options.dictionary_pack_cost_offsets[0] = offset;
+    CostRecorder recorder;
+    data->dictionary->LookupExact("key", options, &recorder);
+    EXPECT_EQ(recorder.cost, expected) << offset;
+  }
 }
 
 }  // namespace dictionary

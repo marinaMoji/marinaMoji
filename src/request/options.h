@@ -30,6 +30,7 @@
 #ifndef MOZC_REQUEST_OPTIONS_H_
 #define MOZC_REQUEST_OPTIONS_H_
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <ostream>
@@ -38,6 +39,7 @@
 namespace mozc {
 
 inline constexpr size_t kMaxConversionCandidatesSize = 200;
+inline constexpr size_t kMaxDictionaryPacks = 8;
 
 enum class RequestType {
   CONVERSION,          // normal conversion
@@ -138,6 +140,10 @@ struct ConversionOptions {
   // that don't touch this field see full dictionary content, matching
   // pre-pack-toggle behavior.
   uint32_t enabled_dictionary_packs_mask = ~uint32_t{0};
+
+  // marinaMoji: added to the word cost of every entry from the pack with the
+  // same index (negative = preferred). Populated from Config like the mask.
+  std::array<int16_t, kMaxDictionaryPacks> dictionary_pack_cost_offsets = {};
 
   // Enables incognito mode even when Config.incognito_mode() or
   // Request.is_incognito_mode() is false. Use this flag to dynamically change

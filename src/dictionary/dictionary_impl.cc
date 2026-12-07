@@ -29,6 +29,7 @@
 
 #include "dictionary/dictionary_impl.h"
 
+#include <algorithm>
 #include <memory>
 #include <string>
 #include <utility>
@@ -102,6 +103,10 @@ class CallbackWithFilter : public DictionaryInterface::Callback {
         has_suppressed_entries_(user_dictionary_.HasSuppressedEntries()),
         callback_(callback) {}
 
+  // marinaMoji: set before each lookup to the offset of the dictionary being
+  // searched (see ConversionOptions::dictionary_pack_cost_offsets).
+  void set_cost_offset(int cost_offset) { cost_offset_ = cost_offset; }
+
   ResultType OnKey(absl::string_view key) override {
     return callback_->OnKey(key);
   }
@@ -131,6 +136,9 @@ class CallbackWithFilter : public DictionaryInterface::Callback {
         user_dictionary_.IsSuppressedEntry(token.key, token.value)) {
       return TRAVERSE_CONTINUE;
     }
+    if (cost_offset_ != 0) {
+      token.cost = std::max(0, token.cost + cost_offset_);
+    }
     return callback_->OnToken(key, actual_key, std::move(token));
   }
 
@@ -147,6 +155,7 @@ class CallbackWithFilter : public DictionaryInterface::Callback {
   // the entry is empty.
   const bool has_suppressed_entries_ = false;
   DictionaryInterface::Callback* callback_ = nullptr;
+  int cost_offset_ = 0;
 };
 
 }  // namespace
@@ -156,8 +165,8 @@ void DictionaryImpl::LookupPredictive(absl::string_view key,
                                       Callback* callback) const {
   CallbackWithFilter callback_with_filter(options, pos_matcher_,
                                           user_dictionary_, callback);
-  for (const DictionaryInterface* dic :
-       GetDictionaries(options)) {
+  for (const auto& [dic, cost_offset] : GetDictionaries(options)) {
+    callback_with_filter.set_cost_offset(cost_offset);
     dic->LookupPredictive(key, &callback_with_filter);
   }
 }
@@ -167,8 +176,8 @@ void DictionaryImpl::LookupPrefix(absl::string_view key,
                                   Callback* callback) const {
   CallbackWithFilter callback_with_filter(options, pos_matcher_,
                                           user_dictionary_, callback);
-  for (const DictionaryInterface* dic :
-       GetDictionaries(options)) {
+  for (const auto& [dic, cost_offset] : GetDictionaries(options)) {
+    callback_with_filter.set_cost_offset(cost_offset);
     dic->LookupPrefix(key, &callback_with_filter);
   }
 }
@@ -178,8 +187,8 @@ void DictionaryImpl::LookupExact(absl::string_view key,
                                  Callback* callback) const {
   CallbackWithFilter callback_with_filter(options, pos_matcher_,
                                           user_dictionary_, callback);
-  for (const DictionaryInterface* dic :
-       GetDictionaries(options)) {
+  for (const auto& [dic, cost_offset] : GetDictionaries(options)) {
+    callback_with_filter.set_cost_offset(cost_offset);
     dic->LookupExact(key, &callback_with_filter);
   }
 }
@@ -189,8 +198,8 @@ void DictionaryImpl::LookupReverse(absl::string_view str,
                                    Callback* callback) const {
   CallbackWithFilter callback_with_filter(options, pos_matcher_,
                                           user_dictionary_, callback);
-  for (const DictionaryInterface* dic :
-       GetDictionaries(options)) {
+  for (const auto& [dic, cost_offset] : GetDictionaries(options)) {
+    callback_with_filter.set_cost_offset(cost_offset);
     dic->LookupReverse(str, &callback_with_filter);
   }
 }
@@ -202,8 +211,9 @@ bool DictionaryImpl::LookupComment(absl::string_view key,
   auto dics = GetDictionaries(options);
   // Access dics in reverse order to prefer UserDictionary (if not in incognito)
   return absl::c_any_of(port::reversed_view(dics),
-                        [&](const DictionaryInterface* dic) {
-                          return dic->LookupComment(key, value, comment);
+                        [&](const auto& entry) {
+                          return entry.first->LookupComment(key, value,
+                                                            comment);
                         });
 }
 
@@ -257,15 +267,18 @@ void DictionaryImpl::ClearReverseLookupCache() const {
   }
 }
 
-std::vector<const DictionaryInterface*> DictionaryImpl::GetDictionaries(
-    const ConversionOptions& options) const {
+std::vector<std::pair<const DictionaryInterface*, int>>
+DictionaryImpl::GetDictionaries(const ConversionOptions& options) const {
   // Removes the last user dictionary when incognito_mode.
   DCHECK_EQ(dics_.back(), &user_dictionary_);
   const int trim = (options.incognito_mode && !dics_.empty()) ? 1 : 0;
   absl::Span<const DictionaryInterface* const> base =
       absl::MakeConstSpan(dics_).first(dics_.size() - trim);
 
-  std::vector<const DictionaryInterface*> result(base.begin(), base.end());
+  std::vector<std::pair<const DictionaryInterface*, int>> result;
+  for (const DictionaryInterface* dic : base) {
+    result.emplace_back(dic, 0);
+  }
   for (size_t i = 0; i < pack_dictionaries_.size(); ++i) {
     if (pack_dictionaries_[i] == nullptr) {
       continue;  // Not bundled by this data-manager variant.
@@ -273,7 +286,10 @@ std::vector<const DictionaryInterface*> DictionaryImpl::GetDictionaries(
     if (!(options.enabled_dictionary_packs_mask & (uint32_t{1} << i))) {
       continue;  // Disabled for this request.
     }
-    result.push_back(pack_dictionaries_[i].get());
+    const int cost_offset = i < options.dictionary_pack_cost_offsets.size()
+                                ? options.dictionary_pack_cost_offsets[i]
+                                : 0;
+    result.emplace_back(pack_dictionaries_[i].get(), cost_offset);
   }
   return result;
 }

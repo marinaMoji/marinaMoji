@@ -1621,6 +1621,21 @@ Kyū   國 學</source>
     </message>
     <message>
         <location filename="config_dialog.cc" line="585" />
+        <source>Rarer</source>
+        <translation>低頻度</translation>
+    </message>
+    <message>
+        <location filename="config_dialog.cc" line="585" />
+        <source>More common</source>
+        <translation>高頻度</translation>
+    </message>
+    <message>
+        <location filename="config_dialog.cc" line="585" />
+        <source>How often words from this dictionary are preferred. The middle position is the default.</source>
+        <translation>この辞書の単語をどの程度優先するかを指定します。中央が標準です。</translation>
+    </message>
+    <message>
+        <location filename="config_dialog.cc" line="585" />
         <source>Historical names from JMnedict</source>
         <translation>JMnedictの歴史的な固有名詞</translation>
     </message>

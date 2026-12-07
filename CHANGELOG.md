@@ -24,6 +24,13 @@ Dictionaries. With it on, passing quality regression cases go from 524 to 534 of
 older works and 66 deities and legends. **Off by default**, with its own box
 under Dictionaries. People whose JMnedict entry gives no date are not included.
 
+### Dictionary weight sliders
+
+Each optional dictionary has a slider next to its checkbox, from "rarer" to
+"more common", that raises or lowers how its words compete with the rest in both
+segmentation and ranking. The middle position, the default, changes nothing. A
+word that is in two enabled dictionaries goes by whichever ranks it higher.
+
 ### Credit for JMdict words in the experimental vocabulary
 
 The optional experimental dictionary has included words and readings from JMdict
