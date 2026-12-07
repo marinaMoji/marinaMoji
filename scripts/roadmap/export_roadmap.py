@@ -7,6 +7,7 @@ category) from scripts/roadmap/overlay.json, keyed by "owner/repo#N".
 
 Status (from GitHub, no Project needed):
   closed                         -> completed
+  open + label status:conditional -> conditional (even if blocked)
   open + any open blocker        -> blocked
   open + label status:review     -> review
   open + label status:progress   -> in-progress
@@ -62,6 +63,7 @@ def main():
         blockers = [key(b["repository"]["nameWithOwner"], b["number"]) for b in i["blockedBy"]["nodes"]]
         open_blockers = [b for b in i["blockedBy"]["nodes"] if b["state"] == "OPEN"]
         if i["state"] == "CLOSED": status = "completed"
+        elif "status:conditional" in labels: status = "conditional"
         elif "status:blocked" in labels: status = "blocked"
         elif "status:progress" in labels: status = "in-progress"
         elif open_blockers: status = "blocked"
