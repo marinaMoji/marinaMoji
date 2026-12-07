@@ -29,6 +29,11 @@ used for Google Japanese Input. The differences are as follows:
   marinaMoji selected the entries, removed words already in the Mozc
   dictionary, mapped parts of speech, generated inflected forms and assigned
   costs. The adapted entries are offered under the same licence.
+- dictionary_jmnedict_historical.tsv also holds names and readings of people
+  from before 1868 taken from Web NDL Authorities (National Diet Library,
+  国立国会図書館), reusable with the source credited:
+    https://id.ndl.go.jp/information/use_en/
+  marinaMoji selected the people, added spellings with づ and assigned costs.
 
 You can add zip code dictionary by follows:
 1. Download zip code data from http://www.post.japanpost.jp/zipcode/download.html

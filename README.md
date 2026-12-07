@@ -217,6 +217,13 @@ of James William Breen and the Electronic Dictionary Research and Development
 Group, used in conformance with the Group's
 [licence](https://www.edrdg.org/edrdg/licence.html) (CC BY-SA 4.0).
 
+### Web NDL Authorities
+
+The "historical names" dictionary also includes names and readings from
+[Web NDL Authorities](https://id.ndl.go.jp/auth/ndla/) (National Diet Library,
+国立国会図書館), reused with attribution under their
+[terms](https://id.ndl.go.jp/information/use_en/).
+
 ### [src/kage/](src/kage)
 
 GPL-3.0-or-later. A C++ port of the KAGE glyph engine; the character composer

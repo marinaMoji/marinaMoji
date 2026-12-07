@@ -1700,8 +1700,8 @@ Kyū   國 學</source>
     </message>
     <message>
         <location filename="config_dialog.cc" line="585" />
-        <source>Historical names from JMnedict</source>
-        <translation>JMnedictの歴史的な固有名詞</translation>
+        <source>Historical names (JMnedict and NDL)</source>
+        <translation>歴史的な固有名詞（JMnedict・NDL）</translation>
     </message>
     <message>
         <location filename="config_dialog.cc" line="585" />

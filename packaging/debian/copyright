@@ -107,6 +107,9 @@ Comment:
  the historical names dictionary from JMnedict, used under the EDRDG licence
  (https://www.edrdg.org/edrdg/licence.html). See
  src/data/dictionary_oss/README.txt; credited in credits_en.html.
+ The historical names dictionary also contains names and readings from Web NDL
+ Authorities (National Diet Library), reusable with the source credited
+ (https://id.ndl.go.jp/information/use_en/).
 
 Files: src/data/emoji/*
 Copyright: Unicode, Inc.

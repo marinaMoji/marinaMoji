@@ -181,7 +181,9 @@ License: BSD-3-Clause and BSD-2-Clause and Apache-2.0 and MIT and ISC and Zlib a
 Comment:
  The optional dictionaries built into mozc_server include words and readings
  derived from JMdict and JMnedict, used under the EDRDG licence
- (https://www.edrdg.org/edrdg/licence.html), CC-BY-SA-4.0.
+ (https://www.edrdg.org/edrdg/licence.html), CC-BY-SA-4.0. They also include
+ names from Web NDL Authorities (National Diet Library), reused with
+ attribution (https://id.ndl.go.jp/information/use_en/).
  .
  These binaries are statically linked and compiled from Bazel-fetched
  sources, so the licenses above are the union of what is built into them;

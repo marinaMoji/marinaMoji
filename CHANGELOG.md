@@ -18,11 +18,12 @@ and 500 i-adjectives. **Off by default**; turn it on in Preferences under
 Dictionaries. With it on, passing quality regression cases go from 524 to 534 of
 683 (12 fixed, 2 broken), and the engine data grows by about 1.8 MB.
 
-### Optional dictionary: historical names from JMnedict
+### Optional dictionary: historical names (JMnedict and NDL)
 
-984 names the stock dictionary lacks: 824 people dated before 1868 (or BC), 94
-older works and 66 deities and legends. **Off by default**, with its own box
-under Dictionaries. People whose JMnedict entry gives no date are not included.
+About 5,350 names the stock dictionary lacks: people from before 1868 (about 820
+from JMnedict and 4,370 from the National Diet Library's authority data, the
+latter limited to people with a Wikidata entry), 94 older works and 66 deities
+and legends. **Off by default**, with its own box under Dictionaries.
 
 ### Dictionary weight sliders
 
