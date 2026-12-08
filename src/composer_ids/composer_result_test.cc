@@ -22,19 +22,6 @@ class ComposerResultTest : public testing::TestWithTempUserProfile {
   }
 };
 
-#ifndef _WIN32
-TEST_F(ComposerResultTest, ComposerFocusMarker) {
-  EXPECT_FALSE(IsComposerFocused());
-  SetComposerFocused(true);
-  EXPECT_TRUE(IsComposerFocused());
-  SetComposerFocused(false);
-  EXPECT_FALSE(IsComposerFocused());
-  // Left behind by a composer that is no longer running.
-  ASSERT_TRUE(FileUtil::SetContents(FocusMarkerPath(), "2147483000").ok());
-  EXPECT_FALSE(IsComposerFocused());
-}
-#endif  // !_WIN32
-
 TEST_F(ComposerResultTest, RoundTrip) {
   const std::string path = Path("result.txt");
   ASSERT_TRUE(WriteComposerResult(path, "謀").ok());

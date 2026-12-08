@@ -270,13 +270,6 @@ int RunCharacterComposer(int argc, char *argv[]) {
 #endif  // __linux__ && !__ANDROID__
   // Before our window takes the foreground: was the user in Word?
   mozc::gui::NoteForegroundApp();
-#if defined(__linux__) && !defined(__ANDROID__)
-  // For the input method: no Direct input while the focus is in here.
-  QObject::connect(app.get(), &QGuiApplication::focusWindowChanged,
-                   [](QWindow *window) {
-                     mozc::composer_ids::SetComposerFocused(window != nullptr);
-                   });
-#endif  // __linux__ && !__ANDROID__
   dialog.show();
   dialog.raise();
   dialog.activateWindow();
@@ -370,9 +363,6 @@ int RunCharacterComposer(int argc, char *argv[]) {
   }
 
   app->exec();
-#if defined(__linux__) && !defined(__ANDROID__)
-  mozc::composer_ids::SetComposerFocused(false);
-#endif  // __linux__ && !__ANDROID__
 
 #if defined(__linux__) && !defined(__ANDROID__)
   if (svg_written) RestorePreviousXFocus();

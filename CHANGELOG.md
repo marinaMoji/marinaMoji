@@ -21,12 +21,7 @@ inserted at all, the composer says so instead of closing silently.
 ### Character composer: easier to drive from the keyboard
 
 The composer opens with the cursor in a blank IDS box, and Tab / Shift+Tab go
-round three fields: IDS, Decompose a character, Find by components. Direct input
-is not available inside the composer: it opens in Japanese input if you were in
-Direct, and other applications keep their own mode. Each input method finds out
-that it is in the composer its own way: the client's bundle ID on macOS, its own
-process's command line on Windows, and on Linux a marker file the composer holds
-while focused (IBus does not say which program it is typing into).
+round three fields: IDS, Decompose a character, Find by components.
 
 ## Unreleased (2026-12-05)
 

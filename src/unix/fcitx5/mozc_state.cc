@@ -53,7 +53,6 @@
 #include "absl/time/time.h"
 #include "base/process.h"
 #include "base/vlog.h"
-#include "composer_ids/composer_result.h"
 #include "protocol/commands.pb.h"
 #include "protocol/config.pb.h"
 #include "unix/fcitx5/fcitx_key_event_handler.h"
@@ -261,7 +260,6 @@ bool MozcState::TrySendRawCommand(const mozc::commands::SessionCommand& command,
 // This function is called when users press or release a key.
 bool MozcState::ProcessKeyEvent(KeySym sym, uint32_t keycode, KeyStates state,
                                 bool layout_is_jp, bool is_key_up) {
-  SyncComposerInputMode();
   auto normalized_key = Key(sym, state).normalize();
   if (displayUsage_) {
     if (is_key_up) {
@@ -431,37 +429,7 @@ void MozcState::FocusIn() {
   MOZC_VLOG(1) << "MozcState::FocusIn()";
 
   UpdatePreeditMethod();
-  SyncComposerInputMode();
   DrawAll();
-}
-
-void MozcState::SyncComposerInputMode() {
-  mozc::commands::SessionCommand command;
-  // Sessions may be shared between input contexts, so the engine remembers
-  // which one was turned on.
-  MozcClientInterface* const client = GetClient();
-  if (mozc::composer_ids::IsComposerFocused()) {
-    if (composition_mode_ != mozc::commands::DIRECT) {
-      return;
-    }
-    command.set_type(mozc::commands::SessionCommand::TURN_ON_IME);
-    command.set_composition_mode(mozc::commands::HIRAGANA);
-    engine_->set_composer_client(client);
-  } else if (engine_->composer_client() == client) {
-    engine_->set_composer_client(nullptr);
-    command.set_type(mozc::commands::SessionCommand::TURN_OFF_IME);
-  } else {
-    return;
-  }
-  std::string error;
-  mozc::commands::Output raw_response;
-  if (TrySendRawCommand(command, &raw_response, &error) &&
-      raw_response.has_status()) {
-    SetCompositionMode(raw_response.status().activated()
-                           ? raw_response.status().mode()
-                           : mozc::commands::DIRECT,
-                       /*updateUI=*/true);
-  }
 }
 
 // This function is called when the ic loses focus.
@@ -501,10 +469,6 @@ bool MozcState::ParseResponse(const mozc::commands::Output& raw_response) {
       !ic_->inputPanel().candidateList()) {
     engine_->instance()->showInputMethodInformation(ic_);
   }
-  // Left Shift, a shortcut or a keymap command may just have turned the IME off.
-  if (composition_mode_ == mozc::commands::DIRECT) {
-    SyncComposerInputMode();
-  }
   return consumed;
 }
 
@@ -528,10 +492,6 @@ void MozcState::SetCompositionMode(mozc::commands::CompositionMode mode,
 }
 
 void MozcState::SendCompositionMode(mozc::commands::CompositionMode mode) {
-  if (mode == mozc::commands::DIRECT &&
-      mozc::composer_ids::IsComposerFocused()) {
-    return;
-  }
   std::string error;
   mozc::commands::Output raw_response;
   if (TrySendCompositionMode(mode, &raw_response, &error)) {

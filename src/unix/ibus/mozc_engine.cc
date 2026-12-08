@@ -461,40 +461,8 @@ void MozcEngine::FocusIn(IbusEngineWrapper* engine) {
   if (!MaybeReshowOdorijiPalette(engine)) {
     MaybeFlushDeferredCandidateWindow(engine);
   }
-  SyncComposerInputMode(engine);
   // Character composer (and similar) queued an insert while unfocused.
   MaybeFlushPendingToolbarCommit(engine);
-}
-
-void MozcEngine::SyncComposerInputMode(IbusEngineWrapper* engine) {
-  commands::SessionCommand command;
-  if (composer_ids::IsComposerFocused()) {
-    if (property_handler_->IsActivated()) {
-      return;
-    }
-    command.set_type(commands::SessionCommand::TURN_ON_IME);
-    commands::CompositionMode mode =
-        property_handler_->GetOriginalCompositionMode();
-    if (mode == commands::DIRECT || mode == commands::HALF_ASCII) {
-      mode = commands::HIRAGANA;
-    }
-    command.set_composition_mode(mode);
-    composer_turned_ime_on_ = true;
-  } else if (composer_turned_ime_on_) {
-    composer_turned_ime_on_ = false;
-    command.set_type(commands::SessionCommand::TURN_OFF_IME);
-  } else {
-    return;
-  }
-  commands::Output output;
-  if (!client_->SendCommand(command, &output)) {
-    LOG(ERROR) << "SendCommand failed";
-    return;
-  }
-  property_handler_->Update(engine, output);
-  if (MozcToolbarAvailable()) {
-    MozcToolbarUpdate(output);
-  }
 }
 
 void MozcEngine::FocusOut(IbusEngineWrapper* engine) {
@@ -799,7 +767,6 @@ bool MozcEngine::ProcessKeyEventInternal(IbusEngineWrapper* engine,
                                          uint modifiers) {
   MOZC_VLOG(2) << "keyval: " << keyval << ", keycode: " << keycode
                << ", modifiers: " << modifiers;
-  SyncComposerInputMode(engine);
   MaybeLogIbusDebug("engine.key",
                     "begin keyval=%u keycode=%u modifiers=0x%x release=%d "
                     "disabled=%d activated=%d mode=%d",
@@ -1325,9 +1292,6 @@ void MozcEngine::SetCompositionModeFromToolbar(
   // Direct input = turn IME off. Session only supports this via TURN_OFF_IME
   // (SWITCH_COMPOSITION_MODE with DIRECT is unimplemented there).
   if (mode == commands::DIRECT) {
-    if (composer_ids::IsComposerFocused()) {
-      return;
-    }
     command.set_type(commands::SessionCommand::TURN_OFF_IME);
     command.set_composition_mode(
         property_handler_->GetOriginalCompositionMode());
@@ -1435,10 +1399,6 @@ bool MozcEngine::UpdateAll(IbusEngineWrapper* engine,
 
   LaunchTool(output);
   ExecuteCallback(engine, output);
-  // Left Shift, a shortcut or a keymap command may just have turned the IME off.
-  if (output.has_status() && !output.status().activated()) {
-    SyncComposerInputMode(engine);
-  }
   return true;
 }
 

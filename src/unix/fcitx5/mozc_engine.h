@@ -228,12 +228,6 @@ class MozcEngine final : public InputMethodEngineV2 {
 
   bool deactivating() const { return deactivating_; }
   auto* parser() const { return parser_.get(); }
-  // The session the character composer turned on, while it was in Direct.
-  // Only compared, never dereferenced.
-  const MozcClientInterface* composer_client() const { return composer_client_; }
-  void set_composer_client(const MozcClientInterface* client) {
-    composer_client_ = client;
-  }
   auto* pool() const { return pool_.get(); }
 
   // Toolbar / Symbols Palette / Character Composer helpers.
@@ -243,7 +237,6 @@ class MozcEngine final : public InputMethodEngineV2 {
   bool GetConfig(mozc::config::Config* config);
 
  private:
-  const MozcClientInterface* composer_client_ = nullptr;
   void ResetClientPool();
   PropertyPropagatePolicy GetSharedStatePolicy();
   void MaybeFlushPendingToolbarCommit(InputContext* ic);

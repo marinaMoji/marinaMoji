@@ -45,7 +45,6 @@
 #include "base/win32/com.h"
 #include "base/win32/wide_char.h"
 #include "client/client_interface.h"
-#include "composer_ids/composer_result.h"
 #include "protocol/commands.pb.h"
 #include "win32/base/conversion_mode_util.h"
 #include "win32/base/input_state.h"
@@ -405,23 +404,7 @@ HRESULT UpdatePrivateContext(TipTextService* text_service, ITfContext* context,
     return S_FALSE;
   }
 
-  Status status = output.status();
-  // marinaMoji: Left Shift, a shortcut or a keymap command turned the IME off
-  // inside the character composer. Turn it back on.
-  if (!status.activated() && composer_ids::IsComposerProcess()) {
-    commands::SessionCommand command;
-    command.set_type(commands::SessionCommand::TURN_ON_IME);
-    CompositionMode mode = status.comeback_mode();
-    if (mode == commands::DIRECT || mode == commands::HALF_ASCII) {
-      mode = commands::HIRAGANA;
-    }
-    command.set_composition_mode(mode);
-    Output on_output;
-    if (private_context->GetClient()->SendCommand(command, &on_output) &&
-        on_output.has_status()) {
-      status = on_output.status();
-    }
-  }
+  const Status& status = output.status();
   TipInputModeManager* input_mode_manager =
       text_service->GetThreadContext()->GetInputModeManager();
   const TipInputModeManager::NotifyActionSet action_set =
