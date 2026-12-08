@@ -227,8 +227,8 @@ The "historical names" dictionary also includes names and readings from
 ### Japanese Wikipedia
 
 The "historical names" dictionary also includes titles and readings of old books
-and calendar systems, and the experimental dictionary includes era names,
-emperors and court titles, from [Japanese Wikipedia](https://ja.wikipedia.org/),
+and calendar systems, and the experimental dictionary includes era names and
+emperors, from [Japanese Wikipedia](https://ja.wikipedia.org/),
 written by its contributors and licensed under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 

@@ -111,7 +111,7 @@ Comment:
  Authorities (National Diet Library), reusable with the source credited
  (https://id.ndl.go.jp/information/use_en/).
  The historical names and experimental dictionaries also contain book titles, era
- names, emperors, court titles and readings from Japanese Wikipedia
+ names, emperors and readings from Japanese Wikipedia
  (https://ja.wikipedia.org/), by its contributors, CC-BY-SA-4.0.
 
 Files: src/data/emoji/*

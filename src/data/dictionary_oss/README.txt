@@ -35,8 +35,8 @@ used for Google Japanese Input. The differences are as follows:
     https://id.ndl.go.jp/information/use_en/
   marinaMoji selected the people, added spellings with づ and assigned costs.
 - dictionary_jmnedict_historical.tsv also holds titles and readings of old books
-  and calendar systems, and dictionary_experimental.tsv era names, emperors and
-  court titles, from Japanese Wikipedia (https://ja.wikipedia.org/), written by
+  and calendar systems, and dictionary_experimental.tsv era names and
+  emperors, from Japanese Wikipedia (https://ja.wikipedia.org/), written by
   its contributors, CC BY-SA 4.0. marinaMoji selected the entries and assigned
   parts of speech and costs.
 
