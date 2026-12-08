@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include <QGuiApplication>
+#include <QMessageBox>
 #include <QPixmap>
 #include <QSocketNotifier>
 #include <QString>
@@ -123,6 +124,24 @@ void RestorePreviousXFocus() {
 }
 }  // namespace
 #endif  // __linux__ && !__ANDROID__
+
+#if defined(__APPLE__) || defined(_WIN32)
+// The composer has already closed, so a log line alone would leave the user
+// wondering where the character went.
+static void ShowWordInsertFailure() {
+  QMessageBox box(
+      QMessageBox::Warning, QStringLiteral("marinaMoji"),
+      QCoreApplication::translate(
+          "mozc::gui::CharacterComposerDialog",
+          "The drawing could not be inserted into Word. Check that a document "
+          "is open and can be edited.\n\nThe drawing is on the clipboard: "
+          "click “Insert composed” in the Kaeriten pane."));
+  box.show();
+  box.raise();
+  box.activateWindow();
+  box.exec();
+}
+#endif  // __APPLE__ || _WIN32
 
 // Runs the character composer. A Unicode character is passed to the input
 // method as UTF-8 (Linux stdout, --result_file on Windows, default path on
@@ -386,6 +405,7 @@ int RunCharacterComposer(int argc, char *argv[]) {
             mozc::gui::IdsFromSvg(dialog.result_svg()));
         !status.ok()) {
       LOG(WARNING) << "Cannot insert the drawing into Word: " << status;
+      ShowWordInsertFailure();
     }
   }
 #endif  // __APPLE__ || _WIN32

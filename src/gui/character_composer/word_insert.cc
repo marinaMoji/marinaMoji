@@ -51,6 +51,9 @@ std::string BundleIdOf(const std::string &asn) {
 
 }  // namespace
 
+// Both scripts work from the selection itself, never from a document range made
+// out of its character offsets: offsets count within one "story", so in a
+// footnote, header or text box they would point somewhere else in the body.
 std::string WordInsertScript(std::string_view svg_path, std::string_view ids) {
   return absl::StrCat(
       "tell application \"Microsoft Word\"\n"
@@ -58,12 +61,15 @@ std::string WordInsertScript(std::string_view svg_path, std::string_view ids) {
       "  set theSel to selection\n"
       "  set pt to font size of font object of theSel\n"
       "  if pt < 1 or pt > 400 then set pt to 12\n"
-      "  set s to start of content of text object of theSel\n"
-      "  set r to create range active document start s end s\n"
-      "  set pic to make new inline picture at r with properties "
+      "  set s to selection start of theSel\n"
+      "  set selection end of selection to s\n"
+      "  make new inline picture at (text object of selection) with properties "
       "{file name:", AppleScriptString(svg_path),
       ", link to file:false, save with document:true}\n"
-      "  set pic to inline shape 1 of (create range active document start s end (s + 1))\n"
+      // The reference `make` returns is no good outside the body text.
+      "  set selection start of selection to s\n"
+      "  set selection end of selection to s + 1\n"
+      "  set pic to inline picture 1 of text object of selection\n"
       "  set w0 to width of pic\n"
       "  set h0 to height of pic\n"
       "  set newH to pt * ", kWordInkScale, "\n"
@@ -77,7 +83,8 @@ std::string WordInsertScript(std::string_view svg_path, std::string_view ids) {
       AppleScriptString(absl::StrCat("MARINAMOJI:ids=", ids)), "\n"
       "  set font position of font object of (text object of pic) to -(round (pt * ",
       kWordDropEm, "))\n"
-      "  select (create range active document start (s + 1) end (s + 1))\n"
+      "  set selection start of selection to s + 1\n"
+      "  set selection end of selection to s + 1\n"
       "end tell\n");
 }
 
@@ -94,8 +101,8 @@ std::string WordInsertPowerShell(std::string_view svg_path, std::string_view ids
       "$sel = $word.Selection\n"
       "$pt = [double]$sel.Font.Size\n"
       "if ($pt -lt 1 -or $pt -gt 400) { $pt = 12 }\n"
-      "$start = $sel.Start\n"
-      "$range = $doc.Range($start, $start)\n"
+      "$range = $sel.Range\n"
+      "$range.Collapse(1)\n"  // wdCollapseStart
       "$pic = $doc.InlineShapes.AddPicture(", quote(svg_path),
       ", $false, $true, $range)\n"
       "$w0 = $pic.Width\n"
@@ -106,7 +113,9 @@ std::string WordInsertPowerShell(std::string_view svg_path, std::string_view ids
       "if ($h0 -gt 0) { $pic.Width = $newH * $w0 / $h0 } else { $pic.Width = $newH }\n"
       "$pic.AlternativeText = ", quote(absl::StrCat("MARINAMOJI:ids=", ids)), "\n"
       "$pic.Range.Font.Position = -[Math]::Round($pt * ", kWordDropEm, ")\n"
-      "$sel.SetRange($start + 1, $start + 1)\n");
+      "$after = $pic.Range\n"
+      "$after.Collapse(0)\n"  // wdCollapseEnd
+      "$after.Select()\n");
 }
 
 std::string PowerShellEncodedCommand(std::string_view text) {

@@ -96,6 +96,14 @@
         <translation>図形をクリップボードにコピーしました。</translation>
     </message>
     <message>
+        <source>The drawing could not be inserted into Word. Check that a document is open and can be edited.
+
+The drawing is on the clipboard: click “Insert composed” in the Kaeriten pane.</source>
+        <translation>図形を Word に挿入できませんでした。編集できる文書が開いているか確認してください。
+
+図形はクリップボードにあります。Kaeriten パネルの「組み立てた文字を挿入」をクリックしてください。</translation>
+    </message>
+    <message>
         <source>Complete the composition to preview the character.</source>
         <translation>構成を完成させると文字をプレビューします。</translation>
     </message>

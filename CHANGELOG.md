@@ -8,6 +8,14 @@ that touch more than one file or aren't obvious from a commit subject line.
 Format: newest entry first, grouped by date. Each entry should say what
 changed and, where it isn't obvious, why.
 
+## Unreleased (2026-12-08)
+
+### Character composer: inserting into Word
+
+A drawing now goes to Word's cursor in footnotes, endnotes, headers and text
+boxes too (before, it landed somewhere in the body text). If it cannot be
+inserted at all, the composer says so instead of closing silently.
+
 ## Unreleased (2026-12-07)
 
 ### Character composer: easier to drive from the keyboard

@@ -36,7 +36,8 @@ TEST(WordInsertTest, ReadsTheIdsFromTheSvg) {
 
 TEST(WordInsertTest, ScriptInsertsSizesAndTags) {
   const std::string script = WordInsertScript("/Users/a b/\"x\".svg", "⿰木巻");
-  EXPECT_NE(script.find("make new inline picture at r"), std::string::npos);
+  EXPECT_NE(script.find("make new inline picture at (text object of selection)"),
+            std::string::npos);
   EXPECT_NE(script.find("file name:\"/Users/a b/\\\"x\\\".svg\""), std::string::npos);
   EXPECT_NE(script.find("MARINAMOJI:ids=⿰木巻"), std::string::npos);
   EXPECT_NE(script.find("pt * 1\n"), std::string::npos);
@@ -53,6 +54,11 @@ TEST(WordInsertTest, PowerShellInsertsSizesAndTags) {
   EXPECT_NE(script.find("'MARINAMOJI:ids=⿰木巻'"), std::string::npos);
   EXPECT_NE(script.find("$newH = $pt * 1\n"), std::string::npos);
   EXPECT_NE(script.find("[Math]::Round($pt * 0.19)"), std::string::npos);
+  // At the selection itself: character offsets would miss a footnote or header.
+  EXPECT_NE(script.find("$range = $sel.Range\n"), std::string::npos);
+  EXPECT_EQ(script.find("$doc.Range("), std::string::npos);
+  EXPECT_EQ(WordInsertScript("/tmp/a.svg", "x").find("create range"),
+            std::string::npos);
 }
 
 TEST(WordInsertTest, EncodesPowerShellCommandsAsBase64Utf16) {

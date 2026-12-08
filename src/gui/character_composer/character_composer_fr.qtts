@@ -96,6 +96,14 @@
         <translation>Dessin copié dans le presse-papiers.</translation>
     </message>
     <message>
+        <source>The drawing could not be inserted into Word. Check that a document is open and can be edited.
+
+The drawing is on the clipboard: click “Insert composed” in the Kaeriten pane.</source>
+        <translation>Le dessin n’a pas pu être inséré dans Word. Vérifiez qu’un document est ouvert et modifiable.
+
+Le dessin est dans le presse-papiers : cliquez sur « Insérer le caractère composé » dans le volet Kaeriten.</translation>
+    </message>
+    <message>
         <source>Complete the composition to preview the character.</source>
         <translation>Complétez la composition pour afficher le caractère.</translation>
     </message>

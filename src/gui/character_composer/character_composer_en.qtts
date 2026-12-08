@@ -96,6 +96,14 @@
         <translation>Drawing copied to the clipboard.</translation>
     </message>
     <message>
+        <source>The drawing could not be inserted into Word. Check that a document is open and can be edited.
+
+The drawing is on the clipboard: click “Insert composed” in the Kaeriten pane.</source>
+        <translation>The drawing could not be inserted into Word. Check that a document is open and can be edited.
+
+The drawing is on the clipboard: click “Insert composed” in the Kaeriten pane.</translation>
+    </message>
+    <message>
         <source>Complete the composition to preview the character.</source>
         <translation>Complete the composition to preview the character.</translation>
     </message>
