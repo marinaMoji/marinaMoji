@@ -79,7 +79,8 @@ class IdsTable {
   // The encoded character this IDS describes ("⿰言某" -> "謀"), or nullopt
   // when the structure has no standard decomposition on record. An exact match
   // wins; failing that the radicals are compared by family, so "⿰業刀" finds
-  // the character recorded as "⿰業刂". Nullopt too when family-level matching
+  // the character recorded as "⿰業刂". ⻖ and ⻏ are tried as 阝 first ("⿰君⻏" finds 郡,
+  // recorded "⿰君阝", not 𨛦, recorded "⿰君邑"). Nullopt too when family-level matching
   // would be ambiguous (two different characters share the reduced form).
   std::optional<std::string> FindEncodedCharacter(std::string_view ids) const;
 
@@ -92,8 +93,11 @@ class IdsTable {
   // |components| (one character each; whitespace is ignored; a component typed twice must
   // occur twice),
   // at any depth: with 某 = ⿱廿木 and 謀 = ⿰言某, "木" finds both. Radical
-  // forms count as the same component (扌 finds what 手 builds), and a
-  // component never matches itself. Sorted by code point; empty when
+  // forms count as the same component (扌 finds what 手 builds, 羊 what 𦍌
+  // builds), and a component never matches itself. A form shared by two
+  // families counts for the one its position says ("@" lines of
+  // radical_forms.tsv): 阝 on the left of ⿰ is 阜 (防), on the right 邑 (郡),
+  // so ⻖ / 阜 find 防 and ⻏ / 邑 find 郡; 阝 typed on its own finds both. Sorted by code point; empty when
   // |components| holds no component or nothing matches. The index behind this
   // is built on first use, so the table is not safe to share across threads.
   std::vector<std::string> FindContaining(std::string_view components) const;
@@ -163,6 +167,10 @@ class IdsTable {
   IdsTable() = default;
 
   std::string WithBaseRadicals(std::string_view ids) const;
+  // The base form of |ch| standing at part |part_index| of |op| (op empty at
+  // the top of an IDS): positional_base_ first, then base_form_, then |ch|.
+  std::string BaseAt(std::string_view ch, std::string_view op,
+                     int part_index) const;
   void BuildContainingIndex() const;
   int LeadingStrokeOfIds(std::string_view ids, int depth) const;
   int LeadingStrokeAt(std::string_view ch, int depth) const;
@@ -179,6 +187,16 @@ class IdsTable {
   absl::flat_hash_map<std::string, std::string> automatic_forms_;
   // Any form of a radical -> the base form of its (first) family.
   absl::flat_hash_map<std::string, std::string> base_form_;
+  // "<form>\t<op><part index>" -> base form, for a form in several families
+  // (阝 at ⿰1 -> 邑): from the "@" lines.
+  absl::flat_hash_map<std::string, std::string> positional_base_;
+  // A form in several families (阝) -> their base forms (阜, 邑). Searching
+  // for the form itself finds what any of them builds.
+  absl::flat_hash_map<std::string, std::vector<std::string>> shared_form_bases_;
+  // The other non-base forms of those families (⻖, ⻏) -> the shared form
+  // (阝) the data writes instead: FindEncodedCharacter tries it before
+  // reducing to base forms.
+  absl::flat_hash_map<std::string, std::string> shared_form_of_;
   absl::flat_hash_map<std::string, std::vector<int>> stroke_counts_;
   // Characters whose count in |stroke_counts_| was summed from components.
   absl::flat_hash_set<std::string> estimated_strokes_;
@@ -192,7 +210,8 @@ class IdsTable {
   mutable absl::flat_hash_set<std::string> leading_in_progress_;
   mutable bool leading_cut_short_ = false;
   // Base form of a component -> sorted characters containing it at any depth
-  // ("<component>N" for N >= 2: containing it at least N times).
+  // ("<component>N" for N >= 2: containing it at least N times). A shared
+  // form (阝) is a key too, counting all of its families.
   // Built by FindContaining.
   mutable std::optional<
       absl::flat_hash_map<std::string, std::vector<std::string>>>

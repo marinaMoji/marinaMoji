@@ -36,6 +36,14 @@
         <translation>画数: %1</translation>
     </message>
     <message>
+        <source>阜 on the left (こざとへん), as in 防</source>
+        <translation>左側の阜（こざとへん）。例: 防</translation>
+    </message>
+    <message>
+        <source>邑 on the right (おおざと), as in 郡</source>
+        <translation>右側の邑（おおざと）。例: 郡</translation>
+    </message>
+    <message>
         <source>variants: %1</source>
         <translation>異体字: %1</translation>
     </message>

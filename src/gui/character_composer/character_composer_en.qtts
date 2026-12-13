@@ -36,6 +36,14 @@
         <translation>Strokes: %1</translation>
     </message>
     <message>
+        <source>阜 on the left (こざとへん), as in 防</source>
+        <translation>阜 on the left (こざとへん), as in 防</translation>
+    </message>
+    <message>
+        <source>邑 on the right (おおざと), as in 郡</source>
+        <translation>邑 on the right (おおざと), as in 郡</translation>
+    </message>
+    <message>
         <source>variants: %1</source>
         <translation>variants: %1</translation>
     </message>

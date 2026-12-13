@@ -176,7 +176,7 @@ struct ComponentGroup {
 constexpr ComponentGroup kCommonComponentGroups[] = {
     {1, "一丨丿丶乙亅"},
     {2, "二亠人亻𠆢儿入八冂冖冫几凵刀刂力勹匕匚十卜卩厂厶又廴"},
-    {3, "口囗土士夂夕大女子宀寸小尸山川工己巾干广弓彡彳忄扌氵犭艹辶阝"},
+    {3, "口囗土士夂夕大女子宀寸小尸山川工己巾干广弓彡彳忄扌氵犭艹辶⻖⻏"},
     {4, "心戈戸手支攵文斗斤方日曰月木欠止歹殳毋比毛氏水火灬爪父片牛犬王礻耂"},
     {5, "玄瓦甘生用田疋疒白皮皿目矛矢石示禾穴立衤"},
     {6, "竹⺮米糸缶羊羽老而耳聿肉臣自至舌舟艮色虍虫血行衣西"},
@@ -314,6 +314,15 @@ const std::map<std::string, int> &HardLeadingStrokes() {
     return out;
   }();
   return leads;
+}
+
+// What a component's tooltip adds to its stroke count: the two 阝, which look
+// the same, are told apart by side (⻖ 阜 left, ⻏ 邑 right; the data writes
+// both as 阝 and IdsTable goes by position).
+QString ComponentNote(const QString &component) {
+  if (component == QStringLiteral("⻖")) return Tr("阜 on the left (こざとへん), as in 防");
+  if (component == QStringLiteral("⻏")) return Tr("邑 on the right (おおざと), as in 郡");
+  return QString();
 }
 
 // Positional forms hidden when "Show radical variants" is unticked. (王, 月
@@ -1564,10 +1573,15 @@ void ComponentCatalogue::mouseMoveEvent(QMouseEvent *event) {
   const int cell = CellAt(event->position().toPoint());
   if (cell != hover_) {
     hover_ = cell;
-    viewport()->setToolTip(cell < 0 ? QString()
-                                    : QStringLiteral("%1  %2").arg(
-                                          cells_[cell].text,
-                                          Tr("Strokes: %1").arg(cells_[cell].strokes)));
+    QString tip;
+    if (cell >= 0) {
+      tip = QStringLiteral("%1  %2").arg(cells_[cell].text,
+                                         Tr("Strokes: %1").arg(cells_[cell].strokes));
+      if (const QString note = ComponentNote(cells_[cell].text); !note.isEmpty()) {
+        tip += QStringLiteral("\n") + note;
+      }
+    }
+    viewport()->setToolTip(tip);
     viewport()->setCursor(cell >= 0 && !Dimmed(cell) ? Qt::PointingHandCursor : Qt::ArrowCursor);
     viewport()->update();
   }

@@ -14,6 +14,7 @@
 #include <utility>
 #include <vector>
 
+#include "absl/container/flat_hash_map.h"
 #include "absl/container/flat_hash_set.h"
 #include "absl/container/node_hash_map.h"
 #include "absl/status/status.h"
@@ -110,6 +111,33 @@ std::string_view StripCarriageReturn(std::string_view line) {
   return line;
 }
 
+// Calls |fn(ch, op, part_index)| for each character of |ids|, with the
+// operator whose part it fills ("" and 0 at the top): in ⿰阝⿱口木, 阝 is part 0
+// of ⿰ and 木 part 1 of ⿱. Operators get their own position too.
+template <typename Fn>
+void ForEachWithPosition(std::string_view ids, Fn fn) {
+  struct Open {
+    std::string_view op;
+    int next;
+  };
+  std::vector<Open> open;
+  for (const std::string_view ch : Utf8AsChars(ids)) {
+    if (open.empty()) {
+      fn(ch, std::string_view(), 0);
+    } else {
+      fn(ch, open.back().op, open.back().next);
+    }
+    if (IsIdsOperator(ch)) {
+      open.push_back({ch, 0});
+      continue;
+    }
+    // A leaf ends a part; so does an operator whose last part it was.
+    while (!open.empty() && ++open.back().next >= PartCountFor(open.back().op)) {
+      open.pop_back();
+    }
+  }
+}
+
 }  // namespace
 
 absl::StatusOr<IdsTable> IdsTable::FromTsv(std::string_view ids_tsv,
@@ -139,6 +167,40 @@ absl::StatusOr<IdsTable> IdsTable::FromTsv(std::string_view ids_tsv,
       if (table.base_form_.contains(form)) continue;
       const std::vector<std::string> forms = table.FormsOf(form);
       table.base_form_[form] = forms.front();
+    }
+  }
+
+  // Forms that belong to several families (阝: 阜 and 邑), and which family
+  // each position means, from the "@" lines that draw the form there.
+  for (const std::vector<std::string> &family : table.families_) {
+    for (const std::string &form : family) {
+      if (form == family.front()) continue;
+      std::vector<std::string> &bases = table.shared_form_bases_[form];
+      if (std::find(bases.begin(), bases.end(), family.front()) == bases.end()) {
+        bases.push_back(family.front());
+      }
+    }
+  }
+  absl::erase_if(table.shared_form_bases_,
+                 [](const auto &entry) { return entry.second.size() < 2; });
+  // The other forms of those families (⻖, ⻏) are written as the shared form.
+  for (const auto &[shared, bases] : table.shared_form_bases_) {
+    for (const std::vector<std::string> &family : table.families_) {
+      if (std::find(family.begin(), family.end(), shared) == family.end()) continue;
+      for (size_t i = 1; i < family.size(); ++i) {
+        if (family[i] != shared) table.shared_form_of_.emplace(family[i], shared);
+      }
+    }
+  }
+  for (const auto &[key, form] : table.automatic_forms_) {
+    const auto bases = table.shared_form_bases_.find(form);
+    if (bases == table.shared_form_bases_.end()) continue;
+    // key is "<base>\t<op><part index>".
+    const size_t tab = key.find('\t');
+    const std::string base = key.substr(0, tab);
+    if (std::find(bases->second.begin(), bases->second.end(), base) !=
+        bases->second.end()) {
+      table.positional_base_[absl::StrCat(form, key.substr(tab))] = base;
     }
   }
 
@@ -377,12 +439,25 @@ std::optional<std::string> IdsTable::AutomaticFormFor(
   return it->second;
 }
 
+std::string IdsTable::BaseAt(std::string_view ch, std::string_view op,
+                             int part_index) const {
+  if (!op.empty() && !positional_base_.empty()) {
+    if (const auto it =
+            positional_base_.find(absl::StrCat(ch, "\t", op, part_index));
+        it != positional_base_.end()) {
+      return it->second;
+    }
+  }
+  const auto it = base_form_.find(ch);
+  return std::string(it == base_form_.end() ? ch : std::string_view(it->second));
+}
+
 std::string IdsTable::WithBaseRadicals(std::string_view ids) const {
   std::string out;
-  for (const std::string_view ch : Utf8AsChars(ids)) {
-    const auto it = base_form_.find(ch);
-    out.append(it == base_form_.end() ? ch : std::string_view(it->second));
-  }
+  ForEachWithPosition(ids, [&](std::string_view ch, std::string_view op,
+                               int part_index) {
+    out.append(BaseAt(ch, op, part_index));
+  });
   return out;
 }
 
@@ -390,6 +465,19 @@ std::optional<std::string> IdsTable::FindEncodedCharacter(
     std::string_view ids) const {
   if (const auto it = by_ids_.find(ids); it != by_ids_.end()) {
     return it->second;
+  }
+  // ⿰君⻏ is recorded as ⿰君阝: the reduced form ⿰君邑 is shared with 𨛦.
+  if (!shared_form_of_.empty()) {
+    std::string written;
+    bool changed = false;
+    for (const std::string_view ch : Utf8AsChars(ids)) {
+      const auto it = shared_form_of_.find(ch);
+      changed |= it != shared_form_of_.end();
+      written.append(it == shared_form_of_.end() ? ch : std::string_view(it->second));
+    }
+    if (const auto it = by_ids_.find(written); changed && it != by_ids_.end()) {
+      return it->second;
+    }
   }
   const auto it = by_base_radicals_.find(WithBaseRadicals(ids));
   if (it == by_base_radicals_.end() || it->second.empty()) return std::nullopt;
@@ -440,15 +528,16 @@ void IdsTable::BuildContainingIndex() const {
     }
     for (const std::string &ids : decompositions->second) {
       CountMap local;
-      for (const std::string_view part : Utf8AsChars(ids)) {
-        if (!IsComponent(part)) continue;
+      ForEachWithPosition(ids, [&](std::string_view part, std::string_view op,
+                                   int part_index) {
+        if (!IsComponent(part)) return;
         const std::string part_str(part);
-        ++local[base_of(part_str)];
-        if (part_str == ch) continue;
+        ++local[BaseAt(part_str, op, part_index)];
+        if (part_str == ch) return;
         // Copy: |result| may not be touched while |self| fills other entries.
         const CountMap below = self(self, part_str);
         for (const auto &entry : below) local[entry.first] += entry.second;
-      }
+      });
       for (const auto &entry : local) {
         int &n = result[entry.first];
         n = std::max(n, entry.second);
@@ -459,16 +548,33 @@ void IdsTable::BuildContainingIndex() const {
   };
 
   absl::flat_hash_map<std::string, std::vector<std::string>> index;
+  const auto add = [&index](const std::string &key, int count,
+                            const std::string &ch) {
+    index[key].push_back(ch);
+    // Characters with the component at least twice, three times...: listed
+    // under the component followed by that number.
+    for (int n = 2; n <= count; ++n) {
+      index[key + std::to_string(n)].push_back(ch);
+    }
+  };
   for (const auto &entry : by_char_) {
     const std::string &ch = entry.first;
-    for (const auto &component : expand(expand, ch)) {
-      if (component.first == base_of(ch)) continue;
-      index[component.first].push_back(ch);
-      // Characters with the component at least twice, three times...: listed
-      // under the component followed by that number.
-      for (int n = 2; n <= component.second; ++n) {
-        index[component.first + std::to_string(n)].push_back(ch);
+    const std::string own_base = base_of(ch);
+    const CountMap &components = expand(expand, ch);
+    for (const auto &component : components) {
+      if (component.first == own_base) continue;
+      add(component.first, component.second, ch);
+    }
+    // A shared form (阝) stands for all of its families together.
+    for (const auto &[form, bases] : shared_form_bases_) {
+      int count = 0;
+      for (const std::string &base : bases) {
+        if (base == own_base) continue;
+        if (const auto it = components.find(base); it != components.end()) {
+          count += it->second;
+        }
       }
+      if (count > 0) add(form, count, ch);
     }
   }
   for (auto &entry : index) std::sort(entry.second.begin(), entry.second.end());
@@ -498,8 +604,10 @@ std::vector<std::string> IdsTable::FindContaining(
   for (const std::string_view ch :
        Utf8AsChars(absl::StripAsciiWhitespace(components))) {
     if (!IsComponent(ch)) continue;
-    const auto base = base_form_.find(std::string(ch));
-    const std::string key = base == base_form_.end() ? std::string(ch) : base->second;
+    // A shared form (阝) is its own key; any other form goes by its base.
+    const std::string key = shared_form_bases_.contains(ch)
+                                ? std::string(ch)
+                                : BaseAt(ch, std::string_view(), 0);
     const auto found = std::find_if(wanted.begin(), wanted.end(),
                                     [&](const auto &w) { return w.first == key; });
     if (found != wanted.end()) {

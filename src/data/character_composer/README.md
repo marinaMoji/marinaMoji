@@ -10,7 +10,7 @@ and is under the **Unicode License v3**, whose text is in `LICENSE.Unicode`.
 | File | Contents |
 |------|----------|
 | `ids_table.tsv` | 101,298 `IDS<TAB>character` pairs: an ideographic description sequence and the encoded character it describes (`⿰言某` → 謀). |
-| `radical_forms.tsv` | 25 radical families (人 亻 ⺅ 𠆢, 言 訁 …), tab-separated, base form first, then 34 `@` lines (`@ 手 ⿰0 扌`): the form a radical takes at a position, from `radical_auto.json`. |
+| `radical_forms.tsv` | 26 radical families (人 亻 ⺅ 𠆢, 言 訁 …), tab-separated, base form first, then 34 `@` lines (`@ 手 ⿰0 扌`): the form a radical takes at a position, from `radical_auto.json`. |
 | `stroke_counts.tsv` | 102,999 `character<TAB>count[,count...]` lines: total stroke counts from the Unicode Unihan database (Unicode 18.0, `kTotalStrokes`; Unicode License v3, see `LICENSE.Unicode`), used by the stroke filter of "Find characters containing…". A character with several regional counts lists them all. A character it has no count for gets the sum of its components' counts (IdsTable::StrokeCount). Optional: the composer works without it. Rebuild with `build_stroke_counts.py --unihan Unihan_IRGSources.txt --out stroke_counts.tsv`. |
 | `cjkvi-ids-README.md` | Upstream README (conventions and licence statement). |
 | `LICENSE.GPL-2.0` | GPL version 2, for `ids_table.tsv` and `radical_forms.tsv`. |
@@ -33,7 +33,8 @@ editor (`build-ids-unicode-index.mjs`, `build-radical-forms.mjs`), from:
   GlyphWiki dump, which is free to use with no attribution), used only to drop a
   radical form from `radical_forms.tsv` when GlyphWiki cannot draw it.
 - `radical_families.json` (here), the list of radical forms, written by hand in
-  the Grognard project.
+  the Grognard project. marinaMoji added the 羊 family (羊 𦍌 ⺶ ⺷ ⺸ 𦍋): the
+  data writes 盖, 美, 義 … with 𦍌, and searching for 羊 should find them.
 
 Rebuild:
 
@@ -54,7 +55,11 @@ has them although they are not clean IDS (digits, private-use characters,
 `radical_auto.json` is Grognard's generated "this radical takes this form in this
 position" table (`auto` in its `radicalForms.json`), copied as it is: 34 rules
 over 25 radicals. The scripts that mine GlyphWiki for it are not ported; the
-composer uses the rules to show 扌 when 手 is typed on the left of ⿰.
+composer uses the rules to show 扌 when 手 is typed on the left of ⿰. They also
+tell the two 阝 apart: it belongs to both the 阜 and the 邑 family, and the data
+writes it the same way in 防 (⿰阝方, こざとへん) and 郡 (⿰君阝, おおざと), so
+the composer takes it as 阜 where a rule draws 阜 as 阝 (left of ⿰) and as 邑
+where a rule draws 邑 as 阝 (right of ⿰, right of ⿲); elsewhere as 阜.
 
 ## How marinaMoji uses it
 

@@ -24,6 +24,7 @@ using ::testing::Contains;
 using ::testing::ElementsAre;
 using ::testing::IsEmpty;
 using ::testing::Not;
+using ::testing::UnorderedElementsAre;
 
 IdsTable LoadFixture() {
   const std::string ids = testing::GetSourceFileOrDie(
@@ -152,6 +153,56 @@ TEST(IdsTableTest, FindContainingTreatsRadicalFormsAsOneComponent) {
   EXPECT_THAT(table.FindContaining("訁"), ElementsAre("謀", "𪘙"));  // typed 訁, stored 言
   EXPECT_THAT(table.FindContaining("刀"), ElementsAre("𠟪"));         // stored 刂
   EXPECT_THAT(table.FindContaining("氵"), ElementsAre("一", "二"));  // 水 too
+}
+
+TEST(IdsTableTest, VariantFormsOfASheepFindTheSameCharacters) {
+  // The data writes 盖 with 𦍌, the top form of 羊.
+  auto table = IdsTable::FromTsv("⿱𦍌皿\t盖\n⿰氵羊\t洋\n⿱䒑土\t𦍌\n",
+                                 "羊\t𦍌\t⺶\t⺷\t⺸\t𦍋\n");
+  ASSERT_TRUE(table.ok());
+  EXPECT_THAT(table->FindContaining("羊皿"), ElementsAre("盖"));
+  EXPECT_THAT(table->FindContaining("羊"), UnorderedElementsAre("洋", "盖"));
+  EXPECT_THAT(table->FindContaining("𦍌"), UnorderedElementsAre("洋", "盖"));
+  // What 𦍌 is made of still counts.
+  EXPECT_THAT(table->FindContaining("土皿"), ElementsAre("盖"));
+  EXPECT_EQ(table->FindEncodedCharacter("⿱羊皿"), "盖");
+}
+
+TEST(IdsTableTest, PositionDecidesWhichFamilyASharedFormBelongsTo) {
+  // 阝 is 阜 (こざとへん) on the left and 邑 (おおざと) on the right.
+  constexpr char kForms[] =
+      "阜\t阝\t⻖\n邑\t阝\t⻏\n"
+      "@\t阜\t⿰0\t阝\n@\t邑\t⿰1\t阝\n@\t邑\t⿲2\t阝\n";
+  auto table = IdsTable::FromTsv(
+      "⿰阝方\t防\n⿰君阝\t郡\n⿱⿰阝方口\t甲\n⿰阝⿰君阝\t乙\n"
+      "⿲彳阝阝\t丙\n⿰忄邑\t悒\n⿰⻖土\t丁\n⿰君邑\t𨛦\n",
+      kForms);
+  ASSERT_TRUE(table.ok());
+  // 甲 has 阝 on the left of a ⿰ one level down; 丙's middle 阝 is neither
+  // side and keeps the first family, 阜.
+  EXPECT_THAT(table->FindContaining("⻖"),
+              UnorderedElementsAre("防", "甲", "乙", "丙", "丁"));
+  EXPECT_THAT(table->FindContaining("阜"),
+              UnorderedElementsAre("防", "甲", "乙", "丙", "丁"));
+  EXPECT_THAT(table->FindContaining("⻏"),
+              UnorderedElementsAre("郡", "乙", "丙", "悒", "𨛦"));
+  EXPECT_THAT(table->FindContaining("邑"),
+              UnorderedElementsAre("郡", "乙", "丙", "悒", "𨛦"));
+  EXPECT_THAT(table->FindContaining("⻖⻏"), UnorderedElementsAre("乙", "丙"));
+  // 阝 alone stands for both.
+  EXPECT_THAT(table->FindContaining("阝"),
+              UnorderedElementsAre("防", "郡", "甲", "乙", "丙", "悒", "丁", "𨛦"));
+  EXPECT_THAT(table->FindContaining("阝阝"), UnorderedElementsAre("乙", "丙"));
+  EXPECT_THAT(table->FindContaining("阝阝阝"), IsEmpty());
+  // Composing with the positional forms finds the character stored with 阝.
+  // ⿰君邑 is a character of its own (𨛦): ⻏ is tried as the 阝 the data
+  // writes before going by family.
+  EXPECT_EQ(table->FindEncodedCharacter("⿰君⻏"), "郡");
+  EXPECT_EQ(table->FindEncodedCharacter("⿰君邑"), "𨛦");
+  EXPECT_EQ(table->FindEncodedCharacter("⿰⻖方"), "防");
+  // ⻖ and ⻏ look the same: one in the wrong place is still 阝.
+  EXPECT_EQ(table->FindEncodedCharacter("⿰君⻖"), "郡");
+  EXPECT_EQ(table->FindEncodedCharacter("⿰阝土"), "丁");
 }
 
 TEST(IdsTableTest, FindContainingNeverMatchesTheCharacterItself) {

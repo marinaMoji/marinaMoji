@@ -799,6 +799,21 @@ TEST_F(CharacterComposerDialogTest, ComponentsPanelLeavesOutComponentsNoFontDraw
   }
 }
 
+TEST_F(CharacterComposerDialogTest, ComponentsPanelShowsBothMoundRadicals) {
+  GlyphCoverage coverage(QApplication::font());
+  if (!coverage.Drawable(QStringLiteral("⻖")) ||
+      !coverage.Drawable(QStringLiteral("⻏"))) {
+    GTEST_SKIP() << "no installed font draws ⻖ and ⻏";
+  }
+  auto dialog = MakeDialog();
+  auto *panel = dialog->findChild<ComponentsPanel *>();
+  ASSERT_NE(panel, nullptr);
+  // こざとへん (阜, left) and おおざと (邑, right) instead of one 阝.
+  EXPECT_TRUE(panel->catalogue()->Contains(QStringLiteral("⻖")));
+  EXPECT_TRUE(panel->catalogue()->Contains(QStringLiteral("⻏")));
+  EXPECT_FALSE(panel->catalogue()->Contains(QStringLiteral("阝")));
+}
+
 TEST_F(CharacterComposerDialogTest, SpecimenShowsPlainUnicodeWhenDrawable) {
   if (!GlyphCoverage(QApplication::font()).usable()) {
     GTEST_SKIP() << "no installed font draws 木";

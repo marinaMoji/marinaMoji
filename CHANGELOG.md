@@ -8,6 +8,26 @@ that touch more than one file or aren't obvious from a commit subject line.
 Format: newest entry first, grouped by date. Each entry should say what
 changed and, where it isn't obvious, why.
 
+## Unreleased (2026-12-13)
+
+### Character composer: 羊 finds 盖, and two kinds of 阝
+
+- **羊 and its top forms are one component.** The IDS data writes 盖, 美, 義,
+  養 … with 𦍌 (U+2634C), the 羊 top form, so "Find by components" with 羊
+  皿 did not find 盖. 羊 𦍌 ⺶ ⺷ ⺸ 𦍋 are now one radical family
+  (`radical_families.json`, `radical_forms.tsv` rebuilt with
+  `build_ids_data.py`), so any of them finds what the others build.
+- **こざとへん and おおざと are told apart.** The data writes 阝 for both (防
+  ⿰阝方, 郡 ⿰君阝). The composer now reads it by position, from the `@`
+  lines of `radical_forms.tsv`: on the left of ⿰ it is 阜, on the right of ⿰
+  or ⿲ it is 邑 (anywhere else 阜). ⻖ or 阜 finds 防 and not 郡; ⻏ or 邑 finds
+  郡 and not 防; 阝 typed on its own still finds both. The Components table
+  shows ⻖ and ⻏ in the 3-stroke row instead of one 阝, with a tooltip naming
+  each, and composing with them finds the character recorded with 阝 (⿰君⻏
+  gives 郡, not 𨛦 ⿰君邑). New tests in `ids_table_test.cc`,
+  `ids_table_real_data_test.cc` and `character_composer_dialog_test.cc`; the
+  `.qm` catalogs were regenerated for the two new tooltips.
+
 ## Unreleased (2026-12-08)
 
 ### Character composer: inserting into Word

@@ -79,6 +79,27 @@ TEST(IdsTableRealDataTest, FindContainingWorksOnTheFullTable) {
   EXPECT_GT(table.FindContaining("木").size(), found.size());
 }
 
+TEST(IdsTableRealDataTest, SheepAndTheTwoKindsOfMound) {
+  const IdsTable table = LoadRealTable();
+  // 盖 is written ⿱𦍌皿 in the data.
+  EXPECT_THAT(table.FindContaining("羊皿"), Contains("盖"));
+  EXPECT_THAT(table.FindContaining("羊"), Contains("美"));
+  // こざとへん (阜) on the left, おおざと (邑) on the right.
+  const std::vector<std::string> left = table.FindContaining("⻖");
+  const std::vector<std::string> right = table.FindContaining("⻏");
+  EXPECT_THAT(left, Contains("防"));
+  EXPECT_THAT(left, ::testing::Not(Contains("郡")));
+  EXPECT_THAT(right, Contains("郡"));
+  EXPECT_THAT(right, ::testing::Not(Contains("防")));
+  EXPECT_EQ(table.FindContaining("阜"), left);
+  EXPECT_EQ(table.FindContaining("邑"), right);
+  const std::vector<std::string> both = table.FindContaining("阝");
+  EXPECT_THAT(both, Contains("防"));
+  EXPECT_THAT(both, Contains("郡"));
+  EXPECT_EQ(table.FindEncodedCharacter("⿰君⻏"), "郡");
+  EXPECT_EQ(table.FindEncodedCharacter("⿰⻖方"), "防");
+}
+
 TEST(IdsTableRealDataTest, StrokeFilterOnTheFullTable) {
   const IdsTable table = LoadRealTable();
   ASSERT_TRUE(table.has_stroke_counts());
