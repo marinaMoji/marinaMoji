@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-07T09:08:40+00:00",
+  "generated": "2026-12-15T16:47:50+00:00",
   "nodes": [
     {
       "id": "issue-104",
@@ -285,8 +285,8 @@
       "id": "issue-129",
       "ref": "marinaMoji/marinaMoji#129",
       "github_url": "https://github.com/marinaMoji/marinaMoji/issues/129",
-      "state": "OPEN",
-      "status": "blocked",
+      "state": "CLOSED",
+      "status": "completed",
       "milestone": null,
       "assignee": null,
       "progress": null,
@@ -299,7 +299,7 @@
       "description_en": "Publish the tested beta binaries on GitHub and the project website with installation instructions, known issues, and a feedback channel. Keep the beta label.",
       "description_fr": "Publier les binaires de la bêta testés sur GitHub et le site du projet, avec des instructions d’installation, les problèmes connus et un moyen de transmettre des retours. Conserver la mention bêta.",
       "description_ja": "テスト済みのベータ版バイナリを、インストール手順、既知の問題、フィードバック窓口とともにGitHubとプロジェクトのウェブサイトで公開します。ベータ表記を維持します。",
-      "depends_on": "issue-115,issue-144,issue-137,issue-121,plugin-12,issue-125,plugin-4"
+      "depends_on": "issue-115,issue-144,issue-137,issue-121,issue-125,plugin-4"
     },
     {
       "id": "issue-131",
@@ -449,7 +449,7 @@
       "ref": "marinaMoji/marinaMoji#138",
       "github_url": "https://github.com/marinaMoji/marinaMoji/issues/138",
       "state": "OPEN",
-      "status": "blocked",
+      "status": "planned",
       "milestone": "Full public release",
       "assignee": null,
       "progress": null,
@@ -482,7 +482,7 @@
       "description_en": "Begin Milestone 3 after the lab beta, dictionary modules, Composer plugin, and professional website design feedback are complete.",
       "description_fr": null,
       "description_ja": null,
-      "depends_on": "issue-141,issue-154,issue-116,issue-131,plugin-13,issue-138"
+      "depends_on": "plugin-12,issue-141,issue-154,issue-116,issue-131,plugin-13,issue-138"
     },
     {
       "id": "issue-140",
