@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-15T16:47:50+00:00",
+  "generated": "2026-12-15T16:50:39+00:00",
   "nodes": [
     {
       "id": "issue-104",
@@ -449,7 +449,7 @@
       "ref": "marinaMoji/marinaMoji#138",
       "github_url": "https://github.com/marinaMoji/marinaMoji/issues/138",
       "state": "OPEN",
-      "status": "planned",
+      "status": "in-progress",
       "milestone": "Full public release",
       "assignee": null,
       "progress": null,
