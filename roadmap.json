@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-15T16:50:39+00:00",
+  "generated": "2026-12-16T06:59:35+00:00",
   "nodes": [
     {
       "id": "issue-104",
@@ -462,7 +462,7 @@
       "description_en": "After Milestone 2, run a lab beta with a small group for roughly six months. Collect and triage feedback from real use, then summarize unresolved issues and recommendations before Milestone 3. Completing this period is a prerequisite for Milestone 3.",
       "description_fr": "Après le jalon 2, organiser une bêta de laboratoire avec un petit groupe pendant environ six mois. Recueillir et trier les retours issus d’usages réels, puis résumer les problèmes non résolus et les recommandations avant le jalon 3. Cette période est un prérequis au jalon 3.",
       "description_ja": "マイルストーン2の後、小グループで約6か月間ラボベータを実施します。実際の利用からフィードバックを収集・整理し、マイルストーン3の前に未解決の問題と提案をまとめます。この期間の完了はマイルストーン3の前提条件です。",
-      "depends_on": "issue-149,issue-129"
+      "depends_on": "issue-129"
     },
     {
       "id": "issue-139",
