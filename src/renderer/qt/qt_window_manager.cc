@@ -46,7 +46,9 @@
 #include <utility>
 #include <vector>
 
+#include <QGlyphRun>
 #include <QPainterPath>
+#include <QRawFont>
 
 #include "absl/log/check.h"
 #include "absl/log/log.h"
@@ -93,6 +95,9 @@ enum CandidateItemRole {
   // A single Unicode character whose KAGE/GlyphWiki outline should be drawn
   // instead of tofu (missing-font row with bundled stroke data).
   kKageCharRole,
+  // A font family that maps the value's ideographic variation sequences
+  // (e.g. the kyujitai 遣󠄁); the delegate draws the value's glyphs from it.
+  kVariationFamilyRole,
 };
 
 QString QStr(absl::string_view str) {
@@ -458,6 +463,58 @@ Rect ContentRect(const QWidget* content) {
   return Rect(top_left.x(), top_left.y(), content->width(), content->height());
 }
 
+// Paints a value cell whose text holds ideographic variation sequences with
+// the glyphs |family| maps them to. Qt's own text drawing would show the
+// default (often shinjitai) form, as it ignores variation selectors. Returns
+// false, having painted nothing, when |family| cannot draw all of the text.
+bool PaintWithVariationGlyphs(QPainter* painter,
+                              const QStyleOptionViewItem& option,
+                              const QString& family) {
+  QFont font = option.font;
+  font.setFamilies({family});
+  font.setStyleStrategy(QFont::NoFontMerging);
+  const QRawFont raw = QRawFont::fromFont(font);
+  const QList<quint32> glyphs = gui::VariationGlyphIndexes(raw, option.text);
+  if (glyphs.isEmpty()) {
+    return false;
+  }
+
+  const QWidget* widget = option.widget;
+  const QStyle* style =
+      widget != nullptr ? widget->style() : QApplication::style();
+  QStyleOptionViewItem background = option;
+  background.text.clear();
+  style->drawControl(QStyle::CE_ItemViewItem, &background, painter, widget);
+
+  // Same text rect and margin as QCommonStyle uses for the item text.
+  const QRect text_rect =
+      style->subElementRect(QStyle::SE_ItemViewItemText, &option, widget);
+  const int margin =
+      style->pixelMetric(QStyle::PM_FocusFrameHMargin, nullptr, widget) + 1;
+  const qreal baseline =
+      text_rect.top() +
+      (text_rect.height() - (raw.ascent() + raw.descent())) / 2 +
+      raw.ascent();
+  const QList<QPointF> advances = raw.advancesForGlyphIndexes(glyphs);
+  QList<QPointF> positions;
+  qreal x = text_rect.left() + margin;
+  for (const QPointF& advance : advances) {
+    positions.append(QPointF(x, baseline));
+    x += advance.x();
+  }
+  QGlyphRun run;
+  run.setRawFont(raw);
+  run.setGlyphIndexes(glyphs);
+  run.setPositions(positions);
+
+  painter->save();
+  painter->setRenderHint(QPainter::TextAntialiasing, true);
+  painter->setPen(option.palette.color(QPalette::Text));
+  painter->drawGlyphRun(QPointF(0, 0), run);
+  painter->restore();
+  return true;
+}
+
 }  // namespace
 
 void CandidateTableDelegate::paint(QPainter* painter,
@@ -492,7 +549,16 @@ void CandidateTableDelegate::paint(QPainter* painter,
     gradient.setColorAt(1, bottom_);
     painter->fillRect(rect, gradient);
   }
-  QStyledItemDelegate::paint(painter, option, index);
+  bool painted = false;
+  if (index.column() == 1 && index.data(kVariationFamilyRole).isValid()) {
+    QStyleOptionViewItem value_option = option;
+    initStyleOption(&value_option, index);
+    painted = PaintWithVariationGlyphs(
+        painter, value_option, index.data(kVariationFamilyRole).toString());
+  }
+  if (!painted) {
+    QStyledItemDelegate::paint(painter, option, index);
+  }
 
   // Prussian-blue unencoded IDS row, or amber missing-font Unicode: paint a
   // GlyphWiki/KAGE outline (same composition path as the character composer).
@@ -1052,6 +1118,14 @@ void FillCandidateWindow(const commands::CandidateWindow& candidate_window,
       kind = specimen_kind::Kind::kPlain;
       item1->setFont(
           CandidateGlyphCoverage().FontFor(table->font(), value_q));
+      // Kyujitai and other ideographic variation sequences: Qt would draw
+      // the base character's default form, so the delegate draws the
+      // variant glyph from a font that maps it.
+      const QString variation_family =
+          CandidateGlyphCoverage().Check(value_q).variation_family;
+      if (!variation_family.isEmpty()) {
+        item1->setData(kVariationFamilyRole, variation_family);
+      }
     } else if (kind == specimen_kind::Kind::kMissingFont &&
                HasKageOutlineForCharacter(value)) {
       // Truly missing: keep the amber plate and draw GlyphWiki/KAGE (or

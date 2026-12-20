@@ -8,6 +8,26 @@ that touch more than one file or aren't obvious from a commit subject line.
 Format: newest entry first, grouped by date. Each entry should say what
 changed and, where it isn't obvious, why.
 
+## Unreleased (2026-12-20)
+
+### Linux candidate window: kyūjitai that need a variation selector
+
+- **The candidate list now shows the kyūjitai it commits.** In kyūjitai mode,
+  65 characters map to the same code point plus an ideographic variation
+  selector rather than to a code point of their own (遣 → 遣󠄁 U+9063 U+E0101,
+  most of the 辶 family, 主 全 前 尊 要 …). The committed text was right, but
+  the Qt candidate window showed the shinjitai form: Qt's HarfBuzz glyph
+  callback ignores variation selectors (a TODO in `qharfbuzzng.cpp`, still
+  open upstream), so no choice of font could fix it. Characters with a code
+  point of their own (来 → 來) were never affected.
+- **How:** `glyph_coverage` reads each installed font's `cmap` format 14
+  table, picks a family that maps the candidate's sequences (the UI font's
+  own families first), and `VariationGlyphIndexes()` returns the variant
+  glyphs. The Qt renderer's delegate draws such candidates as a glyph run
+  from that font, and falls back to normal text when the font lacks any
+  character. Emoji selectors (U+FE0E, U+FE0F) are left alone. New
+  `glyph_coverage_test.cc` for the table parser.
+
 ## Unreleased (2026-12-13)
 
 ### Character composer: 羊 finds 盖, and two kinds of 阝

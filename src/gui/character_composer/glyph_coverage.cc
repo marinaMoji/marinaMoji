@@ -12,6 +12,7 @@
 #include <QTextLayout>
 #include <QTextLine>
 #include <algorithm>
+#include <cstdint>
 #include <utility>
 
 namespace mozc {
@@ -22,6 +23,51 @@ namespace {
 // own.
 bool IsVariationSelector(char32_t cp) {
   return (cp >= 0xFE00 && cp <= 0xFE0F) || (cp >= 0xE0100 && cp <= 0xE01EF);
+}
+
+// Selectors worth picking a font for. Emoji presentation (U+FE0E, U+FE0F) is
+// left to the emoji font and the system fallback.
+bool IsIdeographicSelector(char32_t cp) {
+  return (cp >= 0xFE00 && cp <= 0xFE0D) || (cp >= 0xE0100 && cp <= 0xE01EF);
+}
+
+// (base, selector) pairs of |text|, in order.
+std::vector<std::pair<char32_t, char32_t>> IdeographicSequences(
+    const QString &text) {
+  std::vector<std::pair<char32_t, char32_t>> sequences;
+  char32_t prev = 0;
+  for (const char32_t cp : text.toUcs4()) {
+    if (IsIdeographicSelector(cp) && prev != 0 && !IsVariationSelector(prev)) {
+      sequences.emplace_back(prev, cp);
+    }
+    prev = cp;
+  }
+  return sequences;
+}
+
+// Big-endian readers for 'cmap'; out-of-range reads give 0, which every
+// caller treats as "no such entry".
+uint32_t ReadBE(const QByteArray &data, qsizetype offset, int bytes) {
+  if (offset < 0 || offset + bytes > data.size()) return 0;
+  uint32_t value = 0;
+  for (int i = 0; i < bytes; ++i) {
+    value = (value << 8) | static_cast<uint8_t>(data[offset + i]);
+  }
+  return value;
+}
+
+// Offset of the format 14 subtable (platform 0, encoding 5), or -1.
+qsizetype Format14Offset(const QByteArray &cmap) {
+  const uint32_t count = ReadBE(cmap, 2, 2);
+  for (uint32_t i = 0; i < count; ++i) {
+    const qsizetype record = 4 + 8 * static_cast<qsizetype>(i);
+    if (ReadBE(cmap, record, 2) != 0 || ReadBE(cmap, record + 2, 2) != 5) {
+      continue;
+    }
+    const qsizetype offset = ReadBE(cmap, record + 4, 4);
+    if (offset > 0 && ReadBE(cmap, offset, 2) == 14) return offset;
+  }
+  return -1;
 }
 
 QStringList FamiliesOf(const QFont &font) {
@@ -76,6 +122,84 @@ GlyphCoverage::Result Verified(const QFont &font, const QString &text,
 }
 
 }  // namespace
+
+VariationGlyph LookupVariationSequence(const QByteArray &cmap, char32_t base,
+                                       char32_t selector) {
+  VariationGlyph result;
+  const qsizetype table = Format14Offset(cmap);
+  if (table < 0) return result;
+  const uint32_t records = ReadBE(cmap, table + 6, 4);
+  for (uint32_t i = 0; i < records; ++i) {
+    const qsizetype record = table + 10 + 11 * static_cast<qsizetype>(i);
+    if (record + 11 > cmap.size()) return result;
+    if (ReadBE(cmap, record, 3) != selector) continue;
+    // Default UVS: ranges of bases whose sequence is the default glyph.
+    if (const uint32_t offset = ReadBE(cmap, record + 3, 4); offset != 0) {
+      const qsizetype ranges = table + offset;
+      const uint32_t count = ReadBE(cmap, ranges, 4);
+      for (uint32_t k = 0; k < count; ++k) {
+        const qsizetype range = ranges + 4 + 4 * static_cast<qsizetype>(k);
+        if (range + 4 > cmap.size()) break;
+        const uint32_t start = ReadBE(cmap, range, 3);
+        const uint32_t extra = ReadBE(cmap, range + 3, 1);
+        if (base >= start && base <= start + extra) {
+          result.kind = VariationGlyph::kDefault;
+          return result;
+        }
+      }
+    }
+    // Non-default UVS: bases whose sequence has a glyph of its own.
+    if (const uint32_t offset = ReadBE(cmap, record + 7, 4); offset != 0) {
+      const qsizetype mappings = table + offset;
+      const uint32_t count = ReadBE(cmap, mappings, 4);
+      for (uint32_t k = 0; k < count; ++k) {
+        const qsizetype mapping =
+            mappings + 4 + 5 * static_cast<qsizetype>(k);
+        if (mapping + 5 > cmap.size()) break;
+        if (ReadBE(cmap, mapping, 3) == base) {
+          result.kind = VariationGlyph::kGlyph;
+          result.glyph = ReadBE(cmap, mapping + 3, 2);
+          return result;
+        }
+      }
+    }
+    return result;
+  }
+  return result;
+}
+
+bool CmapHasVariationSequence(const QByteArray &cmap, char32_t base,
+                              char32_t selector) {
+  return LookupVariationSequence(cmap, base, selector).kind !=
+         VariationGlyph::kNone;
+}
+
+QList<quint32> VariationGlyphIndexes(const QRawFont &raw,
+                                     const QString &text) {
+  QList<quint32> glyphs;
+  if (!raw.isValid()) return glyphs;
+  const QByteArray cmap = raw.fontTable("cmap");
+  const QList<uint> cps = text.toUcs4();
+  for (qsizetype i = 0; i < cps.size(); ++i) {
+    const char32_t cp = cps[i];
+    if (IsVariationSelector(cp)) continue;
+    quint32 glyph = 0;
+    if (i + 1 < cps.size() && IsIdeographicSelector(cps[i + 1])) {
+      const VariationGlyph variant =
+          LookupVariationSequence(cmap, cp, cps[i + 1]);
+      if (variant.kind == VariationGlyph::kNone) return {};
+      if (variant.kind == VariationGlyph::kGlyph) glyph = variant.glyph;
+    }
+    if (glyph == 0) {
+      const QList<quint32> nominal =
+          raw.glyphIndexesForString(QString::fromUcs4(&cp, 1));
+      if (nominal.size() != 1 || nominal.front() == 0) return {};
+      glyph = nominal.front();
+    }
+    glyphs.append(glyph);
+  }
+  return glyphs;
+}
 
 QStringList WideCoverageFamilies() {
   static const QStringList families = [] {
@@ -138,7 +262,7 @@ QFont WithWideCoverage(QFont font) {
 }
 
 GlyphCoverage::GlyphCoverage(const QFont &font)
-    : font_(WideCoverageFirst(font)) {
+    : font_(WideCoverageFirst(font)), ui_families_(FamiliesOf(font)) {
   own_fonts_ = LoadRawFonts(FamiliesOf(font_), nullptr);
   usable_ = Compute(QStringLiteral("木")).drawable;
 }
@@ -147,18 +271,65 @@ GlyphCoverage::Result GlyphCoverage::Check(const QString &text) {
   if (!usable_) return Result();
   const auto it = cache_.constFind(text);
   if (it != cache_.constEnd()) return *it;
-  const Result result = Compute(text);
+  Result result = Compute(text);
+  result.variation_family = FindVariationFamily(text);
   cache_.insert(text, result);
   return result;
+}
+
+QString GlyphCoverage::FindVariationFamily(const QString &text) {
+  const std::vector<std::pair<char32_t, char32_t>> sequences =
+      IdeographicSequences(text);
+  if (sequences.empty()) return QString();
+  if (!cmaps_loaded_) {
+    cmaps_loaded_ = true;
+    LoadExtraFonts();
+    QStringList families = ui_families_;
+    for (const QString &family : FamiliesOf(font_) + extra_families_) {
+      if (!families.contains(family, Qt::CaseInsensitive)) {
+        families.append(family);
+      }
+    }
+    QStringList loaded;
+    const std::vector<QRawFont> fonts = LoadRawFonts(families, &loaded);
+    for (size_t i = 0; i < fonts.size(); ++i) {
+      QByteArray cmap = fonts[i].fontTable("cmap");
+      if (Format14Offset(cmap) >= 0) {
+        variation_cmaps_.emplace_back(loaded[i], std::move(cmap));
+      }
+    }
+  }
+  QString best;
+  size_t best_count = 0;
+  for (const auto &[family, cmap] : variation_cmaps_) {
+    const size_t count = static_cast<size_t>(std::count_if(
+        sequences.begin(), sequences.end(), [&cmap](const auto &sequence) {
+          return CmapHasVariationSequence(cmap, sequence.first,
+                                          sequence.second);
+        }));
+    if (count == sequences.size()) return family;
+    if (count > best_count) {
+      best = family;
+      best_count = count;
+    }
+  }
+  return best;
 }
 
 QFont GlyphCoverage::FontFor(QFont base, const QString &text) {
   base = WithWideCoverage(base);
   const Result result = Check(text);
-  if (result.extra_family.isEmpty()) return base;
+  if (result.extra_family.isEmpty() && result.variation_family.isEmpty()) {
+    return base;
+  }
   QStringList families = FamiliesOf(base);
-  if (!families.contains(result.extra_family, Qt::CaseInsensitive)) {
+  if (!result.extra_family.isEmpty() &&
+      !families.contains(result.extra_family, Qt::CaseInsensitive)) {
     families.append(result.extra_family);
+  }
+  if (!result.variation_family.isEmpty()) {
+    families.removeAll(result.variation_family);
+    families.prepend(result.variation_family);
   }
   base.setFamilies(families);
   return base;
