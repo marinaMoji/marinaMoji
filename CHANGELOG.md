@@ -10,6 +10,20 @@ changed and, where it isn't obvious, why.
 
 ## Unreleased (2026-12-20)
 
+### Character composer: more Kangxi radicals among the common components
+
+- **尢 屮 巛 彐 爻 爿 禸 癶 豸 鬯 now show in the Components tab by default.**
+  They are Kangxi radicals but were listed only among the difficult
+  components from zi.tools' table, which stay hidden unless View → Difficult
+  components is checked (癶 was the reported case: missing under 5 strokes).
+  They moved to the common rows, in radical order, at the stroke counts of
+  `stroke_counts.tsv`: 尢 屮 巛 彐 3, 爻 爿 禸 4, 癶 5, 豸 7, 鬯 10. 禸 stays
+  under 4 (Unihan) rather than its Kangxi count of 5.
+- Common components take their first stroke from `IdsTable::LeadingStroke`
+  rather than zi.tools' grouping, so 屮 爿 鬯 (乛) and 禸 (丨) were added to
+  `kLeadingStrokeGroups` with the classes zi.tools gave them; without that,
+  爿 and 鬯 would have vanished whenever a first-stroke button was on.
+
 ### Linux candidate window: kyūjitai that need a variation selector
 
 - **The candidate list now shows the kyūjitai it commits.** In kyūjitai mode,

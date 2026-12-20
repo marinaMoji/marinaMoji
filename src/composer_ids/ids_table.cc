@@ -74,7 +74,7 @@ constexpr LeadingStrokeGroup kLeadingStrokeGroups[] = {
     {2,
      "丨口囗日曰目田由甲申电中虫冂上止卜山貝見只足皿罒"
      "⺫罓尚⺌黒里果骨四史央内吅品巾虍齒鹵业北非典曲少"
-     "光当門刂⺉𧾷⻊黑⺊贝齿肉鬥占"},
+     "光当門刂⺉𧾷⻊黑⺊贝齿肉鬥占禸"},
     {3,
      "丿人亻⺅𠆢入八儿几九千川久夕勹匕斤爪⺤爫父片牛牜"
      "生失矢禾白自舌舟竹⺮𥫗臼血行彳金釒钅⻐食飠𩙿饣⻟"
@@ -89,7 +89,7 @@ constexpr LeadingStrokeGroup kLeadingStrokeGroups[] = {
     {5,
      "乙乚乛𠃌𠃊亅了子也习刀力又马弓己已巳尸尹卩阝⻖⻏"
      "凵厶幺糸糹纟⺯女母毋丑民艮水氺⺢小承予矛聿隶刃叉"
-     "飞飛廴巛彐癶巴彑尺⺄"},
+     "飞飛廴巛彐癶巴彑尺⺄爿鬯屮"},
 };
 
 int BuiltinLeadingStroke(std::string_view ch) {

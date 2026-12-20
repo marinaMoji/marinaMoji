@@ -370,6 +370,11 @@ TEST(IdsTableTest, LeadingStrokeFromTheTableAndDecompositions) {
   EXPECT_EQ(table.LeadingStroke("謀"), 4);  // ⿰言某
   EXPECT_EQ(table.LeadingStroke("相"), 1);  // ⿰木目
   EXPECT_EQ(table.LeadingStroke("某"), 1);  // ⿱廿木
+  // Radicals that are common components; zi.tools' first-stroke classes.
+  EXPECT_EQ(table.LeadingStroke("屮"), 5);
+  EXPECT_EQ(table.LeadingStroke("爿"), 5);
+  EXPECT_EQ(table.LeadingStroke("鬯"), 5);
+  EXPECT_EQ(table.LeadingStroke("禸"), 2);
   EXPECT_EQ(table.LeadingStroke("龘"), 0);
   EXPECT_EQ(table.LeadingStroke(""), 0);
 }

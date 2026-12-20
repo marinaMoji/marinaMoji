@@ -460,6 +460,13 @@ TEST_F(CharacterComposerDialogTest, ComponentsPanelShowsDifficultComponentsOnReq
   ASSERT_NE(popup, nullptr);
   const QString hard = QStringLiteral("丅");  // from zi.tools' table, not a common one
   EXPECT_FALSE(popup->catalogue()->Contains(hard));
+  // Kangxi radicals moved out of zi.tools' table are shown without the option.
+  for (const QString &radical : {QStringLiteral("尢"), QStringLiteral("屮"), QStringLiteral("巛"),
+                                 QStringLiteral("彐"), QStringLiteral("爻"), QStringLiteral("爿"),
+                                 QStringLiteral("禸"), QStringLiteral("癶"), QStringLiteral("豸"),
+                                 QStringLiteral("鬯")}) {
+    EXPECT_TRUE(popup->catalogue()->Contains(radical)) << radical.toStdString();
+  }
   for (QAction *action : popup->findChildren<QAction *>()) {
     if (action->text() == QStringLiteral("Difficult components")) action->setChecked(true);
   }
